@@ -53,6 +53,21 @@
       }
     },
     {
+      "evidence_id": "ev-form-attachments",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-attachments",
+      "claim": "Pieces jointes declarees : image (1 fichier(s)).",
+      "confidence": 1.0,
+      "attributes": {
+        "attachments": [
+          {
+            "type": "image",
+            "path": "../sample-claim/damage-front-bumper.svg"
+          }
+        ]
+      }
+    },
+    {
       "evidence_id": "ev-image-damage-front-bumper-pare-chocs",
       "source_type": "image",
       "source_ref": "damage-front-bumper.svg#pare-chocs avant",

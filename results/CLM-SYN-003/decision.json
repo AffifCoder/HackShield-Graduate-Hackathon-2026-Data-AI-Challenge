@@ -63,9 +63,9 @@
     "ev-form-incident-description",
     "ev-form-estimated-amount",
     "ev-form-policy-id",
+    "ev-form-attachments",
     "ev-doc-repair-estimate-amount",
-    "ev-doc-repair-estimate-date",
-    "ev-doc-repair-estimate-zone"
+    "ev-doc-repair-estimate-date"
   ],
   "confidence": 0.4,
   "needs_human_review": true,

@@ -72,4 +72,19 @@ def run(claim: ClaimInput) -> List[Evidence]:
             f"La franchise declaree est de {claim.policy.deductible_eur:g} EUR.",
             1.0, deductible_eur=claim.policy.deductible_eur,
         ))
+    if claim.policy.coverage:
+        evidences.append(_ev(
+            "ev-form-policy-coverage",
+            f"La couverture declaree sur le formulaire est : {claim.policy.coverage}.",
+            1.0, coverage=claim.policy.coverage,
+        ))
+    if claim.attachments:
+        types = sorted({a.type for a in claim.attachments})
+        evidences.append(_ev(
+            "ev-form-attachments",
+            f"Pieces jointes declarees : {', '.join(types)} "
+            f"({len(claim.attachments)} fichier(s)).",
+            1.0,
+            attachments=[{"type": a.type, "path": a.path} for a in claim.attachments],
+        ))
     return evidences

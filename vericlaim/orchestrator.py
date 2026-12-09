@@ -101,8 +101,8 @@ def process(
         clauses = []
         errors.append(f"contract parse failed: {e}")
 
-    # 6. blind arbiter -------------------------------------------------------------
-    decision = arbiter.decide(store, claim, clauses, use_llm=use_llm)
+    # 6. blind arbiter (store + clauses only, never raw pieces)
+    decision = arbiter.decide(store, claim.claim_id, clauses, use_llm=use_llm)
 
     # 7. citation validation ---------------------------------------------------------
     invalid = validate_citations(decision, store, clauses)

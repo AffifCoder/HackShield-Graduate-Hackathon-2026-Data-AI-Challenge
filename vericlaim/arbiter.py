@@ -1,8 +1,9 @@
 """Blind arbiter: produces the coverage decision.
 
-Receives ONLY the EvidenceStore and the parsed contract clauses - never raw
-claim files or attachments. All facts it reasons over are citable evidence.
-Decision rules are deterministic; Gemini may polish the explanation text.
+Receives ONLY the claim_id, the EvidenceStore and the parsed contract
+clauses - never raw claim files or attachments (ARCHITECTURE.md frontier).
+Every fact it reasons over is citable evidence. Decision rules are
+deterministic; Gemini may polish the explanation text.
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ from typing import Any, Dict, List, Optional
 
 from . import fraud as fraud_mod
 from .schemas import (
-    ClaimInput, Clause, Decision, DecisionOutput, ErrorState,
+    Clause, Decision, DecisionOutput, ErrorState,
     EvidenceStore, Route,
 )
 
@@ -39,6 +40,10 @@ def _first_amount(store: EvidenceStore, source: str) -> Optional[float]:
     return None
 
 
+def _incident_type(store: EvidenceStore) -> str:
+    return str(_ev_attr(store, "ev-form-incident-type", "incident_type") or "").lower()
+
+
 def _has_doc_evidence(store: EvidenceStore) -> bool:
     return any(e.source_type.value == "pdf" for e in store.evidences)
 
@@ -50,19 +55,26 @@ def _has_analyzed_image(store: EvidenceStore) -> bool:
     )
 
 
-def _coverages(store: EvidenceStore, claim: ClaimInput) -> List[str]:
+def _declared_attachment_types(store: EvidenceStore) -> List[str]:
+    ev = store.get("ev-form-attachments")
+    if not ev:
+        return []
+    return [str(a.get("type")) for a in ev.attributes.get("attachments", [])]
+
+
+def _coverages(store: EvidenceStore) -> List[str]:
+    """Coverage list from contract evidence, else free-text form declaration."""
     ev = store.get("ev-contract-coverages")
     if ev and isinstance(ev.attributes.get("coverages"), list):
         return [str(c) for c in ev.attributes["coverages"]]
-    # Fallback: free-text coverage declared on the claim form
-    cov = claim.policy.coverage or ""
-    return [cov] if cov else []
+    cov = _ev_attr(store, "ev-form-policy-coverage", "coverage")
+    return [str(cov)] if cov else []
 
 
-def _incident_covered(store: EvidenceStore, claim: ClaimInput) -> Optional[bool]:
+def _incident_covered(store: EvidenceStore) -> Optional[bool]:
     """Return True/False when coverage can be decided, None when unknown."""
-    itype = (claim.incident.type or "").lower()
-    coverages = _coverages(store, claim)
+    itype = _incident_type(store)
+    coverages = _coverages(store)
     if not coverages:
         return None
     cov_text = " ".join(coverages).lower()
@@ -73,20 +85,14 @@ def _incident_covered(store: EvidenceStore, claim: ClaimInput) -> Optional[bool]
     if required is None:
         # Unknown incident type: covered only if some damage coverage exists
         return any(k in cov_text for k in ("collision", "damage", "dommage"))
-    return required in cov_text or any(k in cov_text for k in ("collision", "damage", "dommage", "tous"))
+    return required in cov_text or any(
+        k in cov_text for k in ("collision", "damage", "dommage", "tous"))
 
 
-def _clause_text(clauses: List[Clause], clause_id: str) -> str:
-    for c in clauses:
-        if c.clause_id == clause_id:
-            return c.text
-    return ""
-
-
-def _deductible(store: EvidenceStore, claim: ClaimInput) -> float:
+def _deductible(store: EvidenceStore) -> float:
     d = _ev_attr(store, "ev-contract-deductible", "deductible_eur")
     if d is None:
-        d = claim.policy.deductible_eur
+        d = _ev_attr(store, "ev-form-deductible", "deductible_eur")
     try:
         return float(d or 0.0)
     except (TypeError, ValueError):
@@ -95,11 +101,14 @@ def _deductible(store: EvidenceStore, claim: ClaimInput) -> float:
 
 def decide(
     store: EvidenceStore,
-    claim: ClaimInput,
+    claim_id: str,
     clauses: List[Clause],
     use_llm: bool = False,
 ) -> DecisionOutput:
-    """Arbitrate a claim using only store + clauses. Returns DecisionOutput."""
+    """Arbitrate a claim using only the EvidenceStore + clauses.
+
+    ``claim_id`` is a plain string: no raw claim data reaches this function.
+    """
     fraud = store.fraud
     consistency = store.consistency
     score = fraud.score if fraud else 0.0
@@ -110,7 +119,7 @@ def decide(
 
     clause_ids = {c.clause_id for c in clauses}
     evidence_ids = store.evidence_ids()
-    covered = _incident_covered(store, claim)
+    covered = _incident_covered(store)
 
     def cite(*ids: str) -> None:
         """Only cite identifiers that actually exist (defense in depth:
@@ -125,7 +134,7 @@ def decide(
     # --- hard gates ---------------------------------------------------------
     if not store.evidences:
         return DecisionOutput(
-            claim_id=claim.claim_id, decision=Decision.UNDETERMINED,
+            claim_id=claim_id, decision=Decision.UNDETERMINED,
             route=Route.HUMAN_REVIEW, fraud_score=score,
             fraud_signals=fraud.signals if fraud else [],
             citations=[], confidence=0.0, needs_human_review=True,
@@ -141,7 +150,7 @@ def decide(
             cite("C-01")
         cite(*[e.evidence_id for e in store.evidences[:8]])
         return DecisionOutput(
-            claim_id=claim.claim_id, decision=Decision.UNDETERMINED,
+            claim_id=claim_id, decision=Decision.UNDETERMINED,
             route=Route.FRAUD_REVIEW, fraud_score=score,
             fraud_signals=fraud.signals if fraud else [],
             fraud_details=fraud.details if fraud else [],
@@ -160,7 +169,7 @@ def decide(
         cite("ev-form-incident-type")
         cite("ev-contract-coverages")
         return DecisionOutput(
-            claim_id=claim.claim_id, decision=Decision.NOT_COVERED,
+            claim_id=claim_id, decision=Decision.NOT_COVERED,
             route=Route.AUTOMATIC, fraud_score=score,
             fraud_signals=fraud.signals if fraud else [],
             fraud_details=fraud.details if fraud else [],
@@ -176,14 +185,15 @@ def decide(
     missing_reasons: List[str] = []
     if not _has_doc_evidence(store):
         missing_reasons.append("aucun document/devis exploitable")
-    if claim.attachments and any(a.type == "image" for a in claim.attachments) \
-            and not _has_analyzed_image(store):
+    declared_types = _declared_attachment_types(store)
+    images_declared = "image" in declared_types
+    if images_declared and not _has_analyzed_image(store):
         missing_reasons.append("aucune image de dommage exploitable")
     if missing_reasons:
         cite("C-03")
         cite("ev-form-incident-description")
         return DecisionOutput(
-            claim_id=claim.claim_id, decision=Decision.UNDETERMINED,
+            claim_id=claim_id, decision=Decision.UNDETERMINED,
             route=Route.HUMAN_REVIEW, fraud_score=score,
             fraud_signals=fraud.signals if fraud else [],
             fraud_details=fraud.details if fraud else [],
@@ -205,7 +215,7 @@ def decide(
     if window_issue:
         cite("C-01")
         return DecisionOutput(
-            claim_id=claim.claim_id, decision=Decision.NOT_COVERED,
+            claim_id=claim_id, decision=Decision.NOT_COVERED,
             route=Route.AUTOMATIC, fraud_score=score,
             fraud_signals=fraud.signals if fraud else [],
             citations=[c for c in citations if c], confidence=0.8,
@@ -221,7 +231,7 @@ def decide(
         cite("C-03", "C-04")
         cite(*[e.evidence_id for e in store.evidences[:8]])
         return DecisionOutput(
-            claim_id=claim.claim_id, decision=Decision.UNDETERMINED,
+            claim_id=claim_id, decision=Decision.UNDETERMINED,
             route=Route.HUMAN_REVIEW, fraud_score=score,
             fraud_signals=fraud.signals if fraud else [],
             fraud_details=fraud.details if fraud else [],
@@ -239,7 +249,7 @@ def decide(
         # Cannot determine coverage -> human review rather than guessing
         cite("C-03")
         return DecisionOutput(
-            claim_id=claim.claim_id, decision=Decision.UNDETERMINED,
+            claim_id=claim_id, decision=Decision.UNDETERMINED,
             route=Route.HUMAN_REVIEW, fraud_score=score,
             fraud_signals=fraud.signals if fraud else [],
             citations=[c for c in citations if c], confidence=0.4,
@@ -251,7 +261,7 @@ def decide(
     doc_amount = _first_amount(store, "pdf")
     form_amount = _first_amount(store, "form")
     base_amount = doc_amount if doc_amount is not None else form_amount
-    deductible = _deductible(store, claim)
+    deductible = _deductible(store)
     eligible = max(0.0, (base_amount or 0.0) - deductible) if base_amount is not None else None
 
     cite("C-01", "C-05")
@@ -285,7 +295,7 @@ def decide(
             explanation = polished.strip()
 
     return DecisionOutput(
-        claim_id=claim.claim_id, decision=Decision.COVERED,
+        claim_id=claim_id, decision=Decision.COVERED,
         route=Route.AUTOMATIC, fraud_score=score,
         fraud_signals=fraud.signals if fraud else [],
         fraud_details=fraud.details if fraud else [],

@@ -28,7 +28,7 @@
         "eligible_amount_eur": 1550.0,
         "error_state": null
       },
-      "latency_s": 0.011,
+      "latency_s": 0.014,
       "decision_match": true,
       "route_match": true,
       "fraud_band_match": true,
@@ -88,9 +88,9 @@
           "ev-form-incident-description",
           "ev-form-estimated-amount",
           "ev-form-policy-id",
+          "ev-form-attachments",
           "ev-doc-repair-estimate-amount",
-          "ev-doc-repair-estimate-date",
-          "ev-doc-repair-estimate-zone"
+          "ev-doc-repair-estimate-date"
         ],
         "eligible_amount_eur": null,
         "error_state": null
@@ -138,7 +138,7 @@
     "route": "automatic",
     "fraud_score": 0.0,
     "eligible_amount_eur": 1550.0,
-    "latency_s": 0.005
+    "latency_s": 0.006
   },
   "aggregate": {
     "decision_accuracy": 1.0,
@@ -147,6 +147,6 @@
     "required_citations_rate": 1.0,
     "human_review_rate": 0.5,
     "mean_latency_s": 0.005,
-    "p95_latency_s": 0.011
+    "p95_latency_s": 0.014
   }
 }

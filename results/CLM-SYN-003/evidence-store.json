@@ -53,6 +53,25 @@
       }
     },
     {
+      "evidence_id": "ev-form-attachments",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-attachments",
+      "claim": "Pieces jointes declarees : document, image (2 fichier(s)).",
+      "confidence": 1.0,
+      "attributes": {
+        "attachments": [
+          {
+            "type": "image",
+            "path": "../sample-claim/damage-left-side.svg"
+          },
+          {
+            "type": "document",
+            "path": "../sample-claim/repair-estimate.txt"
+          }
+        ]
+      }
+    },
+    {
       "evidence_id": "ev-doc-repair-estimate-amount",
       "source_type": "pdf",
       "source_ref": "../sample-claim/repair-estimate.txt#Montant",
