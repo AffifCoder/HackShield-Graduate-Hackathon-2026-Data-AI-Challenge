@@ -62,7 +62,10 @@ def test_c_unknown_policy_goes_to_human_review(tmp_path):
         tmp_path, policy__policy_id="POL-NOT-IN-DB", incident__type="collision")
     d = orchestrator.process(str(src)).decision
     assert d.route == Route.HUMAN_REVIEW
-    assert arbiter.INSUFFICIENT_REASON in d.review_reasons
+    assert d.review_reasons == [arbiter.POLICY_NOT_FOUND]
+    # only C-03 + the policy-id evidence: nothing from the blocked approval
+    assert d.citations == ["C-03", "ev-form-policy-id"]
+    assert "POL-NOT-IN-DB" in d.explanation
 
 
 @pytest.mark.parametrize("peril", ["theft", "fire"])
@@ -75,7 +78,9 @@ def test_d_e_unknown_peril_under_collision_cover(tmp_path, peril):
     d = orchestrator.process(str(src)).decision
     assert d.route == Route.HUMAN_REVIEW
     assert d.decision.value == "undetermined"
-    assert arbiter.INSUFFICIENT_REASON in d.review_reasons
+    assert d.review_reasons == [arbiter.PERIL_UNKNOWN]
+    assert d.citations == ["C-03", "ev-form-incident-type"]
+    assert peril in d.explanation
 
 
 @pytest.mark.parametrize("contract", ["missing", "empty"])
@@ -89,3 +94,6 @@ def test_f_no_contract_means_no_automatic_decision(tmp_path, contract, claim_id)
                              contract_path=str(path)).decision
     assert d.route != Route.AUTOMATIC
     assert d.needs_human_review
+    if claim_id in ("CLM-SYN-001", "CLM-SYN-004"):  # automatic when contract present
+        assert arbiter.CONTRACT_UNAVAILABLE in d.review_reasons
+        assert not {"C-01", "C-02", "C-05"} & set(d.citations)

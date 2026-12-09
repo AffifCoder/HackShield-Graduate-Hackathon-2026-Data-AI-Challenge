@@ -27,7 +27,12 @@ _INCIDENT_TO_COVERAGE = {
 }
 _EXCLUDED_TYPES = {"mechanical_failure", "breakdown", "panne", "wear", "usure"}
 
-INSUFFICIENT_REASON = "insufficient evidence for automatic decision"
+# Guard conditions (review_reasons values) that block an automatic route
+POLICY_NOT_FOUND = "policy_not_found"
+CONTRACT_UNAVAILABLE = "contract_unavailable"
+INCIDENT_TYPE_MISSING = "incident_type_missing"
+PERIL_UNKNOWN = "peril_unknown"
+CITATIONS_INSUFFICIENT = "citations_insufficient"
 
 
 def _ev_attr(store: EvidenceStore, evidence_id: str, key: str) -> Any:
@@ -123,24 +128,62 @@ def _known_peril(store: EvidenceStore) -> bool:
     )
 
 
+def _failed_auto_conditions(
+    store: EvidenceStore, clauses: List[Clause], citations: List[str]
+) -> List[tuple]:
+    """Conditions that forbid an automatic route, as
+    (review_reason, supporting_evidence_ids, explanation_fragment).
+    Attachment problems are handled (named, cited) by decide() itself and
+    are therefore reported here with an empty reason."""
+    failed: List[tuple] = []
+    problems = _attachment_problems(store)
+    if problems:
+        failed.append(("", [e.evidence_id for e in problems],
+                       "piece(s) jointe(s) inexploitable(s)"))
+    policy_ev = store.get("ev-form-policy-id")
+    if store.get("ev-contract-coverages") is None:
+        pid = policy_ev.attributes.get("policy_id") if policy_ev else None
+        failed.append((
+            POLICY_NOT_FOUND,
+            [policy_ev.evidence_id] if policy_ev else [],
+            f"police {pid} introuvable dans le referentiel des polices"
+            if pid else "aucune police declaree",
+        ))
+    if not clauses:
+        anchor = store.get("ev-contract-coverages") or policy_ev
+        failed.append((
+            CONTRACT_UNAVAILABLE,
+            [anchor.evidence_id] if anchor else [],
+            "contrat sans clause exploitable",
+        ))
+    itype = _incident_type(store)
+    if not itype:
+        failed.append((INCIDENT_TYPE_MISSING, [], "type de sinistre non declare"))
+    elif not _known_peril(store):
+        failed.append((
+            PERIL_UNKNOWN, ["ev-form-incident-type"],
+            f"type de sinistre '{itype}' non reconnu par les regles",
+        ))
+    if not failed and not (
+        any(c.startswith("C-") for c in citations)
+        and any(c.startswith("ev-") for c in citations)
+    ):
+        failed.append((CITATIONS_INSUFFICIENT, [],
+                       "citations insuffisantes (clause et preuve requises)"))
+    return failed
+
+
 def _can_auto_decide(
     store: EvidenceStore, clauses: List[Clause], citations: List[str]
 ) -> bool:
     """Safety guard: an automatic route is allowed only if ALL hold:
+      - no declared attachment is missing, unreadable, unsupported or unusable,
       - the policy was found (``ev-contract-coverages`` in the store),
       - the contract yielded at least one clause,
-      - the incident type maps to a known peril,
-      - citations include >= 1 clause id and >= 1 evidence id,
-      - no declared attachment is missing, unreadable or unsupported.
+      - the incident type is declared and maps to a known peril,
+      - citations include >= 1 clause id and >= 1 evidence id.
     """
-    return (
-        not _attachment_problems(store)
-        and store.get("ev-contract-coverages") is not None
-        and len(clauses) > 0
-        and _known_peril(store)
-        and any(c.startswith("C-") for c in citations)
-        and any(c.startswith("ev-") for c in citations)
-    )
+    return not _failed_auto_conditions(store, clauses, citations)
 
 
 def _deductible(store: EvidenceStore) -> float:
@@ -220,10 +263,15 @@ def _decide_core(
     def guarded(out: DecisionOutput) -> DecisionOutput:
         """Apply _can_auto_decide before any automatic route; unchanged
         when the guard passes."""
-        if out.route != Route.AUTOMATIC or _can_auto_decide(store, clauses, out.citations):
+        if out.route != Route.AUTOMATIC:
             return out
-        cites = [c for c in out.citations]
-        for i in ["C-03"] + [e.evidence_id for e in store.evidences[:8]]:
+        failed = _failed_auto_conditions(store, clauses, out.citations)
+        if not failed:
+            return out
+        # Cite ONLY C-03 and the evidence behind each failed condition; the
+        # blocked approval's citations (C-01, C-05, amounts...) are dropped.
+        cites: List[str] = []
+        for i in ["C-03"] + [eid for _, ids, _ in failed for eid in ids]:
             if (i in evidence_ids or i in clause_ids) and i not in cites:
                 cites.append(i)
         return DecisionOutput(
@@ -233,11 +281,11 @@ def _decide_core(
             fraud_details=fraud.details if fraud else [],
             citations=cites, confidence=0.4, needs_human_review=True,
             explanation=(
-                "Elements insuffisants pour une decision automatique "
-                "(police, contrat, type de sinistre ou citations): "
-                "revue humaine requise."
+                "Decision automatique impossible : "
+                + "; ".join(text for _, _, text in failed)
+                + ". Revue humaine requise (C-03)."
             ),
-            review_reasons=[INSUFFICIENT_REASON],
+            review_reasons=[reason for reason, _, _ in failed if reason],
         )
 
     # --- hard gates ---------------------------------------------------------

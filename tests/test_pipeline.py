@@ -38,7 +38,10 @@ def test_demo_claim_unknown_policy_goes_to_human_review():
     d = result.decision
     assert d.decision.value == "undetermined"
     assert d.route.value == "human_review"
-    assert "insufficient evidence for automatic decision" in d.review_reasons
+    # the demo also declares no incident type: both failed conditions named
+    assert d.review_reasons == ["policy_not_found", "incident_type_missing"]
+    assert "C-01" not in d.citations and "C-05" not in d.citations
+    assert d.citations == ["C-03", "ev-form-policy-id"]
 
 
 def test_covered_case_applies_deductible():
