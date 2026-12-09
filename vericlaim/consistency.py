@@ -105,6 +105,7 @@ def check(
             issues.append(f"attachment_problems:{len(bad)}")
     image_ok = any(
         e.source_type.value == "image" and e.attributes.get("analysis") != "unavailable"
+        and not e.attributes.get("attachment_status")
         for e in evidences
     )
     has_images = any(a.type == "image" for a in claim.attachments)

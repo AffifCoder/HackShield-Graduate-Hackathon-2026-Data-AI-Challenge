@@ -67,11 +67,17 @@ def test_all_citations_valid():
         assert validate_citations(result.decision, result.evidence_store, clauses) == []
 
 
-def test_fraud_signals_cite_existing_evidence():
-    result = process(str(CLAIMS), claim_id="CLM-SYN-003")
+@pytest.mark.parametrize("claim_id", ["CLM-SYN-001", "CLM-SYN-002",
+                                      "CLM-SYN-003", "CLM-SYN-004", None])
+def test_fraud_signals_cite_existing_evidence(claim_id):
+    # claim_id None = the demo claim in data/sample-claim
+    src = str(CLAIMS) if claim_id else str(ROOT / "data" / "sample-claim")
+    result = process(src, claim_id=claim_id)
     store = result.evidence_store
     for detail in result.decision.fraud_details:
-        for eid in detail.get("evidence_ids", []):
+        # every signal must cite at least one evidence, and each must exist
+        assert detail.get("evidence_ids"), f"{detail['name']} cites no evidence"
+        for eid in detail["evidence_ids"]:
             assert store.get(eid) is not None
 
 

@@ -28,7 +28,7 @@
         "eligible_amount_eur": 1550.0,
         "error_state": null
       },
-      "latency_s": 0.004,
+      "latency_s": 0.006,
       "decision_match": true,
       "route_match": true,
       "fraud_band_match": true,
@@ -138,7 +138,7 @@
     "route": "human_review",
     "fraud_score": 0.0,
     "eligible_amount_eur": null,
-    "latency_s": 0.001
+    "latency_s": 0.002
   },
   "aggregate": {
     "decision_accuracy": 1.0,
@@ -146,7 +146,7 @@
     "fraud_band_accuracy": 1.0,
     "required_citations_rate": 1.0,
     "human_review_rate": 0.5,
-    "mean_latency_s": 0.001,
-    "p95_latency_s": 0.004
+    "mean_latency_s": 0.002,
+    "p95_latency_s": 0.006
   }
 }

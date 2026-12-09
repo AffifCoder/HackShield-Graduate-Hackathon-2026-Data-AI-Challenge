@@ -55,7 +55,7 @@ def process(
 
     # 2. specialist agents ----------------------------------------------------
     evidences = []
-    evidences += form_agent.run(claim)
+    evidences += form_agent.run(claim, issues)
     doc_evs, doc_errors = document_agent.run(claim)
     evidences += doc_evs
     errors += doc_errors

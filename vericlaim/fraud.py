@@ -111,22 +111,24 @@ def score(
                      if "amount_eur" in e.attributes],
                 ))
 
-    # 3. Missing or unusable evidence
-    if attachment_issues:
-        missing = [i for i in attachment_issues if i.status == "missing"]
-        unreadable = [i for i in attachment_issues if i.status in ("unreadable", "unsupported_type")]
-        if missing:
-            signals.append(_signal(
-                "missing_documents", 0.20,
-                f"{len(missing)} piece(s) declaree(s) absente(s) du dossier.",
-                [],
-            ))
-        if unreadable:
-            signals.append(_signal(
-                "unusable_documents", 0.15,
-                f"{len(unreadable)} piece(s) illisible(s) ou non supportee(s).",
-                [],
-            ))
+    # 3. Missing or unusable evidence: derived from the attachment-problem
+    #    evidences (form_agent / document_agent) so each signal cites them.
+    #    ``attachment_issues`` is kept in the signature for compatibility.
+    missing = ev_id(lambda e: e.attributes.get("attachment_status") == "missing")
+    unusable = ev_id(lambda e: e.attributes.get("attachment_status") in (
+        "unreadable", "unsupported", "extraction_failed"))
+    if missing:
+        signals.append(_signal(
+            "missing_documents", 0.20,
+            f"{len(missing)} piece(s) declaree(s) absente(s) du dossier.",
+            missing,
+        ))
+    if unusable:
+        signals.append(_signal(
+            "unusable_documents", 0.15,
+            f"{len(unusable)} piece(s) illisible(s), non supportee(s) ou non extraite(s).",
+            unusable,
+        ))
     unanalyzed = [
         e for e in evidences
         if e.source_type.value == "image" and e.attributes.get("analysis") == "unavailable"

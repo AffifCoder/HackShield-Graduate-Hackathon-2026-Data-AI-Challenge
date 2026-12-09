@@ -28,6 +28,12 @@ class Evidence(BaseModel):
     attributes: Dict[str, Any] = Field(default_factory=dict)
 
 
+def attachment_status(e: "Evidence") -> Optional[str]:
+    """Status of an attachment-problem evidence ("missing", "unreadable",
+    "unsupported", "extraction_failed"), or None for ordinary evidence."""
+    return e.attributes.get("attachment_status")
+
+
 class FraudReport(BaseModel):
     score: float = Field(ge=0.0, le=1.0)
     signals: List[str] = Field(default_factory=list)
@@ -121,6 +127,7 @@ class ErrorState(str, Enum):
     LOW_QUALITY = "low_quality"
     EXTRACTION_FAILED = "extraction_failed"
     CITATION_INVALID = "citation_invalid"
+    UNSUPPORTED_ATTACHMENT = "unsupported_attachment"
     NEEDS_HUMAN_REVIEW = "needs_human_review"
 
 

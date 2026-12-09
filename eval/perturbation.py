@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
-"""Perturbation tests: missing attachment, corrupted document, contradictory dates.
+"""Perturbation harness: missing / corrupt / unsupported attachment and
+contradictory dates.
 
-Builds temporary claim variants and verifies the pipeline degrades
-gracefully (review states, never silent wrong answers).
+Every variant starts from CLM-SYN-001, whose policy IS on record and which is
+covered/automatic when unperturbed, so each outcome isolates the effect of
+the perturbation itself (a base claim with an unknown policy would already be
+routed to review by the arbiter's safety guard).
+
+The builders are shared with tests/test_perturbations.py, which asserts the
+perturbation-specific states. Running this file regenerates
+results/perturbation-results.json.
 """
 
 from __future__ import annotations
@@ -12,90 +19,107 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from typing import Callable, Dict
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from vericlaim.orchestrator import process  # noqa: E402
+from vericlaim.schemas import PipelineResult  # noqa: E402
 
+BASE_CLAIM_ID = "CLM-SYN-001"
+CLAIMS = ROOT / "data" / "synthetic-dataset" / "claims.json"
 SAMPLE = ROOT / "data" / "sample-claim"
+ESTIMATE = "repair-estimate.txt"
 
 
-def make_variant(tmp: Path, mutate) -> Path:
-    """Copy sample-claim into tmp and apply mutate(claim_dict)."""
-    dst = tmp / "claim"
-    dst.mkdir(parents=True, exist_ok=True)
-    claim = json.loads((SAMPLE / "claim.json").read_text())
-    mutate(claim)
-    (dst / "claim.json").write_text(json.dumps(claim, indent=2))
-    for att in claim.get("attachments", []):
-        src = SAMPLE / att["path"]
-        if src.exists():
-            shutil.copy(src, dst / att["path"])
-    return dst
+def build_variant(tmp: Path, mutate: Callable[[dict, Path], None]) -> Path:
+    """Recreate the synthetic layout under ``tmp`` (claims.json holding only
+    CLM-SYN-001, plus a copy of sample-claim/ for its relative attachment
+    paths), apply ``mutate(claim_dict, sample_dir)`` and return claims.json."""
+    claims = json.loads(CLAIMS.read_text(encoding="utf-8"))
+    claim = next(c for c in claims if c["claim_id"] == BASE_CLAIM_ID)
+    sample_dir = tmp / "sample-claim"
+    shutil.copytree(SAMPLE, sample_dir)
+    mutate(claim, sample_dir)
+    ds = tmp / "synthetic-dataset"
+    ds.mkdir()
+    out = ds / "claims.json"
+    out.write_text(json.dumps([claim], indent=2), encoding="utf-8")
+    return out
 
 
-def run_case(name: str, mutate) -> dict:
-    with tempfile.TemporaryDirectory() as td:
-        src = make_variant(Path(td), mutate)
-        result = process(str(src))
-        d = result.decision
-        return {
-            "case": name,
-            "decision": d.decision.value if d else None,
-            "route": d.route.value if d else None,
-            "error_state": d.error_state.value if d and d.error_state else None,
-            "needs_human_review": d.needs_human_review if d else None,
-            "explanation": d.explanation[:160] if d else None,
-            "pipeline_errors": result.errors,
-        }
+def _unperturbed(claim: dict, sample_dir: Path) -> None:
+    pass
+
+
+def _missing_document(claim: dict, sample_dir: Path) -> None:
+    # still declared in the claim, but the file is gone
+    (sample_dir / ESTIMATE).unlink()
+
+
+def _corrupt_document(claim: dict, sample_dir: Path) -> None:
+    (sample_dir / ESTIMATE).write_bytes(b"\x00\x01\x02\xff" * 100)
+
+
+def _contradictory_dates(claim: dict, sample_dir: Path) -> None:
+    # declared on 2026-11-10, i.e. before the 2026-11-17 incident
+    claim["declared_at"] = "2026-11-10"
+
+
+def _unsupported_attachment(claim: dict, sample_dir: Path) -> None:
+    # a file that EXISTS but whose format no agent supports
+    (sample_dir / "damage-scan.xyz").write_bytes(b"proprietary scanner format")
+    claim["attachments"].append("../sample-claim/damage-scan.xyz")
+
+
+CASES: Dict[str, Callable[[dict, Path], None]] = {
+    "unperturbed_baseline": _unperturbed,
+    "missing_document": _missing_document,
+    "corrupt_document": _corrupt_document,
+    "contradictory_dates": _contradictory_dates,
+    "unsupported_attachment": _unsupported_attachment,
+}
+
+
+def run_variant(tmp: Path, name: str) -> PipelineResult:
+    return process(str(build_variant(tmp, CASES[name])), claim_id=BASE_CLAIM_ID)
+
+
+def summarize(name: str, result: PipelineResult) -> dict:
+    d = result.decision
+    store = result.evidence_store
+    return {
+        "case": name,
+        "decision": d.decision.value if d else None,
+        "route": d.route.value if d else None,
+        "error_state": d.error_state.value if d and d.error_state else None,
+        "needs_human_review": d.needs_human_review if d else None,
+        "review_reasons": d.review_reasons if d else [],
+        "consistency_issues": store.consistency.issues if store else [],
+        "fraud_score": d.fraud_score if d else None,
+        "fraud_signals": [s["name"] for s in d.fraud_details] if d else [],
+        "explanation": d.explanation[:160] if d else None,
+        "pipeline_errors": result.errors,
+    }
 
 
 def main() -> int:
-    cases = []
-
-    # P1: remove the repair estimate -> missing evidence -> human review
-    def p1(claim):
-        claim["attachments"] = [
-            a for a in claim["attachments"] if "estimate" not in a["path"]
-        ]
-    cases.append(run_case("missing_repair_estimate", p1))
-
-    # P2: corrupted estimate file (unreadable content replaced by binary junk)
-    def p2(claim):
-        pass  # files copied as-is; corruption applied after copy below
-    with tempfile.TemporaryDirectory() as td:
-        src = make_variant(Path(td), p2)
-        (src / "repair-estimate.txt").write_bytes(b"\x00\x01\x02\xff" * 100)
-        result = process(str(src))
-        d = result.decision
-        cases.append({
-            "case": "corrupted_estimate",
-            "decision": d.decision.value if d else None,
-            "route": d.route.value if d else None,
-            "error_state": d.error_state.value if d and d.error_state else None,
-            "needs_human_review": d.needs_human_review if d else None,
-            "explanation": d.explanation[:160] if d else None,
-            "pipeline_errors": result.errors,
-        })
-
-    # P3: contradictory dates - incident after declaration
-    def p3(claim):
-        claim["incident"]["date"] = "2026-12-01"  # after declared_at 2026-11-18
-    cases.append(run_case("incident_after_declaration", p3))
-
-    # P4: unsupported attachment type
-    def p4(claim):
-        claim["attachments"].append({"type": "image", "path": "fake.xyz"})
-    cases.append(run_case("unsupported_attachment", p4))
-
-    out = {"perturbations": cases}
+    rows = []
+    for name in CASES:
+        with tempfile.TemporaryDirectory() as td:
+            rows.append(summarize(name, run_variant(Path(td), name)))
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "perturbation-results.json").write_text(
-        json.dumps(out, indent=2, ensure_ascii=False))
-    print(json.dumps(out, indent=2, ensure_ascii=False))
+        json.dumps({"base_claim": BASE_CLAIM_ID, "perturbations": rows},
+                   indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    for r in rows:
+        print(f"{r['case']:<24} {r['decision']}/{r['route']} "
+              f"error_state={r['error_state']} signals={r['fraud_signals']}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

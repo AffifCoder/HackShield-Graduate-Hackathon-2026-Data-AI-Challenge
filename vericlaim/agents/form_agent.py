@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import List, Optional
 
 from ..schemas import ClaimInput, Evidence
@@ -19,8 +20,46 @@ def _ev(eid: str, claim: str, confidence: float, **attrs) -> Evidence:
     )
 
 
-def run(claim: ClaimInput) -> List[Evidence]:
-    """Produce one evidence per populated claim-form field."""
+_ISSUE_STATUS = {"missing": "missing", "unreadable": "unreadable",
+                 "unsupported_type": "unsupported"}
+_SOURCE_FOR_TYPE = {"image": "image", "pdf": "pdf", "document": "pdf", "audio": "audio"}
+_STATUS_TEXT = {
+    "missing": "est declaree mais absente du dossier",
+    "unreadable": "est presente mais illisible",
+    "unsupported": "a un format non supporte",
+}
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def attachment_issue_evidences(claim: ClaimInput, issues) -> List[Evidence]:
+    """One citable evidence per declared attachment that ingest flagged as
+    missing, unreadable or unsupported, so downstream steps (fraud, arbiter)
+    can cite and react to it from the EvidenceStore alone."""
+    types = {a.path: a.type for a in claim.attachments}
+    out: List[Evidence] = []
+    for issue in issues or []:
+        status = _ISSUE_STATUS.get(issue.status)
+        if status is None:
+            continue
+        att_type = types.get(issue.path, "other")
+        out.append(Evidence(
+            evidence_id=f"ev-attachment-{_slug(issue.path)}-{status}",
+            source_type=_SOURCE_FOR_TYPE.get(att_type, "form"),
+            source_ref=f"claim.json#/attachments/{issue.path}",
+            claim=f"La piece jointe {issue.path} {_STATUS_TEXT[status]}.",
+            confidence=1.0,
+            attributes={"attachment_status": status, "path": issue.path,
+                        "declared_type": att_type, "detail": issue.detail},
+        ))
+    return out
+
+
+def run(claim: ClaimInput, issues=None) -> List[Evidence]:
+    """Produce one evidence per populated claim-form field, plus one per
+    attachment flagged by ingest (``issues``)."""
     evidences: List[Evidence] = []
     inc = claim.incident
 
@@ -87,4 +126,5 @@ def run(claim: ClaimInput) -> List[Evidence]:
             1.0,
             attachments=[{"type": a.type, "path": a.path} for a in claim.attachments],
         ))
+    evidences += attachment_issue_evidences(claim, issues)
     return evidences

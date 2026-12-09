@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 from . import fraud as fraud_mod
 from .schemas import (
     Clause, Decision, DecisionOutput, ErrorState,
-    EvidenceStore, Route,
+    EvidenceStore, Route, attachment_status,
 )
 
 # incident.type -> coverage key expected in the policy coverages list
@@ -47,14 +47,31 @@ def _incident_type(store: EvidenceStore) -> str:
 
 
 def _has_doc_evidence(store: EvidenceStore) -> bool:
-    return any(e.source_type.value == "pdf" for e in store.evidences)
+    return any(e.source_type.value == "pdf" and not attachment_status(e)
+               for e in store.evidences)
 
 
 def _has_analyzed_image(store: EvidenceStore) -> bool:
     return any(
         e.source_type.value == "image" and e.attributes.get("analysis") != "unavailable"
+        and not attachment_status(e)
         for e in store.evidences
     )
+
+
+def _attachment_problems(store: EvidenceStore) -> list:
+    """Evidences recording a missing / unreadable / unsupported / unextracted
+    attachment."""
+    return [e for e in store.evidences if attachment_status(e)]
+
+
+def _attachment_error_state(problems) -> Optional[ErrorState]:
+    statuses = {attachment_status(e) for e in problems}
+    if statuses & {"extraction_failed", "unreadable"}:
+        return ErrorState.EXTRACTION_FAILED
+    if "unsupported" in statuses:
+        return ErrorState.UNSUPPORTED_ATTACHMENT
+    return None  # missing pieces: route to review via C-03, no error state
 
 
 def _declared_attachment_types(store: EvidenceStore) -> List[str]:
@@ -113,10 +130,12 @@ def _can_auto_decide(
       - the policy was found (``ev-contract-coverages`` in the store),
       - the contract yielded at least one clause,
       - the incident type maps to a known peril,
-      - citations include >= 1 clause id and >= 1 evidence id.
+      - citations include >= 1 clause id and >= 1 evidence id,
+      - no declared attachment is missing, unreadable or unsupported.
     """
     return (
-        store.get("ev-contract-coverages") is not None
+        not _attachment_problems(store)
+        and store.get("ev-contract-coverages") is not None
         and len(clauses) > 0
         and _known_peril(store)
         and any(c.startswith("C-") for c in citations)
@@ -143,7 +162,39 @@ def decide(
     """Arbitrate a claim using only the EvidenceStore + clauses.
 
     ``claim_id`` is a plain string: no raw claim data reaches this function.
+    Attachment problems recorded in the store are surfaced on the decision:
+    cited, listed in review_reasons, and mapped to an error_state.
     """
+    out = _decide_core(store, claim_id, clauses, use_llm)
+    problems = _attachment_problems(store)
+    if not problems:
+        return out
+    update = {}
+    if out.route == Route.AUTOMATIC:  # unreachable: _can_auto_decide blocks it
+        update = {"route": Route.HUMAN_REVIEW, "decision": Decision.UNDETERMINED}
+    cites = list(out.citations)
+    for e in problems:
+        if e.evidence_id not in cites:
+            cites.append(e.evidence_id)
+    reasons = list(out.review_reasons) + [
+        f"attachment_{attachment_status(e)}:{e.attributes.get('path')}" for e in problems
+    ]
+    return out.model_copy(update={
+        "citations": cites,
+        "review_reasons": reasons,
+        "error_state": out.error_state or _attachment_error_state(problems),
+        "needs_human_review": True,
+        **update,
+    })
+
+
+def _decide_core(
+    store: EvidenceStore,
+    claim_id: str,
+    clauses: List[Clause],
+    use_llm: bool = False,
+) -> DecisionOutput:
+    """Rule cascade (see decide())."""
     fraud = store.fraud
     consistency = store.consistency
     score = fraud.score if fraud else 0.0

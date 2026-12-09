@@ -94,13 +94,22 @@ def run(claim: ClaimInput) -> Tuple[List[Evidence], List[str]]:
         if not path.exists():
             errors.append(f"{att.path}: missing")
             continue
+        stem = _slug(path.stem)
+        prefix = "ev-pdf" if att.type == "pdf" else "ev-doc"
         text = _read_text(path, att.type)
         if text is None:
             errors.append(f"{att.path}: extraction_failed (unsupported or unreadable)")
+            evidences.append(Evidence(
+                evidence_id=f"{prefix}-{stem}-extraction-failed",
+                source_type="pdf",
+                source_ref=f"{att.path}",
+                claim=f"Le contenu du document {att.path} n'a pas pu etre extrait.",
+                confidence=1.0,
+                attributes={"attachment_status": "extraction_failed",
+                            "path": att.path},
+            ))
             continue
 
-        stem = _slug(path.stem)
-        prefix = "ev-pdf" if att.type == "pdf" else "ev-doc"
         src_ref = f"{att.path}"
         fields = extract_fields(text)
         before = len(evidences)

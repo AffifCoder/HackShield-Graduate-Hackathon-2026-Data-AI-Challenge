@@ -6,6 +6,7 @@ raw files being unavailable) before arbitration.
 """
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,8 @@ from vericlaim import arbiter
 from vericlaim.agents import contract_agent, form_agent, document_agent, image_agent, policy_agent
 from vericlaim.evidence_store import store_from_dict, store_to_dict
 from vericlaim.ingest import load_claim_bundle
-from vericlaim.schemas import Decision, Route
+from vericlaim.orchestrator import process
+from vericlaim.schemas import Decision, EvidenceStore, Route
 
 ROOT = Path(__file__).resolve().parents[1]
 CLAIMS = ROOT / "data" / "synthetic-dataset" / "claims.json"
@@ -60,3 +62,36 @@ def test_arbiter_signature_has_no_claim_object():
     import inspect
     params = list(inspect.signature(arbiter.decide).parameters)
     assert params == ["store", "claim_id", "clauses", "use_llm"]
+
+
+@pytest.mark.parametrize("source", ["sample-claim", "CLM-SYN-001"])
+def test_arbiter_is_blind_when_raw_files_are_gone(tmp_path, source):
+    """Delete every raw claim file, rebuild the store from its JSON alone and
+    re-arbitrate: the decision must be identical. ``CLM-SYN-001`` adds the
+    covered/automatic path (the demo claim is routed to human review)."""
+    if source == "sample-claim":
+        shutil.copytree(ROOT / "data" / "sample-claim", tmp_path / "claim")
+        raw_dirs = [tmp_path / "claim"]
+        result = process(str(tmp_path / "claim"))
+    else:
+        shutil.copytree(ROOT / "data" / "sample-claim", tmp_path / "sample-claim")
+        (tmp_path / "synthetic-dataset").mkdir()
+        shutil.copy(CLAIMS, tmp_path / "synthetic-dataset" / "claims.json")
+        raw_dirs = [tmp_path / "sample-claim", tmp_path / "synthetic-dataset"]
+        result = process(str(tmp_path / "synthetic-dataset" / "claims.json"),
+                         claim_id=source)
+    store, claim_id = result.evidence_store, result.claim.claim_id
+    clauses = contract_agent.parse_clauses(contract_agent.default_contract_path())
+
+    baseline = arbiter.decide(store, claim_id, clauses)
+
+    for d in raw_dirs:
+        shutil.rmtree(d)
+    assert not any(d.exists() for d in raw_dirs)
+
+    rehydrated = EvidenceStore.model_validate_json(store.model_dump_json())
+    after = arbiter.decide(rehydrated, claim_id, clauses)
+
+    assert after == baseline
+    assert (after.decision, after.route, after.citations) == (
+        baseline.decision, baseline.route, baseline.citations)
