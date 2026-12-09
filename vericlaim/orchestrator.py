@@ -125,7 +125,11 @@ def process(
             ),
             # keep a more specific upstream state (e.g. extraction_failed
             # on an empty store); otherwise flag the citation failure
-            error_state=decision.error_state or ErrorState.CITATION_INVALID,
+            error_state=(
+                decision.error_state
+                if decision.error_state not in (None, ErrorState.NEEDS_HUMAN_REVIEW)
+                else ErrorState.CITATION_INVALID
+            ),
             review_reasons=list(decision.review_reasons)
             + [f"invalid_citations:{','.join(invalid)}"],
         )

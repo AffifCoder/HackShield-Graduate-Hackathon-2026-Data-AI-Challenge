@@ -127,7 +127,6 @@ class ErrorState(str, Enum):
     LOW_QUALITY = "low_quality"
     EXTRACTION_FAILED = "extraction_failed"
     CITATION_INVALID = "citation_invalid"
-    UNSUPPORTED_ATTACHMENT = "unsupported_attachment"
     NEEDS_HUMAN_REVIEW = "needs_human_review"
 
 

@@ -71,12 +71,20 @@ def _attachment_problems(store: EvidenceStore) -> list:
 
 
 def _attachment_error_state(problems) -> Optional[ErrorState]:
+    """Cause-based mapping to the ARCHITECTURE.md minimal error states:
+    - invalid_input: incomplete dossier (declared piece absent) or
+      unsupported file type;
+    - extraction_failed: the file exists but cannot be read/parsed;
+    - low_quality: the file parses but has no usable content.
+    The earliest-stage cause wins."""
     statuses = {attachment_status(e) for e in problems}
+    if statuses & {"missing", "unsupported"}:
+        return ErrorState.INVALID_INPUT
     if statuses & {"extraction_failed", "unreadable"}:
         return ErrorState.EXTRACTION_FAILED
-    if "unsupported" in statuses:
-        return ErrorState.UNSUPPORTED_ATTACHMENT
-    return None  # missing pieces: route to review via C-03, no error state
+    if "low_quality" in statuses:
+        return ErrorState.LOW_QUALITY
+    return None
 
 
 def _declared_attachment_types(store: EvidenceStore) -> List[str]:
@@ -211,7 +219,7 @@ def decide(
     out = _decide_core(store, claim_id, clauses, use_llm)
     problems = _attachment_problems(store)
     if not problems:
-        return out
+        return _default_review_state(out)
     update = {}
     if out.route == Route.AUTOMATIC:  # unreachable: _can_auto_decide blocks it
         update = {"route": Route.HUMAN_REVIEW, "decision": Decision.UNDETERMINED}
@@ -222,13 +230,21 @@ def decide(
     reasons = list(out.review_reasons) + [
         f"attachment_{attachment_status(e)}:{e.attributes.get('path')}" for e in problems
     ]
-    return out.model_copy(update={
+    return _default_review_state(out.model_copy(update={
         "citations": cites,
         "review_reasons": reasons,
         "error_state": out.error_state or _attachment_error_state(problems),
         "needs_human_review": True,
         **update,
-    })
+    }))
+
+
+def _default_review_state(out: DecisionOutput) -> DecisionOutput:
+    """ARCHITECTURE.md: ``needs_human_review`` is the error state of any
+    non-automatic outcome that has no more specific state."""
+    if out.route != Route.AUTOMATIC and out.error_state is None:
+        return out.model_copy(update={"error_state": ErrorState.NEEDS_HUMAN_REVIEW})
+    return out
 
 
 def _decide_core(

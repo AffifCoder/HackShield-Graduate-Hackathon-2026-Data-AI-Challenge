@@ -41,7 +41,7 @@ def test_missing_document(tmp_path):
     result, d = _run(tmp_path, "missing_document")
     assert d.route == Route.HUMAN_REVIEW
     assert d.decision == Decision.UNDETERMINED
-    assert d.error_state is None  # nothing failed to extract: the piece is absent
+    assert d.error_state == ErrorState.INVALID_INPUT  # incomplete dossier
     assert "C-03" in d.citations
     assert any(r.startswith("attachment_missing:") for r in d.review_reasons)
     ev_id = "ev-attachment-sample-claim-repair-estimate-txt-missing"
@@ -52,8 +52,7 @@ def test_missing_document(tmp_path):
 
 def test_corrupt_document(tmp_path):
     result, d = _run(tmp_path, "corrupt_document")
-    # LOW_QUALITY is not produced for documents (see REPORT.md): an
-    # unreadable estimate is an extraction failure.
+    # binary junk cannot be parsed -> extraction_failed (not low_quality)
     assert d.error_state == ErrorState.EXTRACTION_FAILED
     assert d.route == Route.HUMAN_REVIEW
     ev_id = "ev-doc-repair-estimate-extraction-failed"
@@ -92,6 +91,7 @@ def test_contradictory_dates(tmp_path):
     assert set(sig["evidence_ids"]) == {"ev-form-incident-date", "ev-form-declared-at"}
     assert d.route == Route.HUMAN_REVIEW
     assert d.decision == Decision.UNDETERMINED
+    assert d.error_state == ErrorState.NEEDS_HUMAN_REVIEW  # no more specific cause
 
 
 def test_unsupported_attachment_is_not_a_missing_file(tmp_path):
@@ -99,7 +99,8 @@ def test_unsupported_attachment_is_not_a_missing_file(tmp_path):
     # ingest checks the extension before existence, so prove the case is a
     # file that is PRESENT on disk (the old perturbation pointed at no file)
     assert (tmp_path / "sample-claim" / "damage-scan.xyz").is_file()
-    assert d.error_state == ErrorState.UNSUPPORTED_ATTACHMENT
+    assert d.error_state == ErrorState.INVALID_INPUT  # unsupported file type
+    assert "attachment_unsupported:../sample-claim/damage-scan.xyz" in d.review_reasons
     assert d.route == Route.HUMAN_REVIEW
     ev_id = "ev-attachment-sample-claim-damage-scan-xyz-unsupported"
     assert result.evidence_store.get(ev_id) is not None

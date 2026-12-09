@@ -65,6 +65,7 @@ def test_c_unknown_policy_goes_to_human_review(tmp_path):
     assert d.review_reasons == [arbiter.POLICY_NOT_FOUND]
     # only C-03 + the policy-id evidence: nothing from the blocked approval
     assert d.citations == ["C-03", "ev-form-policy-id"]
+    assert d.error_state == ErrorState.NEEDS_HUMAN_REVIEW
     assert "POL-NOT-IN-DB" in d.explanation
 
 
