@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
-"""Perturbation harness: missing / corrupt document, corrupt image,
-unsupported attachment and contradictory dates.
+"""Perturbation harness: missing / corrupt / blank document, corrupt / blank
+image, unsupported attachment and contradictory dates.
+
+Expected error states are cause-based (ARCHITECTURE.md):
+  invalid_input      declared piece absent, or unsupported file type
+  extraction_failed  file exists but cannot be parsed
+  low_quality        file parses but has no usable content
+  needs_human_review review with no more specific cause
 
 Every variant starts from CLM-SYN-001, whose policy IS on record and which is
 covered/automatic when unperturbed, so each outcome isolates the effect of
@@ -62,6 +68,18 @@ def _corrupt_document(claim: dict, sample_dir: Path) -> None:
     (sample_dir / ESTIMATE).write_bytes(b"\x00\x01\x02\xff" * 100)
 
 
+def _blank_document(claim: dict, sample_dir: Path) -> None:
+    # valid UTF-8 text that parses, but contains nothing usable
+    (sample_dir / ESTIMATE).write_text("\n\n   \n", encoding="utf-8")
+
+
+def _blank_image(claim: dict, sample_dir: Path) -> None:
+    # well-formed SVG with no shape and no text
+    (sample_dir / "damage-left-side.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+        encoding="utf-8")
+
+
 def _corrupt_image(claim: dict, sample_dir: Path) -> None:
     # the only damage photo of CLM-SYN-001 becomes unparseable
     (sample_dir / "damage-left-side.svg").write_text("<svg><title>tronque", encoding="utf-8")
@@ -82,7 +100,9 @@ CASES: Dict[str, Callable[[dict, Path], None]] = {
     "unperturbed_baseline": _unperturbed,
     "missing_document": _missing_document,
     "corrupt_document": _corrupt_document,
+    "blank_document": _blank_document,
     "corrupt_image": _corrupt_image,
+    "blank_image": _blank_image,
     "contradictory_dates": _contradictory_dates,
     "unsupported_attachment": _unsupported_attachment,
 }

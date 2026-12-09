@@ -62,6 +62,30 @@ def test_corrupt_document(tmp_path):
     assert any("extraction_failed" in e for e in result.errors)
 
 
+def test_blank_document_is_low_quality(tmp_path):
+    result, d = _run(tmp_path, "blank_document")
+    ev_id = "ev-doc-repair-estimate-low-quality"
+    ev = result.evidence_store.get(ev_id)
+    assert ev is not None and ev.attributes["attachment_status"] == "low_quality"
+    assert d.error_state == ErrorState.LOW_QUALITY  # parses, nothing usable
+    assert d.route == Route.HUMAN_REVIEW
+    assert ev_id in d.citations
+    assert _signal(d, "unusable_documents")["evidence_ids"] == [ev_id]
+
+
+def test_blank_image_is_low_quality(tmp_path):
+    result, d = _run(tmp_path, "blank_image")
+    ev_id = "ev-image-damage-left-side-low-quality"
+    ev = result.evidence_store.get(ev_id)
+    assert ev is not None and ev.confidence <= 0.2
+    assert not any("ne montre pas de dommage" in e.claim
+                   for e in result.evidence_store.evidences
+                   if e.source_type.value == "image")
+    assert d.error_state == ErrorState.LOW_QUALITY
+    assert d.route == Route.HUMAN_REVIEW
+    assert ev_id in d.citations
+
+
 def test_corrupt_image_is_not_reported_as_undamaged(tmp_path):
     result, d = _run(tmp_path, "corrupt_image")
     ev_id = "ev-image-damage-left-side-unreadable"
