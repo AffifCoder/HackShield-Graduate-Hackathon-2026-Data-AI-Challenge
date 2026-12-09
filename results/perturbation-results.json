@@ -20,7 +20,7 @@
       "case": "missing_document",
       "decision": "undetermined",
       "route": "human_review",
-      "error_state": null,
+      "error_state": "invalid_input",
       "needs_human_review": true,
       "review_reasons": [
         "aucun document/devis exploitable",
@@ -61,6 +61,25 @@
       ]
     },
     {
+      "case": "blank_document",
+      "decision": "undetermined",
+      "route": "human_review",
+      "error_state": "low_quality",
+      "needs_human_review": true,
+      "review_reasons": [
+        "aucun document/devis exploitable",
+        "attachment_low_quality:../sample-claim/repair-estimate.txt"
+      ],
+      "consistency_issues": [],
+      "fraud_score": 0.25,
+      "fraud_signals": [
+        "missing_declaration_date",
+        "unusable_documents"
+      ],
+      "explanation": "Pieces justificatives insuffisantes (aucun document/devis exploitable). La clause C-03 impose une revue humaine.",
+      "pipeline_errors": []
+    },
+    {
       "case": "corrupt_image",
       "decision": "undetermined",
       "route": "human_review",
@@ -82,10 +101,31 @@
       "pipeline_errors": []
     },
     {
+      "case": "blank_image",
+      "decision": "undetermined",
+      "route": "human_review",
+      "error_state": "low_quality",
+      "needs_human_review": true,
+      "review_reasons": [
+        "aucune image de dommage exploitable",
+        "attachment_low_quality:damage-left-side.svg"
+      ],
+      "consistency_issues": [
+        "images_not_analyzed"
+      ],
+      "fraud_score": 0.25,
+      "fraud_signals": [
+        "missing_declaration_date",
+        "unusable_documents"
+      ],
+      "explanation": "Pieces justificatives insuffisantes (aucune image de dommage exploitable). La clause C-03 impose une revue humaine.",
+      "pipeline_errors": []
+    },
+    {
       "case": "contradictory_dates",
       "decision": "undetermined",
       "route": "human_review",
-      "error_state": null,
+      "error_state": "needs_human_review",
       "needs_human_review": true,
       "review_reasons": [
         "incident_date_after_declaration",
@@ -105,10 +145,9 @@
       "case": "unsupported_attachment",
       "decision": "undetermined",
       "route": "human_review",
-      "error_state": "unsupported_attachment",
+      "error_state": "invalid_input",
       "needs_human_review": true,
       "review_reasons": [
-        "insufficient evidence for automatic decision",
         "attachment_unsupported:../sample-claim/damage-scan.xyz"
       ],
       "consistency_issues": [
@@ -119,7 +158,7 @@
         "missing_declaration_date",
         "unusable_documents"
       ],
-      "explanation": "Elements insuffisants pour une decision automatique (police, contrat, type de sinistre ou citations): revue humaine requise.",
+      "explanation": "Decision automatique impossible : piece(s) jointe(s) inexploitable(s). Revue humaine requise (C-03).",
       "pipeline_errors": []
     }
   ]

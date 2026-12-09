@@ -70,7 +70,7 @@
   "confidence": 0.4,
   "needs_human_review": true,
   "explanation": "Signaux de fraude eleves detectes. Le dossier est transmis en revue fraude conformement a la clause C-04; aucun accuse automatique n'est formule.",
-  "error_state": null,
+  "error_state": "needs_human_review",
   "review_reasons": [
     "missing_declaration_date",
     "amount_mismatch",

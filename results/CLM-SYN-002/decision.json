@@ -24,7 +24,7 @@
   "confidence": 0.5,
   "needs_human_review": true,
   "explanation": "Pieces justificatives insuffisantes (aucun document/devis exploitable). La clause C-03 impose une revue humaine.",
-  "error_state": null,
+  "error_state": "needs_human_review",
   "review_reasons": [
     "aucun document/devis exploitable"
   ]

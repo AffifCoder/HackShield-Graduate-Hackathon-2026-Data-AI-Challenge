@@ -10,12 +10,18 @@ Le prototype complet est dans le package `vericlaim/` (Python 3.9+, aucune depen
 
 ```text
 claim.json + pieces jointes
-  -> ingest/validation (invalid_input, low_quality)
+  -> ingest/validation (invalid_input : dossier illisible, piece absente,
+     format non supporte)
   -> agents specialistes : formulaire, document/PDF, image (SVG heuristique
      ou vision Gemini), police -> EvidenceStore
   -> controleur de coherence + score de fraude explicable
   -> clauses du contrat (C-01..C-05) -> arbitre aveugle
   -> decision couverte / non couverte / revue humaine + lettre
+
+etats d'erreur par cause : invalid_input | extraction_failed (fichier non
+analysable ou EvidenceStore invalide) | low_quality (fichier lisible sans
+contenu exploitable) | citation_invalid | needs_human_review (revue sans
+cause plus specifique)
 ```
 
 ### Installation

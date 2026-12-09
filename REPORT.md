@@ -21,7 +21,7 @@ Le système produit un **EvidenceStore** structuré conforme au contrat JSON fou
 Dossier entrant (claim.json + pièces jointes)
    │
    ▼
-Ingestion & validation ──► invalid_input / extraction_failed / unsupported_attachment
+Ingestion & validation ──► invalid_input (dossier illisible, pièce déclarée absente, format non supporté)
    │
    ▼
 Agents spécialistes (code déterministe, parallélisables) :
@@ -33,6 +33,7 @@ Agents spécialistes (code déterministe, parallélisables) :
    │
    ▼
 EvidenceStore (validé avec Pydantic à l'exécution ; le schéma JSON est testé unitairement dans test_schemas.py)
+   │            └──► store invalide (validate_store) : extraction_failed, l'arbitre n'est PAS appelé
    │
    ▼
 ConsistencyChecker : dates, montants, type d'incident vs dommages vus,
@@ -50,6 +51,10 @@ Arbitre aveugle : ne voit QUE l'EvidenceStore + les clauses
    ▼
 Validation des citations → décision.json + letter.txt
 ```
+
+**États d'erreur** (liste minimale d'`ARCHITECTURE.md`, attribués selon la cause) : `invalid_input` — dossier illisible, pièce déclarée absente ou format de fichier non supporté ; `extraction_failed` — fichier présent mais non analysable (binaire, SVG corrompu, PDF corrompu) ou EvidenceStore invalide ; `low_quality` — fichier lisible mais sans contenu exploitable (devis vide ou sans montant/date/zone/référence, SVG sans forme ni texte) ; `citation_invalid` — citation absente de l'EvidenceStore ou du contrat, liste vide ou sans preuve ; `needs_human_review` — toute revue (humaine ou fraude) sans cause plus spécifique.
+
+**Ordre du pipeline** : contrairement au schéma de référence (raisonneur contrat et agrégateur fraude avant l'auditeur de cohérence), la cohérence est calculée avant la fraude, car plusieurs signaux de fraude (incident postérieur à la déclaration, document antérieur à l'incident, hors période de validité) réutilisent les incohérences détectées ; les clauses sont chargées juste avant l'arbitre. Toutes ces étapes restent du code déterministe et l'arbitre ne voit que l'EvidenceStore validé et les clauses.
 
 **Déterministe vs probabiliste** : toute la chaîne de décision (ingestion, extraction, cohérence, fraude, arbitrage) est du code déterministe. Gemini n'intervient que pour l'analyse d'images raster (`--use-llm` / clé API) et la reformulation optionnelle de l'explication. Les tests et l'évaluation complète fonctionnent sans aucune clé API.
 
@@ -69,7 +74,7 @@ Aucune donnée personnelle réelle n'est utilisée ni commitée.
 - **Agent vision** : parsing structurel SVG (formes, couleurs de dommage, textes embarqués) ; pour les images raster, **Gemini** (`google-genai`) avec prompt JSON structuré. Modèle par défaut `gemini-flash-lite-latest` ; l'évaluation VehiDE a utilisé une rotation de modèles (`flash-lite-latest`, `3.5-flash-lite`, `3-flash-preview`, `3.1-flash-lite-preview`) car le free tier Gemini est limité à ~20 requêtes/jour/modèle. Sans clé API, l'image raster produit une preuve honnête « non analysée » (confiance 0.2) au lieu d'une invention.
 - **RAG contractuel** : chunking des clauses `## Clause C-XX`, retrieval par recouvrement de tokens (déterministe) — les clauses citées sont ensuite vérifiées par `validate_citations`. Le retrieval par tokens (contract_agent.retrieve()) est implémenté pour extensibilité mais non utilisé sur le jeu synthétique restreint (C-01..C-05) ; toutes les clauses sont chargées.
 - **Fraude** : modèle additif à 6 familles de signaux (retard de déclaration, écart montant déclaré/devis, pièces manquantes, contradictions de dates, description vague, montant élevé) avec seuils low < 0.3 / review < 0.6 / high ≥ 0.6.
-- **Arbitre** : règles déterministes — exclusions de garantie (C-02), exigence de preuve (C-03), revue fraude (C-04), franchise (C-05), fenêtre de validité (C-01). Garde de sécurité : aucune décision `automatic` sans police trouvée dans `policies.json`, contrat contenant au moins une clause, type de sinistre connu, et au moins une clause **et** une preuve citées ; sinon `undetermined` / `human_review`. Le validateur rejette aussi une liste de citations vide ou sans preuve `ev-`.
+- **Arbitre** : règles déterministes — exclusions de garantie (C-02), exigence de preuve (C-03), revue fraude (C-04), franchise (C-05), fenêtre de validité (C-01). Garde de sécurité : aucune décision `automatic` si une pièce est inexploitable, si la police est absente de `policies.json` (`policy_not_found`), si le contrat n'a aucune clause (`contract_unavailable`), si le type de sinistre est absent (`incident_type_missing`) ou inconnu (`peril_unknown`), ou sans au moins une clause **et** une preuve citées (`citations_insufficient`) ; sinon `undetermined` / `human_review`, chaque condition échouée étant nommée dans `review_reasons` et l'explication, et seules `C-03` et les preuves de ces conditions sont citées (jamais les clauses ou montants de l'approbation bloquée). Le validateur rejette aussi une liste de citations vide ou sans preuve `ev-`.
 
 ## Modifications apportées au projet de départ
 
@@ -77,7 +82,7 @@ Le dépôt initial ne contenait que la documentation et les données. Ajouts :
 
 - Package `vericlaim/` complet (~10 modules) : `ingest`, `schemas`, `evidence_store`, `consistency`, `fraud`, `arbiter`, `letter`, `orchestrator`, `__main__` (CLI), `agents/` (form, document, image, policy, contract, llm).
 - `eval/run_synthetic.py`, `eval/perturbation.py`, `eval/vehide_eval.py` (prêt pour VehiDE).
-- `tests/` : 60 tests pytest.
+- `tests/` : 63 tests pytest.
 - `results/` : sorties réelles par cas + `synthetic-metrics.json` + `example-decision.json` + `perturbation-results.json`.
 - README enrichi (installation, utilisation, choix techniques).
 - `.gitignore` : exclusions `.env`, `.venv`, et tout le contenu de `data/vehide/` (images, archives, annotations).
@@ -86,7 +91,7 @@ Aucun fichier fourni (contrats, données, docs d'origine) n'a été modifié.
 
 ## Cas de test et protocole expérimental
 
-Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 5 perturbations de `CLM-SYN-001` (pièce manquante, document corrompu, image SVG corrompue, dates contradictoires, pièce non supportée), testées par `tests/test_perturbations.py`. 60 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
+Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 7 perturbations de `CLM-SYN-001` (pièce manquante, devis corrompu, devis vide, image SVG corrompue, image SVG vide, dates contradictoires, pièce non supportée), testées par `tests/test_perturbations.py`. 63 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
 
 ## Résultats et métriques
 
@@ -129,7 +134,7 @@ La clé Gemini était disponible (`gemini_available: true` dans le JSON), mais l
 - **Revue fraude** — `CLM-SYN-003` : score 0.95 avec 5 signaux explicables (écart de 430 % entre montant déclaré et devis, document antérieur à l'incident, description vague, montant élevé, date de déclaration absente) → `fraud_review`, citations `C-01, C-04`. Aucun accusé automatique.
 - **Exclusion** — `CLM-SYN-004` : `mechanical_failure` non couverte → `not_covered`, citation `C-02`, fraude basse 0.10.
 - **Rejet observé** — `tests/test_arbiter_guard.py` injecte une citation fabriquée (`ev-fabricated-xyz`) puis une liste de citations vide dans la sortie de l'arbitre : les deux sont rejetées (`citation_invalid`, route `human_review`).
-- **Dossier démo** — `CLM-DEMO-001` référence la police `POL-SYN-001`, absente de `policies.json` : la garde de sécurité refuse la décision automatique → `undetermined` / `human_review` (`results/example-decision.json`).
+- **Dossier démo** — `CLM-DEMO-001` référence la police `POL-SYN-001`, absente de `policies.json`, et ne déclare aucun type de sinistre : la garde de sécurité refuse la décision automatique → `undetermined` / `human_review`, `review_reasons` = `policy_not_found`, `incident_type_missing`, citations `C-03` + `ev-form-policy-id` uniquement (`results/example-decision.json`).
 
 ### Performance fraude
 
@@ -143,7 +148,8 @@ Sur le jeu de développement : précision/rappel non significatifs (4 cas, 1 pos
 
 - Latence : ~1–5 ms/dossier en mode heuristique ; avec Gemini (vision + reformulation) compter ~1–3 s/appel modèle.
 - Coût mesuré VehiDE : ~0,0001 USD/image (≈ 0,1 USD/1000 images, Gemini Flash) ; en mode déterministe le coût est quasi nul.
-- Limites : parsing SVG limité aux illustrations vectorielles ; PDF complexes (tableaux, scans image) non gérés (pypdf texte seul) ; extraction de champs par regex sur formats connus ; pas de base de données/persistance ; évaluation VehiDE limitée à 30 images et à une sévérité dérivée (proxy du nombre de régions), sans classification fine des 7 classes ; contrat limité aux 5 clauses synthétiques ; quota free-tier Gemini (~20 req/jour/modèle) imposant une rotation de modèles et une variance des métriques vision entre runs ; l'état `low_quality` est défini dans le schéma mais n'est émis par aucun chemin actuel (un document illisible produit `extraction_failed`, aucun seuil de qualité d'image n'est implémenté). Les pièces audio passent l'ingestion mais aucun agent ne les analyse. Deux modalités effectives : formulaire (JSON) + documents (text/PDF). L'analyse d'image est structurelle (SVG) ; la vision raster nécessite Gemini. Sans clé, l'agent image produit une preuve 'non analysée' (confiance 0.2).
+- Limites : parsing SVG limité aux illustrations vectorielles ; PDF complexes (tableaux, scans image) non gérés (pypdf texte seul) ; extraction de champs par regex sur formats connus ; pas de base de données/persistance ; évaluation VehiDE limitée à 30 images et à une sévérité dérivée (proxy du nombre de régions), sans classification fine des 7 classes ; contrat limité aux 5 clauses synthétiques ; quota free-tier Gemini (~20 req/jour/modèle) imposant une rotation de modèles et une variance des métriques vision entre runs. Pas de retry sur les appels Gemini en production ; l'eval utilise une rotation de modèles pour rester sous le quota free-tier. Les pièces audio passent l'ingestion mais aucun agent ne les analyse. Deux modalités effectives : formulaire (JSON) + documents (text/PDF). L'analyse d'image est structurelle (SVG) ; la vision raster nécessite Gemini. Sans clé, l'agent image produit une preuve 'non analysée' (confiance 0.2).
+- Chevauchement démo / jeu de test : les quatre cas synthétiques réutilisent des pièces jointes du dossier démo CLM-DEMO-001 (CLM-SYN-001 et CLM-SYN-003 : SVG de dommages et devis ; CLM-SYN-002 : SVG pare-chocs avant ; CLM-SYN-004 : devis). Les perturbations sont toutes dérivées de CLM-SYN-001. Il n'existe pas de split holdout distinct : le jeu de test est le jeu de développement, ce qui plafonne la portée des métriques (borne supérieure optimiste, déjà mentionnée).
 
 ## Défis rencontrés et améliorations futures
 
@@ -154,7 +160,7 @@ Sur le jeu de développement : précision/rappel non significatifs (4 cas, 1 pos
 
 ## Vérifications avant remise
 
-- [x] `pytest` : 60/60 tests verts sans clé API
+- [x] `pytest` : 63/63 tests verts sans clé API
 - [x] 4/4 cas synthétiques conformes aux attendus
-- [x] 5 perturbations de `CLM-SYN-001` (police connue, `covered`/`automatic` sans perturbation), chacune avec un état propre vérifié par `tests/test_perturbations.py` et reporté dans `results/perturbation-results.json` : pièce manquante → `human_review` (C-03, signal `missing_documents`) ; devis corrompu → `extraction_failed` ; image SVG illisible → `extraction_failed`, preuve « pièce non analysée » (confiance 0,1, jamais « aucun dommage ») ; dates contradictoires → `human_review` (incohérence `incident_date_after_declaration`) ; pièce de format non supporté (fichier présent) → `unsupported_attachment`. Chaque pièce problématique devient une preuve citable (`ev-attachment-*`, `ev-doc-*-extraction-failed`, `ev-image-*-unreadable`) que citent les signaux de fraude et la décision.
+- [x] 7 perturbations de `CLM-SYN-001` (police connue, `covered`/`automatic` sans perturbation), chacune avec l'état d'erreur de sa cause, vérifié par `tests/test_perturbations.py` et reporté dans `results/perturbation-results.json` : pièce déclarée absente → `invalid_input` (C-03, signal `missing_documents`) ; devis corrompu (binaire) → `extraction_failed` ; devis vide → `low_quality` ; image SVG corrompue → `extraction_failed` ; image SVG vide → `low_quality` (images : preuve « pièce non analysée », confiance 0,1, jamais « aucun dommage ») ; dates contradictoires → `needs_human_review` (incohérence `incident_date_after_declaration`) ; format non supporté (fichier présent) → `invalid_input`. Chaque pièce problématique devient une preuve citable (`ev-attachment-*`, `ev-doc-*-extraction-failed`, `ev-doc-*-low-quality`, `ev-image-*-unreadable`, `ev-image-*-low-quality`) que citent les signaux de fraude et la décision.
 - [x] 0 citation invalide ; valideur testé unitairement

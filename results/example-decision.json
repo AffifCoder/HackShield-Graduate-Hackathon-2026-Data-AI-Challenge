@@ -9,24 +9,15 @@
   "fraud_details": [],
   "eligible_amount_eur": null,
   "citations": [
-    "C-01",
-    "C-05",
-    "ev-form-incident-date",
-    "ev-pdf-repair-estimate-amount",
     "C-03",
-    "ev-form-incident-description",
-    "ev-form-estimated-amount",
-    "ev-form-incident-location",
-    "ev-form-declared-at",
-    "ev-form-policy-id",
-    "ev-form-deductible",
-    "ev-form-policy-coverage"
+    "ev-form-policy-id"
   ],
   "confidence": 0.4,
   "needs_human_review": true,
-  "explanation": "Elements insuffisants pour une decision automatique (police, contrat, type de sinistre ou citations): revue humaine requise.",
-  "error_state": null,
+  "explanation": "Decision automatique impossible : police POL-SYN-001 introuvable dans le referentiel des polices; type de sinistre non declare. Revue humaine requise (C-03).",
+  "error_state": "needs_human_review",
   "review_reasons": [
-    "insufficient evidence for automatic decision"
+    "policy_not_found",
+    "incident_type_missing"
   ]
 }
