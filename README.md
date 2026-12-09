@@ -4,7 +4,67 @@ VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le sy
 
 Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
 
-## Demarrage rapide
+## Implementation de l'equipe AccessAI
+
+Le prototype complet est dans le package `vericlaim/` (Python 3.9+, aucune dependance cloud obligatoire) :
+
+```text
+claim.json + pieces jointes
+  -> ingest/validation (invalid_input, low_quality)
+  -> agents specialistes : formulaire, document/PDF, image (SVG heuristique
+     ou vision Gemini), police -> EvidenceStore
+  -> controleur de coherence + score de fraude explicable
+  -> clauses du contrat (C-01..C-05) -> arbitre aveugle
+  -> decision couverte / non couverte / revue humaine + lettre
+```
+
+### Installation
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env             # optionnel : GOOGLE_API_KEY pour Gemini
+```
+
+### Utilisation
+
+```bash
+# dossier complet (sample-claim)
+python -m vericlaim run data/sample-claim --out results/demo
+
+# cas du dataset synthetique
+python -m vericlaim run data/synthetic-dataset/claims.json --claim-id CLM-SYN-001
+
+# tests (aucune cle API requise)
+pytest
+
+# evaluation des 4 cas + perturbations
+python eval/run_synthetic.py
+python eval/perturbation.py
+```
+
+Sorties produites : `evidence-store.json`, `decision.json`, `letter.txt`.
+Toutes les decisions citent des `evidence_id` et clauses `C-XX` verifiables ;
+une citation invalide est rejetee (`citation_invalid`) et envoyee en revue.
+
+### Choix techniques
+
+- **Deterministe par defaut** : tout le pipeline fonctionne sans cle API.
+  Gemini n'est utilise que pour l'analyse d'images raster et la reformulation
+  optionnelle de l'explication (`--use-llm`).
+- **Arbitre aveugle** : `arbiter.decide()` ne recoit que l'EvidenceStore et
+  les clauses du contrat, jamais les pieces brutes.
+- **Fraude explicable** : score additif 0-1, chaque signal a un poids, une
+  explication et les `evidence_id` qui le fondent.
+
+### Resultats mesures
+
+Voir `results/synthetic-metrics.json` : 4/4 cas conformes aux resultats
+attendus (decision, routage, bande de fraude, citations requises),
+latence moyenne ~5 ms par dossier en mode heuristique.
+
+## Demarrage rapide (kit de depart)
 
 1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
 2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).

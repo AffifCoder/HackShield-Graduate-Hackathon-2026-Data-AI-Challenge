@@ -39,7 +39,7 @@ def generate_text(prompt: str, model: Optional[str] = None) -> Optional[str]:
     if client is None:
         return None
     try:
-        model = model or os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+        model = model or os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest")
         resp = client.models.generate_content(model=model, contents=prompt)
         return resp.text
     except Exception:
@@ -61,7 +61,7 @@ def analyze_image(image_path: str, prompt: str,
             ".webp": "image/webp", ".gif": "image/gif", ".bmp": "image/bmp",
         }.get(Path(image_path).suffix.lower(), "image/png")
         part = types.Part.from_bytes(data=data, mime_type=mime)
-        model = model or os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+        model = model or os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest")
         resp = client.models.generate_content(
             model=model,
             contents=[part, prompt],

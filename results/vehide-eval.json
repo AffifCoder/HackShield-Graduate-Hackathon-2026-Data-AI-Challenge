@@ -1,0 +1,958 @@
+{
+  "dataset": "VehiDE validation split",
+  "annotations": "/Users/ismail/Desktop/AXA/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/vehide/dataset/0Val_via_annos.json",
+  "sample_size": 30,
+  "evaluated_with_vision": 30,
+  "gemini_available": true,
+  "notes": [
+    "VehiDE contains ONLY damaged vehicles: damage_present agreement is a sanity check, not accuracy (no true negatives).",
+    "severity GT derived from annotated region count (1-2 minor, 3-4 moderate, >=5 severe).",
+    "bbox_iou compares predicted damage bbox vs union of annotated damage polygons."
+  ],
+  "metrics": {
+    "damage_present_agreement_sanity": 1.0,
+    "severity_exact_match": 0.433,
+    "severity_within_one_level": 0.933,
+    "mean_bbox_iou": 0.481,
+    "bbox_iou_samples": 16,
+    "mean_latency_s": 1.53,
+    "estimated_cost_usd": 0.003
+  },
+  "rows": [
+    {
+      "image": "06012020_115753image303006.jpg",
+      "gt_damage": true,
+      "gt_regions": 3,
+      "gt_severity": "moderate",
+      "image_found": true,
+      "gt_bbox": [
+        0.15079365079365079,
+        0.34325396825396826,
+        0.9995039682539683,
+        0.9986772486772487
+      ],
+      "model": "gemini-flash-lite-latest",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "front bumper",
+        "front fender",
+        "headlight"
+      ],
+      "pred_bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "latency_s": 1.85,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"moderate\",\n  \"zones\": [\"front bumper\", \"front fender\", \"headlight\"],\n  \"bbox\": [0.0, 0.0, 1.0, 1.0],\n  \"description\": \"The front fender, front bumper, and headlight assembly on the passenger side of the black car show significant collision damage an",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true,
+      "bbox_iou": 0.556
+    },
+    {
+      "image": "02012020_141139image559054.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.2925,
+        0.355,
+        0.71125,
+        0.765
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "rear fender",
+        "wheel arch"
+      ],
+      "pred_bbox": [
+        0.34,
+        309,
+        0.697,
+        443
+      ],
+      "latency_s": 1.38,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"minor\",\n  \"zones\": [\"rear fender\", \"wheel arch\"],\n  \"bbox\": [\n    0.34,\n    309,\n    0.697,\n    443\n  ],\n  \"description\": \"There is a minor dent on the rear fender wheel arch.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true
+    },
+    {
+      "image": "13012020_141341image899675.jpg",
+      "gt_damage": true,
+      "gt_regions": 8,
+      "gt_severity": "severe",
+      "image_found": true,
+      "gt_bbox": [
+        0.0,
+        0.4722222222222222,
+        0.22242647058823528,
+        0.9967320261437909
+      ],
+      "model": "gemini-3-flash-preview",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "front door"
+      ],
+      "pred_bbox": [
+        0.136,
+        0.583,
+        0.19,
+        0.724
+      ],
+      "latency_s": 6.11,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"minor\", \"zones\": [\"front door\"], \"bbox\": [0.136, 0.583, 0.19, 0.724], \"description\": \"Minor paint chipping and scratches are visible on the leading vertical edge of the front door.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": false,
+      "bbox_iou": 0.065
+    },
+    {
+      "image": "12102020_083841image565431.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.4826388888888889,
+        0.3697089947089947,
+        0.5798611111111112,
+        0.5687830687830688
+      ],
+      "model": "gemini-3.1-flash-lite-preview",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "windshield"
+      ],
+      "pred_bbox": [
+        193,
+        163,
+        810,
+        937
+      ],
+      "latency_s": 3.79,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"moderate\",\n  \"zones\": [\"windshield\"],\n  \"bbox\": [193, 163, 810, 937],\n  \"description\": \"A stone chip impact on the windshield has resulted in a star-shaped crack with multiple fractures radiating outward.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true
+    },
+    {
+      "image": "10012020_105702image349081.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.000992063492063492,
+        0.0013227513227513227,
+        0.9995039682539683,
+        0.9358465608465608
+      ],
+      "model": "gemini-flash-lite-latest",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "bumper"
+      ],
+      "pred_bbox": [
+        0,
+        0,
+        1,
+        804
+      ],
+      "latency_s": 6.5,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"minor\",\n  \"zones\": [\"bumper\"],\n  \"bbox\": [0, 0, 1, 804],\n  \"description\": \"Scratches and scuffs are visible on the painted surface of the bumper.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true,
+      "bbox_iou": 0.933
+    },
+    {
+      "image": "07012020_102055image923414.jpg",
+      "gt_damage": true,
+      "gt_regions": 2,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.39875,
+        0.23,
+        0.555,
+        0.6033333333333334
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "side mirror"
+      ],
+      "pred_bbox": [
+        0.4,
+        226,
+        0.589,
+        655
+      ],
+      "latency_s": 1.8,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"minor\", \"zones\": [\"side mirror\"], \"bbox\": [0.4, 226, 0.589, 655], \"description\": \"The side mirror cover is missing, exposing the internal components.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true
+    },
+    {
+      "image": "06012020_104159image875727.jpg",
+      "gt_damage": true,
+      "gt_regions": 3,
+      "gt_severity": "moderate",
+      "image_found": true,
+      "gt_bbox": [
+        0.4126984126984127,
+        0.1693121693121693,
+        0.871031746031746,
+        0.8683862433862434
+      ],
+      "model": "gemini-3-flash-preview",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "rear windshield",
+        "tailgate",
+        "rear bumper"
+      ],
+      "pred_bbox": [
+        0.322,
+        0.134,
+        0.933,
+        0.97
+      ],
+      "latency_s": 6.16,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"moderate\", \"zones\": [\"rear windshield\", \"tailgate\", \"rear bumper\"], \"bbox\": [0.322, 0.134, 0.933, 0.97], \"description\": \"The vehicle shows a shattered rear windshield along with dents and scratches on the tailgate and rear bumper.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true,
+      "bbox_iou": 0.627
+    },
+    {
+      "image": "Thumbnailz1710839286764_2e46848e2cbc607778fda6c74ebee457.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.19607843137254902,
+        0.19607843137254902,
+        0.7892156862745098,
+        0.7843137254901961
+      ],
+      "model": "gemini-flash-lite-latest",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "rear door",
+        "front door"
+      ],
+      "pred_bbox": [
+        0.0,
+        0.0,
+        1.0,
+        8.44
+      ],
+      "latency_s": 1.24,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"moderate\",\n  \"zones\": [\"rear door\", \"front door\"],\n  \"bbox\": [0.0, 0.0, 1.0, 8.44],\n  \"description\": \"The red car's rear passenger door has a significant dent and scraping along its length, with scuffs extending onto the front door.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true,
+      "bbox_iou": 0.349
+    },
+    {
+      "image": "06012020_082651image242461.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.22172619047619047,
+        0.7705026455026455,
+        0.41220238095238093,
+        0.996031746031746
+      ],
+      "model": "gemini-flash-lite-latest",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "front door",
+        "rear door",
+        "side skirt"
+      ],
+      "pred_bbox": [
+        0.231,
+        0.69,
+        0.419,
+        1.0
+      ],
+      "latency_s": 10.63,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"moderate\",\n  \"zones\": [\"front door\", \"rear door\", \"side skirt\"],\n  \"bbox\": [\n    0.231,\n    0.69,\n    0.419,\n    1.0\n  ],\n  \"description\": \"The white car exhibits a dent and paint scuffing along the lower sections of both the front and rear doors.\"\n",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true,
+      "bbox_iou": 0.677
+    },
+    {
+      "image": "21102020_100238image290933.jpg",
+      "gt_damage": true,
+      "gt_regions": 6,
+      "gt_severity": "severe",
+      "image_found": true,
+      "gt_bbox": [
+        0.1133578431372549,
+        0.23039215686274508,
+        0.9068627450980392,
+        0.8627450980392157
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "front bumper",
+        "front fender"
+      ],
+      "pred_bbox": [
+        0.0,
+        411,
+        0.589,
+        810
+      ],
+      "latency_s": 6.57,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"minor\",\n  \"zones\": [\"front bumper\", \"front fender\"],\n  \"bbox\": [0.0, 411, 0.589, 810],\n  \"description\": \"Scuffs and scratches are visible on the front bumper and front fender area.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": false
+    },
+    {
+      "image": "02012020_163959image42204.jpg",
+      "gt_damage": true,
+      "gt_regions": 3,
+      "gt_severity": "moderate",
+      "image_found": true,
+      "gt_bbox": [
+        0.17956349206349206,
+        0.21362433862433863,
+        0.8219246031746031,
+        0.9398148148148148
+      ],
+      "model": "gemini-3-flash-preview",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "car door"
+      ],
+      "pred_bbox": [
+        0.0,
+        0.0,
+        0.835,
+        0.597
+      ],
+      "latency_s": 9.46,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"minor\", \"zones\": [\"car door\"], \"bbox\": [0.0, 0.0, 0.835, 0.597], \"description\": \"The dark-colored car door shows minor horizontal scratches, which are highlighted by a white marker circle.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true,
+      "bbox_iou": 0.343
+    },
+    {
+      "image": "02012020_160145image351631.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.4825,
+        0.16333333333333333,
+        0.9225,
+        0.64
+      ],
+      "model": "gemini-3.1-flash-lite-preview",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "rear passenger side door"
+      ],
+      "pred_bbox": [
+        0.471,
+        0.0,
+        0.999,
+        0.771
+      ],
+      "latency_s": 5.73,
+      "raw": "{\"damage_present\": true, \"severity\": \"minor\", \"zones\": [\"rear passenger side door\"], \"bbox\": [0.471, 0.0, 0.999, 0.771], \"description\": \"There is a shallow dent and surface distortion on the lower portion of the rear passenger side door panel above the running board.\"}",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true,
+      "bbox_iou": 0.515
+    },
+    {
+      "image": "06012020_093705image184596.jpg",
+      "gt_damage": true,
+      "gt_regions": 6,
+      "gt_severity": "severe",
+      "image_found": true,
+      "gt_bbox": [
+        0.58625,
+        0.44,
+        0.83,
+        0.805
+      ],
+      "model": "gemini-flash-lite-latest",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "headlamp",
+        "front bumper",
+        "hood"
+      ],
+      "pred_bbox": [
+        555,
+        439,
+        792,
+        791
+      ],
+      "latency_s": 1.4,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"moderate\", \"zones\": [\"headlamp\", \"front bumper\", \"hood\"], \"bbox\": [555, 439, 792, 791], \"description\": \"The Ford Ranger has moderate damage to the front driver-side headlamp, front bumper, and surrounding hood area.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true
+    },
+    {
+      "image": "10012020_095152image605912.jpg",
+      "gt_damage": true,
+      "gt_regions": 3,
+      "gt_severity": "moderate",
+      "image_found": true,
+      "gt_bbox": [
+        0.2665441176470588,
+        0.4730392156862745,
+        0.866421568627451,
+        0.7859477124183006
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "headlight"
+      ],
+      "pred_bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "latency_s": 1.14,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"minor\",\n  \"zones\": [\"headlight\"],\n  \"bbox\": [0.0, 0.0, 1.0, 1.0],\n  \"description\": \"A light scratch or mark is visible on the passenger side headlight.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true,
+      "bbox_iou": 0.188
+    },
+    {
+      "image": "10032020_154127image382740.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.005952380952380952,
+        0.0,
+        0.9955357142857143,
+        0.9973544973544973
+      ],
+      "model": "gemini-3-flash-preview",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "windshield"
+      ],
+      "pred_bbox": [
+        0.21,
+        0.04,
+        0.98,
+        0.97
+      ],
+      "latency_s": 6.18,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"minor\", \"zones\": [\"windshield\"], \"bbox\": [0.21, 0.04, 0.98, 0.97], \"description\": \"A starburst crack is visible on the windshield with multiple long fractures radiating from a central impact point.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true,
+      "bbox_iou": 0.726
+    },
+    {
+      "image": "31012020_100056image608032.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.32837301587301587,
+        0.30092592592592593,
+        0.9191468253968254,
+        0.7572751322751323
+      ],
+      "model": "gemini-3.1-flash-lite-preview",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "side mirror turn signal lens"
+      ],
+      "pred_bbox": [
+        275,
+        276,
+        999,
+        747
+      ],
+      "latency_s": 4.43,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"minor\",\n  \"zones\": [\n    \"side mirror turn signal lens\"\n  ],\n  \"bbox\": [\n    275,\n    276,\n    999,\n    747\n  ],\n  \"description\": \"The turn signal indicator lens on the side mirror housing is cracked and shattered.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true
+    },
+    {
+      "image": "02012020_142454image503501.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.0,
+        0.3433333333333333,
+        0.6144465290806754,
+        0.655
+      ],
+      "model": "gemini-flash-lite-latest",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "right side door"
+      ],
+      "pred_bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "latency_s": 1.24,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"minor\", \"zones\": [\"right side door\"], \"bbox\": [0.0, 0.0, 1.0, 1.0], \"description\": \"The image shows a minor dent and possibly a scratch on the side of the car door, marked with red crayon.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true,
+      "bbox_iou": 0.192
+    },
+    {
+      "image": "z2115445841093_c8b2a68edd3f7459194a20918fbc975d.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.14111328125,
+        0.3266384778012685,
+        0.24853515625,
+        0.45560253699788583
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "door handle"
+      ],
+      "pred_bbox": [
+        0.14,
+        0.33,
+        0.41,
+        0.69
+      ],
+      "latency_s": 1.28,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"moderate\",\n  \"zones\": [\"door handle\"],\n  \"bbox\": [\n    0.14,\n    0.33,\n    0.41,\n    0.69\n  ],\n  \"description\": \"The exterior door handle on the white car is broken and detached at one end.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true,
+      "bbox_iou": 0.138
+    },
+    {
+      "image": "09012020_112608image409267.jpg",
+      "gt_damage": true,
+      "gt_regions": 4,
+      "gt_severity": "moderate",
+      "image_found": true,
+      "gt_bbox": [
+        0.37745098039215685,
+        0.3243464052287582,
+        0.9993872549019608,
+        0.8946078431372549
+      ],
+      "model": "gemini-3-flash-preview",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "front bumper",
+        "front fender"
+      ],
+      "pred_bbox": [
+        166,
+        0,
+        970,
+        999
+      ],
+      "latency_s": 4.79,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"moderate\", \"zones\": [\"front bumper\", \"front fender\"], \"bbox\": [166, 0, 970, 999], \"description\": \"The front right fender has several scratches and the front bumper is detached and heavily scraped with significant paint loss.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true
+    },
+    {
+      "image": "Thumbnailz1709741708669_52005e49cadf58893d47ecafb165a62a.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.4117647058823529,
+        0.0196078431372549,
+        0.8088235294117647,
+        0.8235294117647058
+      ],
+      "model": "gemini-3.1-flash-lite-preview",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "rear passenger door",
+        "rear quarter panel"
+      ],
+      "pred_bbox": [
+        554,
+        18,
+        974,
+        824
+      ],
+      "latency_s": 3.79,
+      "raw": "{\"damage_present\": true, \"severity\": \"moderate\", \"zones\": [\"rear passenger door\", \"rear quarter panel\"], \"bbox\": [554, 18, 974, 824], \"description\": \"There is significant denting and paint transfer on the rear passenger door and the adjacent rear quarter panel area.\"}",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true
+    },
+    {
+      "image": "21012020_162534image217640.jpg",
+      "gt_damage": true,
+      "gt_regions": 8,
+      "gt_severity": "severe",
+      "image_found": true,
+      "gt_bbox": [
+        0.0975,
+        0.08,
+        0.93,
+        0.7883333333333333
+      ],
+      "model": "gemini-flash-lite-latest",
+      "pred_damage": true,
+      "pred_severity": "severe",
+      "pred_zones": [
+        "front passenger door",
+        "rear passenger door",
+        "rear quarter panel",
+        "roof side rail",
+        "rocker panel"
+      ],
+      "pred_bbox": [
+        0.04,
+        0.09,
+        0.99,
+        1.0
+      ],
+      "latency_s": 1.65,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"severe\",\n  \"zones\": [\n    \"front passenger door\",\n    \"rear passenger door\",\n    \"rear quarter panel\",\n    \"roof side rail\",\n    \"rocker panel\"\n  ],\n  \"bbox\": [\n    0.04,\n    0.09,\n    0.99,\n    1.0\n  ],\n  \"description\": \"The entire right side of th",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true,
+      "bbox_iou": 0.666
+    },
+    {
+      "image": "10012020_100248image826981.jpg",
+      "gt_damage": true,
+      "gt_regions": 4,
+      "gt_severity": "moderate",
+      "image_found": true,
+      "gt_bbox": [
+        0.12152777777777778,
+        0.5132275132275133,
+        0.7648809523809523,
+        0.7433862433862434
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "front bumper"
+      ],
+      "pred_bbox": [
+        183,
+        0,
+        775,
+        772
+      ],
+      "latency_s": 1.22,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"minor\", \"zones\": [\"front bumper\"], \"bbox\": [183, 0, 775, 772], \"description\": \"The white car shows scratches and scuffs on the lower front bumper area.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true
+    },
+    {
+      "image": "26102020_120254image63739.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.04125,
+        0.24666666666666667,
+        0.7925,
+        0.8183333333333334
+      ],
+      "model": "gemini-3-flash-preview",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "side mirror"
+      ],
+      "pred_bbox": [
+        0.04,
+        237,
+        0.79,
+        946
+      ],
+      "latency_s": 3.7,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"moderate\", \"zones\": [\"side mirror\"], \"bbox\": [0.04, 237, 0.79, 946], \"description\": \"The side mirror is severely damaged, missing its outer housing and glass, leaving internal components and wiring exposed.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true
+    },
+    {
+      "image": "13022020_145144image928996.jpg",
+      "gt_damage": true,
+      "gt_regions": 7,
+      "gt_severity": "severe",
+      "image_found": true,
+      "gt_bbox": [
+        0.0012254901960784314,
+        0.0016339869281045752,
+        0.9993872549019608,
+        0.7687908496732027
+      ],
+      "model": "gemini-3.1-flash-lite-preview",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "front bumper",
+        "fender"
+      ],
+      "pred_bbox": [
+        0.088,
+        30,
+        0.963,
+        0.887
+      ],
+      "latency_s": 8.09,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"moderate\", \"zones\": [\"front bumper\", \"fender\"], \"bbox\": [0.088, 30, 0.963, 0.887], \"description\": \"The vehicle exhibits deep paint abrasions, scratches, and a puncture or deep gouge in the front panel area near the wheel well.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true
+    },
+    {
+      "image": "02012020_085406image312282.jpg",
+      "gt_damage": true,
+      "gt_regions": 3,
+      "gt_severity": "moderate",
+      "image_found": true,
+      "gt_bbox": [
+        0.0,
+        0.3880718954248366,
+        0.9748774509803921,
+        0.8733660130718954
+      ],
+      "model": "gemini-flash-lite-latest",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "bumper"
+      ],
+      "pred_bbox": [
+        0.353,
+        303,
+        0.957,
+        0.852
+      ],
+      "latency_s": 1.22,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"minor\",\n  \"zones\": [\"bumper\"],\n  \"bbox\": [\n    0.353,\n    303,\n    0.957,\n    0.852\n  ],\n  \"description\": \"Scuffs and scratches are visible on the bumper surface.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true
+    },
+    {
+      "image": "07102020_144736image136500.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.000992063492063492,
+        0.37103174603174605,
+        0.35367063492063494,
+        0.953042328042328
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "rear taillight"
+      ],
+      "pred_bbox": [
+        0.288,
+        375,
+        0.638,
+        539
+      ],
+      "latency_s": 1.63,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"minor\",\n  \"zones\": [\"rear taillight\"],\n  \"bbox\": [\n    0.288,\n    375,\n    0.638,\n    539\n  ],\n  \"description\": \"The rear taillight assembly on the passenger side is cracked.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true
+    },
+    {
+      "image": "21102020_101443image191733.jpg",
+      "gt_damage": true,
+      "gt_regions": 1,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.0,
+        0.3790849673202614,
+        0.9993872549019608,
+        0.9117647058823529
+      ],
+      "model": "gemini-3-flash-preview",
+      "pred_damage": true,
+      "pred_severity": "minor",
+      "pred_zones": [
+        "windshield"
+      ],
+      "pred_bbox": [
+        0.156,
+        0.003,
+        0.885,
+        0.998
+      ],
+      "latency_s": 9.63,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"minor\",\n  \"zones\": [\"windshield\"],\n  \"bbox\": [0.156, 0.003, 0.885, 0.998],\n  \"description\": \"A bullseye crack is visible on the windshield, surrounded by a white circular marking and additional handwritten notes.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": true,
+      "severity_within1": true,
+      "bbox_iou": 0.447
+    },
+    {
+      "image": "16012020_144444image857220.jpg",
+      "gt_damage": true,
+      "gt_regions": 2,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.3189484126984127,
+        0.16732804232804233,
+        0.7579365079365079,
+        0.9966931216931217
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "front fender",
+        "front bumper"
+      ],
+      "pred_bbox": [
+        0,
+        0,
+        1000,
+        1000
+      ],
+      "latency_s": 1.82,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"moderate\", \"zones\": [\"front fender\", \"front bumper\"], \"bbox\": [0, 0, 1000, 1000], \"description\": \"The front fender and front bumper of the white vehicle have significant dents, creases, and scratches.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true,
+      "bbox_iou": 0.364
+    },
+    {
+      "image": "13012021_100432image961368.jpg",
+      "gt_damage": true,
+      "gt_regions": 5,
+      "gt_severity": "severe",
+      "image_found": true,
+      "gt_bbox": [
+        0.22375,
+        0.0016666666666666668,
+        0.99875,
+        0.985
+      ],
+      "model": "gemini-flash-lite-latest",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "front fog light"
+      ],
+      "pred_bbox": [
+        115,
+        148,
+        992,
+        772
+      ],
+      "latency_s": 1.12,
+      "raw": "```json\n{\n  \"damage_present\": true,\n  \"severity\": \"moderate\",\n  \"zones\": [\n    \"front fog light\"\n  ],\n  \"bbox\": [\n    115,\n    148,\n    992,\n    772\n  ],\n  \"description\": \"The front fog light housing lens is severely cracked and broken with a missing fragment.\"\n}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true
+    },
+    {
+      "image": "07022020_110802image273032.jpg",
+      "gt_damage": true,
+      "gt_regions": 2,
+      "gt_severity": "minor",
+      "image_found": true,
+      "gt_bbox": [
+        0.0,
+        0.0016339869281045752,
+        1.0024509803921569,
+        0.9174836601307189
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "pred_damage": true,
+      "pred_severity": "moderate",
+      "pred_zones": [
+        "windshield"
+      ],
+      "pred_bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "latency_s": 2.51,
+      "raw": "```json\n{\"damage_present\": true, \"severity\": \"moderate\", \"zones\": [\"windshield\"], \"bbox\": [0.0, 0.0, 1.0, 1.0], \"description\": \"The windshield is severely shattered with extensive cracking across the glass surface.\"}\n```",
+      "damage_agreement": true,
+      "severity_exact": false,
+      "severity_within1": true,
+      "bbox_iou": 0.914
+    }
+  ]
+}
