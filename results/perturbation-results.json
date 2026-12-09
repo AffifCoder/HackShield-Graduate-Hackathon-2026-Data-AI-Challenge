@@ -61,6 +61,27 @@
       ]
     },
     {
+      "case": "corrupt_image",
+      "decision": "undetermined",
+      "route": "human_review",
+      "error_state": "extraction_failed",
+      "needs_human_review": true,
+      "review_reasons": [
+        "aucune image de dommage exploitable",
+        "attachment_unreadable:damage-left-side.svg"
+      ],
+      "consistency_issues": [
+        "images_not_analyzed"
+      ],
+      "fraud_score": 0.25,
+      "fraud_signals": [
+        "missing_declaration_date",
+        "unusable_documents"
+      ],
+      "explanation": "Pieces justificatives insuffisantes (aucune image de dommage exploitable). La clause C-03 impose une revue humaine.",
+      "pipeline_errors": []
+    },
+    {
       "case": "contradictory_dates",
       "decision": "undetermined",
       "route": "human_review",

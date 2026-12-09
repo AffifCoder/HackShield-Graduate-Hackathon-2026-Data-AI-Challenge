@@ -77,7 +77,7 @@ Le dépôt initial ne contenait que la documentation et les données. Ajouts :
 
 - Package `vericlaim/` complet (~10 modules) : `ingest`, `schemas`, `evidence_store`, `consistency`, `fraud`, `arbiter`, `letter`, `orchestrator`, `__main__` (CLI), `agents/` (form, document, image, policy, contract, llm).
 - `eval/run_synthetic.py`, `eval/perturbation.py`, `eval/vehide_eval.py` (prêt pour VehiDE).
-- `tests/` : 59 tests pytest.
+- `tests/` : 60 tests pytest.
 - `results/` : sorties réelles par cas + `synthetic-metrics.json` + `example-decision.json` + `perturbation-results.json`.
 - README enrichi (installation, utilisation, choix techniques).
 - `.gitignore` : exclusions `.env`, `.venv`, et tout le contenu de `data/vehide/` (images, archives, annotations).
@@ -86,7 +86,7 @@ Aucun fichier fourni (contrats, données, docs d'origine) n'a été modifié.
 
 ## Cas de test et protocole expérimental
 
-Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 4 perturbations de `CLM-SYN-001` (pièce manquante, document corrompu, dates contradictoires, pièce non supportée), testées par `tests/test_perturbations.py`. 59 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
+Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 5 perturbations de `CLM-SYN-001` (pièce manquante, document corrompu, image SVG corrompue, dates contradictoires, pièce non supportée), testées par `tests/test_perturbations.py`. 60 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
 
 ## Résultats et métriques
 
@@ -143,7 +143,7 @@ Sur le jeu de développement : précision/rappel non significatifs (4 cas, 1 pos
 
 - Latence : ~1–5 ms/dossier en mode heuristique ; avec Gemini (vision + reformulation) compter ~1–3 s/appel modèle.
 - Coût mesuré VehiDE : ~0,0001 USD/image (≈ 0,1 USD/1000 images, Gemini Flash) ; en mode déterministe le coût est quasi nul.
-- Limites : parsing SVG limité aux illustrations vectorielles ; PDF complexes (tableaux, scans image) non gérés (pypdf texte seul) ; extraction de champs par regex sur formats connus ; pas de base de données/persistance ; évaluation VehiDE limitée à 30 images et à une sévérité dérivée (proxy du nombre de régions), sans classification fine des 7 classes ; contrat limité aux 5 clauses synthétiques ; quota free-tier Gemini (~20 req/jour/modèle) imposant une rotation de modèles et une variance des métriques vision entre runs ; l'état `low_quality` est défini dans le schéma mais n'est émis par aucun chemin actuel (un document illisible produit `extraction_failed`, aucun seuil de qualité d'image n'est implémenté).
+- Limites : parsing SVG limité aux illustrations vectorielles ; PDF complexes (tableaux, scans image) non gérés (pypdf texte seul) ; extraction de champs par regex sur formats connus ; pas de base de données/persistance ; évaluation VehiDE limitée à 30 images et à une sévérité dérivée (proxy du nombre de régions), sans classification fine des 7 classes ; contrat limité aux 5 clauses synthétiques ; quota free-tier Gemini (~20 req/jour/modèle) imposant une rotation de modèles et une variance des métriques vision entre runs ; l'état `low_quality` est défini dans le schéma mais n'est émis par aucun chemin actuel (un document illisible produit `extraction_failed`, aucun seuil de qualité d'image n'est implémenté). Les pièces audio passent l'ingestion mais aucun agent ne les analyse. Deux modalités effectives : formulaire (JSON) + documents (text/PDF). L'analyse d'image est structurelle (SVG) ; la vision raster nécessite Gemini. Sans clé, l'agent image produit une preuve 'non analysée' (confiance 0.2).
 
 ## Défis rencontrés et améliorations futures
 
@@ -154,7 +154,7 @@ Sur le jeu de développement : précision/rappel non significatifs (4 cas, 1 pos
 
 ## Vérifications avant remise
 
-- [x] `pytest` : 59/59 tests verts sans clé API
+- [x] `pytest` : 60/60 tests verts sans clé API
 - [x] 4/4 cas synthétiques conformes aux attendus
-- [x] 4 perturbations de `CLM-SYN-001` (police connue, `covered`/`automatic` sans perturbation), chacune avec un état propre vérifié par `tests/test_perturbations.py` et reporté dans `results/perturbation-results.json` : pièce manquante → `human_review` (C-03, signal `missing_documents`) ; devis corrompu → `extraction_failed` ; dates contradictoires → `human_review` (incohérence `incident_date_after_declaration`) ; pièce de format non supporté (fichier présent) → `unsupported_attachment`. Chaque pièce problématique devient une preuve citable (`ev-attachment-*`, `ev-doc-*-extraction-failed`) que citent les signaux de fraude et la décision.
+- [x] 5 perturbations de `CLM-SYN-001` (police connue, `covered`/`automatic` sans perturbation), chacune avec un état propre vérifié par `tests/test_perturbations.py` et reporté dans `results/perturbation-results.json` : pièce manquante → `human_review` (C-03, signal `missing_documents`) ; devis corrompu → `extraction_failed` ; image SVG illisible → `extraction_failed`, preuve « pièce non analysée » (confiance 0,1, jamais « aucun dommage ») ; dates contradictoires → `human_review` (incohérence `incident_date_after_declaration`) ; pièce de format non supporté (fichier présent) → `unsupported_attachment`. Chaque pièce problématique devient une preuve citable (`ev-attachment-*`, `ev-doc-*-extraction-failed`, `ev-image-*-unreadable`) que citent les signaux de fraude et la décision.
 - [x] 0 citation invalide ; valideur testé unitairement

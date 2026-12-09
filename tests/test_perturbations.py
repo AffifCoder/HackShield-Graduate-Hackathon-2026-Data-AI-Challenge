@@ -63,6 +63,27 @@ def test_corrupt_document(tmp_path):
     assert any("extraction_failed" in e for e in result.errors)
 
 
+def test_corrupt_image_is_not_reported_as_undamaged(tmp_path):
+    result, d = _run(tmp_path, "corrupt_image")
+    ev_id = "ev-image-damage-left-side-unreadable"
+    ev = result.evidence_store.get(ev_id)
+    assert ev is not None
+    assert ev.attributes["attachment_status"] == "unreadable"
+    assert ev.confidence <= 0.2
+    assert "non analysee" in ev.claim.lower()
+    # no image evidence may claim the absence of damage
+    assert not any(
+        "ne montre pas de dommage" in e.claim
+        for e in result.evidence_store.evidences if e.source_type.value == "image"
+    )
+    assert d.route == Route.HUMAN_REVIEW
+    assert d.decision == Decision.UNDETERMINED
+    assert d.error_state == ErrorState.EXTRACTION_FAILED
+    assert ev_id in d.citations
+    assert _signal(d, "unusable_documents")["evidence_ids"] == [ev_id]
+    assert _signal(d, "images_not_analyzed") is None  # not double-counted
+
+
 def test_contradictory_dates(tmp_path):
     result, d = _run(tmp_path, "contradictory_dates")
     assert "incident_date_after_declaration" in result.evidence_store.consistency.issues

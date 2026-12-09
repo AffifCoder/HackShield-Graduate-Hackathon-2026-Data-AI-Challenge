@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Perturbation harness: missing / corrupt / unsupported attachment and
-contradictory dates.
+"""Perturbation harness: missing / corrupt document, corrupt image,
+unsupported attachment and contradictory dates.
 
 Every variant starts from CLM-SYN-001, whose policy IS on record and which is
 covered/automatic when unperturbed, so each outcome isolates the effect of
@@ -62,6 +62,11 @@ def _corrupt_document(claim: dict, sample_dir: Path) -> None:
     (sample_dir / ESTIMATE).write_bytes(b"\x00\x01\x02\xff" * 100)
 
 
+def _corrupt_image(claim: dict, sample_dir: Path) -> None:
+    # the only damage photo of CLM-SYN-001 becomes unparseable
+    (sample_dir / "damage-left-side.svg").write_text("<svg><title>tronque", encoding="utf-8")
+
+
 def _contradictory_dates(claim: dict, sample_dir: Path) -> None:
     # declared on 2026-11-10, i.e. before the 2026-11-17 incident
     claim["declared_at"] = "2026-11-10"
@@ -77,6 +82,7 @@ CASES: Dict[str, Callable[[dict, Path], None]] = {
     "unperturbed_baseline": _unperturbed,
     "missing_document": _missing_document,
     "corrupt_document": _corrupt_document,
+    "corrupt_image": _corrupt_image,
     "contradictory_dates": _contradictory_dates,
     "unsupported_attachment": _unsupported_attachment,
 }

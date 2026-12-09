@@ -132,6 +132,7 @@ def score(
     unanalyzed = [
         e for e in evidences
         if e.source_type.value == "image" and e.attributes.get("analysis") == "unavailable"
+        and not e.attributes.get("attachment_status")  # counted in unusable_documents
     ]
     if unanalyzed:
         signals.append(_signal(

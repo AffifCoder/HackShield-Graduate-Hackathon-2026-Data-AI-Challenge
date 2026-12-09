@@ -53,12 +53,20 @@ def _slug(stem: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-")
 
 
+class SvgUnreadable(Exception):
+    """The SVG file could not be parsed."""
+
+
 def _svg_text_and_damage(path: Path) -> Tuple[str, int, bool]:
-    """Return (all_text, damage_marker_count, has_damage_paint)."""
+    """Return (all_text, damage_marker_count, has_damage_paint).
+
+    Raises SvgUnreadable when the file cannot be parsed: an unreadable image
+    must never be reported as "no damage".
+    """
     try:
         tree = ET.parse(path)
-    except ET.ParseError:
-        return "", 0, False
+    except (ET.ParseError, OSError, UnicodeDecodeError) as e:
+        raise SvgUnreadable(str(e)) from e
     root = tree.getroot()
     ns = ""
     if root.tag.startswith("{"):
@@ -91,8 +99,27 @@ def _match_first(text: str, patterns) -> Optional[str]:
     return None
 
 
+def _unreadable_image(path: Path, stem: str, detail: str) -> Evidence:
+    """Honest degradation: the image exists but could not be read."""
+    return Evidence(
+        evidence_id=f"ev-image-{_slug(stem)}-unreadable",
+        source_type="image",
+        source_ref=f"{path.name}#unreadable",
+        claim=(
+            f"Piece non analysee : l'image {path.name} n'a pas pu etre lue "
+            "(fichier invalide). Aucune conclusion sur les dommages."
+        ),
+        confidence=0.1,
+        attributes={"attachment_status": "unreadable", "analysis": "unavailable",
+                    "path": path.name, "detail": detail[:200]},
+    )
+
+
 def _analyze_svg(path: Path, stem: str, att_type: str) -> Evidence:
-    text, markers, has_paint = _svg_text_and_damage(path)
+    try:
+        text, markers, has_paint = _svg_text_and_damage(path)
+    except SvgUnreadable as e:
+        return _unreadable_image(path, stem, str(e))
 
     zone = _match_first(text, _ZONE_PATTERNS)
     view = _match_first(text, _VIEW_PATTERNS)
