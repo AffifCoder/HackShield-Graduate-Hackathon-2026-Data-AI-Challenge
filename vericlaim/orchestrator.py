@@ -123,8 +123,11 @@ def process(
                 "Sortie rejetee: citations invalides detectees "
                 f"({', '.join(invalid)}). Revue humaine requise."
             ),
-            error_state=ErrorState.CITATION_INVALID,
-            review_reasons=[f"invalid_citations:{','.join(invalid)}"],
+            # keep a more specific upstream state (e.g. extraction_failed
+            # on an empty store); otherwise flag the citation failure
+            error_state=decision.error_state or ErrorState.CITATION_INVALID,
+            review_reasons=list(decision.review_reasons)
+            + [f"invalid_citations:{','.join(invalid)}"],
         )
         errors.append(f"citation_invalid: {invalid}")
 

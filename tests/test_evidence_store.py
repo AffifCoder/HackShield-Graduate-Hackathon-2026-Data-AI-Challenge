@@ -1,6 +1,7 @@
 import pytest
 
 from vericlaim.evidence_store import (
+    EMPTY_CITATIONS, NO_EVIDENCE_CITATION,
     DuplicateEvidenceError, EvidenceStoreBuilder, validate_citations,
 )
 from vericlaim.schemas import Clause, Decision, DecisionOutput, Evidence, Route
@@ -43,6 +44,15 @@ def test_citations_must_resolve():
         "ev-fake", "C-99",
     ]
     # clause ids are rejected when the clause set is provided but lacks them
-    assert validate_citations(_decision(["C-01"]), store, []) == ["C-01"]
+    assert validate_citations(_decision(["ev-real-one", "C-01"]), store, []) == ["C-01"]
     # clauses=None disables clause checking (contract unavailable)
-    assert validate_citations(_decision(["C-01"]), store, None) == []
+    assert validate_citations(_decision(["ev-real-one", "C-01"]), store, None) == []
+
+
+def test_empty_or_evidence_free_citations_rejected():
+    b = EvidenceStoreBuilder("CLM-X")
+    b.add(_ev("ev-real-one"))
+    store = b.build()
+    clauses = [Clause(clause_id="C-01", title="t", text="x")]
+    assert validate_citations(_decision([]), store, clauses) == [EMPTY_CITATIONS]
+    assert validate_citations(_decision(["C-01"]), store, clauses) == [NO_EVIDENCE_CITATION]

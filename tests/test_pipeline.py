@@ -30,9 +30,20 @@ def test_synthetic_case_matches_expected(claim_id):
         assert cid in result.decision.citations
 
 
-def test_demo_claim_covered_with_deductible():
+def test_demo_claim_unknown_policy_goes_to_human_review():
+    # The demo's POL-SYN-001 is not in policies.json: coverage cannot be
+    # verified against a policy record, so the safety guard must refuse an
+    # automatic decision (audit A3).
     result = process(str(ROOT / "data" / "sample-claim"))
     d = result.decision
+    assert d.decision.value == "undetermined"
+    assert d.route.value == "human_review"
+    assert "insufficient evidence for automatic decision" in d.review_reasons
+
+
+def test_covered_case_applies_deductible():
+    # Deductible arithmetic (C-05) on a claim whose policy IS on record.
+    d = process(str(CLAIMS), claim_id="CLM-SYN-001").decision
     assert d.decision.value == "covered"
     assert d.route.value == "automatic"
     assert d.eligible_amount_eur == pytest.approx(1550.0)  # 1850 - 300

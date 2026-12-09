@@ -15,6 +15,10 @@ from .schemas import Clause, ConsistencyReport, DecisionOutput, Evidence, Eviden
 
 CLAUSE_ID_RE = re.compile(r"^C-\d+$")
 
+# Markers returned by validate_citations for structural (not per-id) failures
+EMPTY_CITATIONS = "<empty-citations>"
+NO_EVIDENCE_CITATION = "<no-evidence-citation>"
+
 
 class DuplicateEvidenceError(ValueError):
     pass
@@ -72,7 +76,13 @@ def validate_citations(
     A citation is valid if it is:
       - an existing evidence_id in the store, or
       - a clause id (``C-XX``) present in ``clauses`` (when provided).
+
+    The citation list as a whole is also rejected when it is empty
+    (``EMPTY_CITATIONS``) or contains no ``ev-`` evidence id
+    (``NO_EVIDENCE_CITATION``): a decision must rest on evidence.
     """
+    if not decision.citations:
+        return [EMPTY_CITATIONS]
     valid_evidence = store.evidence_ids()
     # clauses=None means "contract unavailable, skip clause checks";
     # an empty list means "no valid clauses exist".
@@ -84,6 +94,8 @@ def validate_citations(
         if CLAUSE_ID_RE.match(cid) and (valid_clauses is None or cid in valid_clauses):
             continue
         invalid.append(cid)
+    if not any(c.startswith("ev-") for c in decision.citations):
+        invalid.append(NO_EVIDENCE_CITATION)
     return invalid
 
 

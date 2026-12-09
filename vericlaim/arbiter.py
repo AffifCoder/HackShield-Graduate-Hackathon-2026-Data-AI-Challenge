@@ -27,6 +27,8 @@ _INCIDENT_TO_COVERAGE = {
 }
 _EXCLUDED_TYPES = {"mechanical_failure", "breakdown", "panne", "wear", "usure"}
 
+INSUFFICIENT_REASON = "insufficient evidence for automatic decision"
+
 
 def _ev_attr(store: EvidenceStore, evidence_id: str, key: str) -> Any:
     e = store.get(evidence_id)
@@ -89,6 +91,39 @@ def _incident_covered(store: EvidenceStore) -> Optional[bool]:
         k in cov_text for k in ("collision", "damage", "dommage", "tous"))
 
 
+def _known_peril(store: EvidenceStore) -> bool:
+    """True when the declared incident type maps to a peril the rules know:
+    either a covered peril (_INCIDENT_TO_COVERAGE) or an excluded one (the
+    same exclusion test _incident_covered applies)."""
+    itype = _incident_type(store)
+    if not itype:
+        return False
+    return (
+        itype in _INCIDENT_TO_COVERAGE
+        or itype in _EXCLUDED_TYPES
+        or "mechanical" in itype
+        or "failure" in itype
+    )
+
+
+def _can_auto_decide(
+    store: EvidenceStore, clauses: List[Clause], citations: List[str]
+) -> bool:
+    """Safety guard: an automatic route is allowed only if ALL hold:
+      - the policy was found (``ev-contract-coverages`` in the store),
+      - the contract yielded at least one clause,
+      - the incident type maps to a known peril,
+      - citations include >= 1 clause id and >= 1 evidence id.
+    """
+    return (
+        store.get("ev-contract-coverages") is not None
+        and len(clauses) > 0
+        and _known_peril(store)
+        and any(c.startswith("C-") for c in citations)
+        and any(c.startswith("ev-") for c in citations)
+    )
+
+
 def _deductible(store: EvidenceStore) -> float:
     d = _ev_attr(store, "ev-contract-deductible", "deductible_eur")
     if d is None:
@@ -131,6 +166,29 @@ def decide(
             if ok and i not in citations:
                 citations.append(i)
 
+    def guarded(out: DecisionOutput) -> DecisionOutput:
+        """Apply _can_auto_decide before any automatic route; unchanged
+        when the guard passes."""
+        if out.route != Route.AUTOMATIC or _can_auto_decide(store, clauses, out.citations):
+            return out
+        cites = [c for c in out.citations]
+        for i in ["C-03"] + [e.evidence_id for e in store.evidences[:8]]:
+            if (i in evidence_ids or i in clause_ids) and i not in cites:
+                cites.append(i)
+        return DecisionOutput(
+            claim_id=claim_id, decision=Decision.UNDETERMINED,
+            route=Route.HUMAN_REVIEW, fraud_score=score,
+            fraud_signals=fraud.signals if fraud else [],
+            fraud_details=fraud.details if fraud else [],
+            citations=cites, confidence=0.4, needs_human_review=True,
+            explanation=(
+                "Elements insuffisants pour une decision automatique "
+                "(police, contrat, type de sinistre ou citations): "
+                "revue humaine requise."
+            ),
+            review_reasons=[INSUFFICIENT_REASON],
+        )
+
     # --- hard gates ---------------------------------------------------------
     if not store.evidences:
         return DecisionOutput(
@@ -168,7 +226,7 @@ def decide(
         cite("C-02")
         cite("ev-form-incident-type")
         cite("ev-contract-coverages")
-        return DecisionOutput(
+        return guarded(DecisionOutput(
             claim_id=claim_id, decision=Decision.NOT_COVERED,
             route=Route.AUTOMATIC, fraud_score=score,
             fraud_signals=fraud.signals if fraud else [],
@@ -179,7 +237,7 @@ def decide(
                 "Le type de sinistre declare n'est pas couvert par la police "
                 "(exclusion C-02). Decision automatique de non-prise en charge."
             ),
-        )
+        ))
 
     # --- evidence completeness (clause C-03) ---------------------------------
     missing_reasons: List[str] = []
@@ -214,7 +272,8 @@ def decide(
     )
     if window_issue:
         cite("C-01")
-        return DecisionOutput(
+        cite("ev-form-incident-date", "ev-contract-effective-window")
+        return guarded(DecisionOutput(
             claim_id=claim_id, decision=Decision.NOT_COVERED,
             route=Route.AUTOMATIC, fraud_score=score,
             fraud_signals=fraud.signals if fraud else [],
@@ -224,7 +283,7 @@ def decide(
                 "L'incident est hors de la periode de validite de la police; "
                 "la clause C-01 n'est pas remplie."
             ),
-        )
+        ))
 
     # --- medium fraud band or ambiguity -> human review ----------------------
     if band == "review" or consistency.status.value == "inconsistent":
@@ -294,7 +353,7 @@ def decide(
         if polished:
             explanation = polished.strip()
 
-    return DecisionOutput(
+    return guarded(DecisionOutput(
         claim_id=claim_id, decision=Decision.COVERED,
         route=Route.AUTOMATIC, fraud_score=score,
         fraud_signals=fraud.signals if fraud else [],
@@ -302,4 +361,4 @@ def decide(
         eligible_amount_eur=eligible,
         citations=[c for c in citations if c], confidence=0.9,
         needs_human_review=False, explanation=explanation,
-    )
+    ))
