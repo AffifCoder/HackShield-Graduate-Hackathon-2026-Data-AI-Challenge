@@ -103,7 +103,7 @@ def run(claim: ClaimInput) -> Tuple[List[Evidence], List[str]]:
         if fields["amount_eur"] is not None:
             evidences.append(Evidence(
                 evidence_id=f"{prefix}-{stem}-amount",
-                source_type="pdf" if att.type == "pdf" else "form",
+                source_type="pdf",
                 source_ref=f"{src_ref}#Montant",
                 claim=f"Le document indique un montant de {fields['amount_eur']:g} EUR.",
                 confidence=0.95,
@@ -112,7 +112,7 @@ def run(claim: ClaimInput) -> Tuple[List[Evidence], List[str]]:
         if fields["date"]:
             evidences.append(Evidence(
                 evidence_id=f"{prefix}-{stem}-date",
-                source_type="pdf" if att.type == "pdf" else "form",
+                source_type="pdf",
                 source_ref=f"{src_ref}#Date",
                 claim=f"Le document est date du {fields['date']}.",
                 confidence=0.9,
@@ -121,7 +121,7 @@ def run(claim: ClaimInput) -> Tuple[List[Evidence], List[str]]:
         if fields["zone"]:
             evidences.append(Evidence(
                 evidence_id=f"{prefix}-{stem}-zone",
-                source_type="pdf" if att.type == "pdf" else "form",
+                source_type="pdf",
                 source_ref=f"{src_ref}#Zone",
                 claim=f"Le document mentionne : {fields['zone']}.",
                 confidence=0.85,
@@ -130,7 +130,7 @@ def run(claim: ClaimInput) -> Tuple[List[Evidence], List[str]]:
         if fields["reference"]:
             evidences.append(Evidence(
                 evidence_id=f"{prefix}-{stem}-reference",
-                source_type="pdf" if att.type == "pdf" else "form",
+                source_type="pdf",
                 source_ref=f"{src_ref}#Reference",
                 claim=f"Reference document : {fields['reference']}.",
                 confidence=0.9,
@@ -140,7 +140,7 @@ def run(claim: ClaimInput) -> Tuple[List[Evidence], List[str]]:
             # Document readable but no fields matched: still record its existence.
             evidences.append(Evidence(
                 evidence_id=f"{prefix}-{stem}-summary",
-                source_type="pdf" if att.type == "pdf" else "form",
+                source_type="pdf",
                 source_ref=src_ref,
                 claim=f"Document {att.path} present et lisible ({len(text)} caracteres).",
                 confidence=0.6,
