@@ -7,7 +7,7 @@
 | Nom de l'équipe (squad) | **AccessAI** |
 | Branche de remise | `BRANCH_AccessAI` |
 | Dépôt | Fork `AffifCoder/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge` |
-| Membres | Ismail Affif (ismailaffif4@gmail.com), Ilyass Ait Baali (Ilyasbaali02@gmail.com) |
+| Membres | Ismail Affif (Ismail.Affif@emsi-edu.ma), Ilyass Ait Baali (Ilyass.Aitbaali@emsi-edu.ma) |
 
 ## Description du projet
 
