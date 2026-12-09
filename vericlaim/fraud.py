@@ -116,7 +116,7 @@ def score(
     #    ``attachment_issues`` is kept in the signature for compatibility.
     missing = ev_id(lambda e: e.attributes.get("attachment_status") == "missing")
     unusable = ev_id(lambda e: e.attributes.get("attachment_status") in (
-        "unreadable", "unsupported", "extraction_failed"))
+        "unreadable", "unsupported", "extraction_failed", "low_quality"))
     if missing:
         signals.append(_signal(
             "missing_documents", 0.20,

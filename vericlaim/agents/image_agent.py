@@ -57,8 +57,12 @@ class SvgUnreadable(Exception):
     """The SVG file could not be parsed."""
 
 
-def _svg_text_and_damage(path: Path) -> Tuple[str, int, bool]:
-    """Return (all_text, damage_marker_count, has_damage_paint).
+_SHAPE_TAGS = {"path", "rect", "circle", "ellipse", "polygon", "polyline",
+               "line", "image", "use"}
+
+
+def _svg_text_and_damage(path: Path) -> Tuple[str, int, bool, int]:
+    """Return (all_text, damage_marker_count, has_damage_paint, shape_count).
 
     Raises SvgUnreadable when the file cannot be parsed: an unreadable image
     must never be reported as "no damage".
@@ -75,9 +79,12 @@ def _svg_text_and_damage(path: Path) -> Tuple[str, int, bool]:
     texts: List[str] = []
     damage_markers = 0
     has_damage_paint = False
+    shapes = 0
 
     for el in root.iter():
         tag = el.tag.replace(ns, "")
+        if tag in _SHAPE_TAGS:
+            shapes += 1
         if tag in ("title", "desc", "text"):
             if el.text:
                 texts.append(el.text)
@@ -89,7 +96,7 @@ def _svg_text_and_damage(path: Path) -> Tuple[str, int, bool]:
                 has_damage_paint = True
         if el.get("stroke-dasharray") and damage_markers == 0:
             has_damage_paint = True
-    return " ".join(texts), damage_markers, has_damage_paint
+    return " ".join(texts), damage_markers, has_damage_paint, shapes
 
 
 def _match_first(text: str, patterns) -> Optional[str]:
@@ -115,11 +122,29 @@ def _unreadable_image(path: Path, stem: str, detail: str) -> Evidence:
     )
 
 
+def _low_quality_image(path: Path, stem: str) -> Evidence:
+    """The SVG parses but contains nothing to analyze (no text, no shape)."""
+    return Evidence(
+        evidence_id=f"ev-image-{_slug(stem)}-low-quality",
+        source_type="image",
+        source_ref=f"{path.name}#low-quality",
+        claim=(
+            f"Piece non analysee : l'image {path.name} est lisible mais vide "
+            "(aucune forme ni texte). Aucune conclusion sur les dommages."
+        ),
+        confidence=0.1,
+        attributes={"attachment_status": "low_quality", "analysis": "unavailable",
+                    "path": path.name},
+    )
+
+
 def _analyze_svg(path: Path, stem: str, att_type: str) -> Evidence:
     try:
-        text, markers, has_paint = _svg_text_and_damage(path)
+        text, markers, has_paint, shapes = _svg_text_and_damage(path)
     except SvgUnreadable as e:
         return _unreadable_image(path, stem, str(e))
+    if not text.strip() and shapes == 0:
+        return _low_quality_image(path, stem)
 
     zone = _match_first(text, _ZONE_PATTERNS)
     view = _match_first(text, _VIEW_PATTERNS)

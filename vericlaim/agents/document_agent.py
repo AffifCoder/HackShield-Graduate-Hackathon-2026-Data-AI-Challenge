@@ -151,13 +151,18 @@ def run(claim: ClaimInput) -> Tuple[List[Evidence], List[str]]:
                 attributes={"reference": fields["reference"]},
             ))
         if len(evidences) == before:
-            # Document readable but no fields matched: still record its existence.
+            # Document parses but nothing usable was found (blank, or no
+            # amount/date/zone/reference): low quality, never usable proof.
             evidences.append(Evidence(
-                evidence_id=f"{prefix}-{stem}-summary",
+                evidence_id=f"{prefix}-{stem}-low-quality",
                 source_type="pdf",
                 source_ref=src_ref,
-                claim=f"Document {att.path} present et lisible ({len(text)} caracteres).",
-                confidence=0.6,
-                attributes={"chars": len(text)},
+                claim=(
+                    f"Document {att.path} lisible mais sans contenu exploitable "
+                    f"(aucun montant, date, zone ou reference ; {len(text.strip())} caracteres)."
+                ),
+                confidence=0.2,
+                attributes={"attachment_status": "low_quality", "path": att.path,
+                            "chars": len(text.strip())},
             ))
     return evidences, errors

@@ -30,7 +30,8 @@ class Evidence(BaseModel):
 
 def attachment_status(e: "Evidence") -> Optional[str]:
     """Status of an attachment-problem evidence ("missing", "unreadable",
-    "unsupported", "extraction_failed"), or None for ordinary evidence."""
+    "unsupported", "extraction_failed", "low_quality"), or None for ordinary
+    evidence."""
     return e.attributes.get("attachment_status")
 
 
