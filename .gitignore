@@ -1,11 +1,19 @@
 .env
 .env.*
+.venv
 !.env.example
 __pycache__/
 .pytest_cache/
 .next/
 node_modules/
 data/raw/
+# VehiDE dataset stays local (Apache-2.0, large, non-redistributable in git)
+data/vehide/**/*.jpg
+data/vehide/**/*.jpeg
+data/vehide/**/*.png
+data/vehide/**/*.webp
+data/vehide/**/*.zip
+data/vehide/**/*.json
 *.log
 participants-github.csv
 invite-results-*.csv
