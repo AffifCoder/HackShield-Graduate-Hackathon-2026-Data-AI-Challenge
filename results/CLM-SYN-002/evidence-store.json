@@ -1,0 +1,128 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-incident-date",
+      "claim": "La date du sinistre declaree est le 2026-11-20.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-20"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-incident-type",
+      "claim": "Le type d'incident declare est 'collision'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-description",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-incident-description",
+      "claim": "Description declaree : Front impact at low speed.",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Front impact at low speed."
+      }
+    },
+    {
+      "evidence_id": "ev-form-estimated-amount",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-estimated-amount",
+      "claim": "Le montant estime declare est de 4200 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 4200.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-policy-id",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-policy-id",
+      "claim": "La police declaree est POL-SYN-AUTO-002.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-002"
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-front-bumper-pare-chocs",
+      "source_type": "image",
+      "source_ref": "damage-front-bumper.svg#pare-chocs avant",
+      "claim": "L'image damage-front-bumper.svg ne montre pas de dommage notable (pare-chocs avant).",
+      "confidence": 0.85,
+      "attributes": {
+        "zone": "pare-chocs avant",
+        "severity": "none",
+        "view": "face",
+        "damage_markers": 0,
+        "analysis": "svg-heuristic"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-coverages",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-002#coverage",
+      "claim": "La police POL-SYN-AUTO-002 couvre : collision_damage, theft, glass.",
+      "confidence": 0.95,
+      "attributes": {
+        "coverages": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "policy_id": "POL-SYN-AUTO-002"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-002#deductible",
+      "claim": "La franchise de la police POL-SYN-AUTO-002 est de 500 EUR.",
+      "confidence": 0.95,
+      "attributes": {
+        "deductible_eur": 500,
+        "policy_id": "POL-SYN-AUTO-002"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-effective-window",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-002#effective",
+      "claim": "La police POL-SYN-AUTO-002 est valable du 2026-01-01 au 2026-12-31.",
+      "confidence": 0.95,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "policy_id": "POL-SYN-AUTO-002"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.1,
+    "signals": [
+      "Date de declaration absente: le delai de declaration ne peut pas etre verifie."
+    ],
+    "details": [
+      {
+        "name": "missing_declaration_date",
+        "weight": 0.1,
+        "explanation": "Date de declaration absente: le delai de declaration ne peut pas etre verifie.",
+        "evidence_ids": [
+          "ev-form-incident-date"
+        ]
+      }
+    ]
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  }
+}

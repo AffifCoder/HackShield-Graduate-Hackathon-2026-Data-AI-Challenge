@@ -1,0 +1,31 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "decision": "undetermined",
+  "route": "human_review",
+  "fraud_score": 0.1,
+  "fraud_signals": [
+    "Date de declaration absente: le delai de declaration ne peut pas etre verifie."
+  ],
+  "fraud_details": [
+    {
+      "name": "missing_declaration_date",
+      "weight": 0.1,
+      "explanation": "Date de declaration absente: le delai de declaration ne peut pas etre verifie.",
+      "evidence_ids": [
+        "ev-form-incident-date"
+      ]
+    }
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "C-03",
+    "ev-form-incident-description"
+  ],
+  "confidence": 0.5,
+  "needs_human_review": true,
+  "explanation": "Pieces justificatives insuffisantes (aucun document/devis exploitable). La clause C-03 impose une revue humaine.",
+  "error_state": null,
+  "review_reasons": [
+    "aucun document/devis exploitable"
+  ]
+}

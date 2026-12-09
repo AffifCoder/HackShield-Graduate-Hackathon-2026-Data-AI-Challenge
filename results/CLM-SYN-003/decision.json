@@ -1,0 +1,81 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "decision": "undetermined",
+  "route": "fraud_review",
+  "fraud_score": 0.95,
+  "fraud_signals": [
+    "Date de declaration absente: le delai de declaration ne peut pas etre verifie.",
+    "Ecart de 430% entre le montant declare (9800 EUR) et le devis (1850 EUR).",
+    "Un document est date d'avant l'incident declare.",
+    "La description de l'incident est vague ou attribuee a un tiers non identifie.",
+    "Le montant declare (9800 EUR) est eleve pour un sinistre automobile."
+  ],
+  "fraud_details": [
+    {
+      "name": "missing_declaration_date",
+      "weight": 0.1,
+      "explanation": "Date de declaration absente: le delai de declaration ne peut pas etre verifie.",
+      "evidence_ids": [
+        "ev-form-incident-date"
+      ]
+    },
+    {
+      "name": "amount_mismatch",
+      "weight": 0.35,
+      "explanation": "Ecart de 430% entre le montant declare (9800 EUR) et le devis (1850 EUR).",
+      "evidence_ids": [
+        "ev-form-estimated-amount",
+        "ev-doc-repair-estimate-amount"
+      ]
+    },
+    {
+      "name": "document_predates_incident",
+      "weight": 0.25,
+      "explanation": "Un document est date d'avant l'incident declare.",
+      "evidence_ids": [
+        "ev-doc-repair-estimate-date"
+      ]
+    },
+    {
+      "name": "vague_description",
+      "weight": 0.1,
+      "explanation": "La description de l'incident est vague ou attribuee a un tiers non identifie.",
+      "evidence_ids": [
+        "ev-form-incident-description"
+      ]
+    },
+    {
+      "name": "high_claimed_amount",
+      "weight": 0.15,
+      "explanation": "Le montant declare (9800 EUR) est eleve pour un sinistre automobile.",
+      "evidence_ids": [
+        "ev-form-estimated-amount",
+        "ev-doc-repair-estimate-amount"
+      ]
+    }
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "C-04",
+    "C-01",
+    "ev-form-incident-date",
+    "ev-form-incident-type",
+    "ev-form-incident-description",
+    "ev-form-estimated-amount",
+    "ev-form-policy-id",
+    "ev-doc-repair-estimate-amount",
+    "ev-doc-repair-estimate-date",
+    "ev-doc-repair-estimate-zone"
+  ],
+  "confidence": 0.4,
+  "needs_human_review": true,
+  "explanation": "Signaux de fraude eleves detectes. Le dossier est transmis en revue fraude conformement a la clause C-04; aucun accuse automatique n'est formule.",
+  "error_state": null,
+  "review_reasons": [
+    "missing_declaration_date",
+    "amount_mismatch",
+    "document_predates_incident",
+    "vague_description",
+    "high_claimed_amount"
+  ]
+}

@@ -1,0 +1,24 @@
+============================================================
+VERICLAIM - PROJET DE LETTRE DE DECISION (BROUILLON)
+============================================================
+Dossier : CLM-SYN-004
+Destinataire : Assure
+
+Objet : NON-PRISE EN CHARGE DU SINISTRE
+
+Le type de sinistre declare n'est pas couvert par la police (exclusion C-02). Decision automatique de non-prise en charge.
+
+Routage : automatic
+Revision humaine requise : non
+Score de risque fraude : 0.10/1.00
+Signaux de fraude :
+  - Date de declaration absente: le delai de declaration ne peut pas etre verifie.
+
+Citations :
+  - C-02
+  - ev-form-incident-type
+  - ev-contract-coverages
+
+Ce document est un projet generes automatiquement a des fins de
+demonstration. Il ne constitue pas une decision d'assurance reelle.
+============================================================

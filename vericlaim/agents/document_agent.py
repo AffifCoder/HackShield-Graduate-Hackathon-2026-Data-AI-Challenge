@@ -37,7 +37,12 @@ def _read_text(path: Path, declared_type: str) -> Optional[str]:
     ext = path.suffix.lower()
     try:
         if ext in (".txt", ".md", ".rst", ".log") or declared_type == "document":
-            return path.read_text(encoding="utf-8", errors="replace")
+            text = path.read_text(encoding="utf-8", errors="replace")
+            # Binary junk decoded as text: treat as unusable
+            sample = text[:2000]
+            if sample and sum(1 for ch in sample if ord(ch) < 32 and ch not in "\n\t\r") / len(sample) > 0.3:
+                return None
+            return text
         if ext == ".pdf" or declared_type == "pdf":
             try:
                 from pypdf import PdfReader

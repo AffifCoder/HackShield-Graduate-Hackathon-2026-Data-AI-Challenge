@@ -1,0 +1,207 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-incident-date",
+      "claim": "La date du sinistre declaree est le 2026-11-25.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-25"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-incident-type",
+      "claim": "Le type d'incident declare est 'collision'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-description",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-incident-description",
+      "claim": "Description declaree : Major damage reported after an alleged overnight incident.",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Major damage reported after an alleged overnight incident."
+      }
+    },
+    {
+      "evidence_id": "ev-form-estimated-amount",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-estimated-amount",
+      "claim": "Le montant estime declare est de 9800 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 9800.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-policy-id",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-policy-id",
+      "claim": "La police declaree est POL-SYN-AUTO-003.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-003"
+      }
+    },
+    {
+      "evidence_id": "ev-doc-repair-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#Montant",
+      "claim": "Le document indique un montant de 1850 EUR.",
+      "confidence": 0.95,
+      "attributes": {
+        "amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-doc-repair-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#Date",
+      "claim": "Le document est date du 2026-11-18.",
+      "confidence": 0.9,
+      "attributes": {
+        "document_date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-doc-repair-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#Zone",
+      "claim": "Le document mentionne : aile avant gauche et portiere avant gauche.",
+      "confidence": 0.85,
+      "attributes": {
+        "zone": "aile avant gauche et portiere avant gauche"
+      }
+    },
+    {
+      "evidence_id": "ev-doc-repair-estimate-reference",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#Reference",
+      "claim": "Reference document : DEV-001.",
+      "confidence": 0.9,
+      "attributes": {
+        "reference": "DEV-001"
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-left-side-portiere",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#portiere avant gauche",
+      "claim": "L'image damage-left-side.svg montre un dommage (moderate) sur portiere avant gauche.",
+      "confidence": 0.8,
+      "attributes": {
+        "zone": "portiere avant gauche",
+        "severity": "moderate",
+        "view": "cote",
+        "damage_markers": 2,
+        "analysis": "svg-heuristic"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-coverages",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-003#coverage",
+      "claim": "La police POL-SYN-AUTO-003 couvre : collision_damage.",
+      "confidence": 0.95,
+      "attributes": {
+        "coverages": [
+          "collision_damage"
+        ],
+        "policy_id": "POL-SYN-AUTO-003"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-003#deductible",
+      "claim": "La franchise de la police POL-SYN-AUTO-003 est de 750 EUR.",
+      "confidence": 0.95,
+      "attributes": {
+        "deductible_eur": 750,
+        "policy_id": "POL-SYN-AUTO-003"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-effective-window",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-003#effective",
+      "claim": "La police POL-SYN-AUTO-003 est valable du 2026-06-01 au 2026-12-31.",
+      "confidence": 0.95,
+      "attributes": {
+        "effective_from": "2026-06-01",
+        "effective_to": "2026-12-31",
+        "policy_id": "POL-SYN-AUTO-003"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.95,
+    "signals": [
+      "Date de declaration absente: le delai de declaration ne peut pas etre verifie.",
+      "Ecart de 430% entre le montant declare (9800 EUR) et le devis (1850 EUR).",
+      "Un document est date d'avant l'incident declare.",
+      "La description de l'incident est vague ou attribuee a un tiers non identifie.",
+      "Le montant declare (9800 EUR) est eleve pour un sinistre automobile."
+    ],
+    "details": [
+      {
+        "name": "missing_declaration_date",
+        "weight": 0.1,
+        "explanation": "Date de declaration absente: le delai de declaration ne peut pas etre verifie.",
+        "evidence_ids": [
+          "ev-form-incident-date"
+        ]
+      },
+      {
+        "name": "amount_mismatch",
+        "weight": 0.35,
+        "explanation": "Ecart de 430% entre le montant declare (9800 EUR) et le devis (1850 EUR).",
+        "evidence_ids": [
+          "ev-form-estimated-amount",
+          "ev-doc-repair-estimate-amount"
+        ]
+      },
+      {
+        "name": "document_predates_incident",
+        "weight": 0.25,
+        "explanation": "Un document est date d'avant l'incident declare.",
+        "evidence_ids": [
+          "ev-doc-repair-estimate-date"
+        ]
+      },
+      {
+        "name": "vague_description",
+        "weight": 0.1,
+        "explanation": "La description de l'incident est vague ou attribuee a un tiers non identifie.",
+        "evidence_ids": [
+          "ev-form-incident-description"
+        ]
+      },
+      {
+        "name": "high_claimed_amount",
+        "weight": 0.15,
+        "explanation": "Le montant declare (9800 EUR) est eleve pour un sinistre automobile.",
+        "evidence_ids": [
+          "ev-form-estimated-amount",
+          "ev-doc-repair-estimate-amount"
+        ]
+      }
+    ]
+  },
+  "consistency": {
+    "status": "inconsistent",
+    "issues": [
+      "document_predates_incident",
+      "amount_mismatch_form_9800.0_doc_1850.0"
+    ]
+  }
+}

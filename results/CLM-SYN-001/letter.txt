@@ -1,0 +1,28 @@
+============================================================
+VERICLAIM - PROJET DE LETTRE DE DECISION (BROUILLON)
+============================================================
+Dossier : CLM-SYN-001
+Destinataire : Assure
+
+Objet : PRISE EN CHARGE DU SINISTRE
+
+Sinistre couvert (C-01). Montant eligible : 1550 EUR (devis 1850 EUR - franchise 300 EUR, C-05).
+
+Routage : automatic
+Revision humaine requise : non
+Score de risque fraude : 0.10/1.00
+Signaux de fraude :
+  - Date de declaration absente: le delai de declaration ne peut pas etre verifie.
+Montant eligible : 1550 EUR
+
+Citations :
+  - C-01
+  - C-05
+  - ev-form-incident-date
+  - ev-doc-repair-estimate-amount
+  - ev-contract-coverages
+  - ev-contract-deductible
+
+Ce document est un projet generes automatiquement a des fins de
+demonstration. Il ne constitue pas une decision d'assurance reelle.
+============================================================

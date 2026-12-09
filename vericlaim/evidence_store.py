@@ -74,12 +74,14 @@ def validate_citations(
       - a clause id (``C-XX``) present in ``clauses`` (when provided).
     """
     valid_evidence = store.evidence_ids()
-    valid_clauses = {c.clause_id for c in (clauses or [])}
+    # clauses=None means "contract unavailable, skip clause checks";
+    # an empty list means "no valid clauses exist".
+    valid_clauses = {c.clause_id for c in clauses} if clauses is not None else None
     invalid: List[str] = []
     for cid in decision.citations:
         if cid in valid_evidence:
             continue
-        if CLAUSE_ID_RE.match(cid) and (not clauses or cid in valid_clauses):
+        if CLAUSE_ID_RE.match(cid) and (valid_clauses is None or cid in valid_clauses):
             continue
         invalid.append(cid)
     return invalid

@@ -1,0 +1,35 @@
+============================================================
+VERICLAIM - PROJET DE LETTRE DE DECISION (BROUILLON)
+============================================================
+Dossier : CLM-SYN-003
+Destinataire : Assure
+
+Objet : DOSSIER EN ATTENTE DE REVUE
+
+Signaux de fraude eleves detectes. Le dossier est transmis en revue fraude conformement a la clause C-04; aucun accuse automatique n'est formule.
+
+Routage : fraud_review
+Revision humaine requise : oui
+Score de risque fraude : 0.95/1.00
+Signaux de fraude :
+  - Date de declaration absente: le delai de declaration ne peut pas etre verifie.
+  - Ecart de 430% entre le montant declare (9800 EUR) et le devis (1850 EUR).
+  - Un document est date d'avant l'incident declare.
+  - La description de l'incident est vague ou attribuee a un tiers non identifie.
+  - Le montant declare (9800 EUR) est eleve pour un sinistre automobile.
+
+Citations :
+  - C-04
+  - C-01
+  - ev-form-incident-date
+  - ev-form-incident-type
+  - ev-form-incident-description
+  - ev-form-estimated-amount
+  - ev-form-policy-id
+  - ev-doc-repair-estimate-amount
+  - ev-doc-repair-estimate-date
+  - ev-doc-repair-estimate-zone
+
+Ce document est un projet generes automatiquement a des fins de
+demonstration. Il ne constitue pas une decision d'assurance reelle.
+============================================================

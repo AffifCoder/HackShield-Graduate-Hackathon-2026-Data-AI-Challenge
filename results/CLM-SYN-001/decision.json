@@ -1,0 +1,33 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.1,
+  "fraud_signals": [
+    "Date de declaration absente: le delai de declaration ne peut pas etre verifie."
+  ],
+  "fraud_details": [
+    {
+      "name": "missing_declaration_date",
+      "weight": 0.1,
+      "explanation": "Date de declaration absente: le delai de declaration ne peut pas etre verifie.",
+      "evidence_ids": [
+        "ev-form-incident-date"
+      ]
+    }
+  ],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "C-01",
+    "C-05",
+    "ev-form-incident-date",
+    "ev-doc-repair-estimate-amount",
+    "ev-contract-coverages",
+    "ev-contract-deductible"
+  ],
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "explanation": "Sinistre couvert (C-01). Montant eligible : 1550 EUR (devis 1850 EUR - franchise 300 EUR, C-05).",
+  "error_state": null,
+  "review_reasons": []
+}

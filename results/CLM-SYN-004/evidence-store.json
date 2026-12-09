@@ -1,0 +1,155 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-incident-date",
+      "claim": "La date du sinistre declaree est le 2026-11-28.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-28"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-incident-type",
+      "claim": "Le type d'incident declare est 'mechanical_failure'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "mechanical_failure"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-description",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-incident-description",
+      "claim": "Description declaree : Engine failure without a collision.",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Engine failure without a collision."
+      }
+    },
+    {
+      "evidence_id": "ev-form-estimated-amount",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-estimated-amount",
+      "claim": "Le montant estime declare est de 3100 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 3100.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-policy-id",
+      "source_type": "form",
+      "source_ref": "claim.json#/ev-form-policy-id",
+      "claim": "La police declaree est POL-SYN-AUTO-004.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-004"
+      }
+    },
+    {
+      "evidence_id": "ev-doc-repair-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#Montant",
+      "claim": "Le document indique un montant de 1850 EUR.",
+      "confidence": 0.95,
+      "attributes": {
+        "amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-doc-repair-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#Date",
+      "claim": "Le document est date du 2026-11-18.",
+      "confidence": 0.9,
+      "attributes": {
+        "document_date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-doc-repair-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#Zone",
+      "claim": "Le document mentionne : aile avant gauche et portiere avant gauche.",
+      "confidence": 0.85,
+      "attributes": {
+        "zone": "aile avant gauche et portiere avant gauche"
+      }
+    },
+    {
+      "evidence_id": "ev-doc-repair-estimate-reference",
+      "source_type": "pdf",
+      "source_ref": "../sample-claim/repair-estimate.txt#Reference",
+      "claim": "Reference document : DEV-001.",
+      "confidence": 0.9,
+      "attributes": {
+        "reference": "DEV-001"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-coverages",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004#coverage",
+      "claim": "La police POL-SYN-AUTO-004 couvre : third_party_liability.",
+      "confidence": 0.95,
+      "attributes": {
+        "coverages": [
+          "third_party_liability"
+        ],
+        "policy_id": "POL-SYN-AUTO-004"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004#deductible",
+      "claim": "La franchise de la police POL-SYN-AUTO-004 est de 0 EUR.",
+      "confidence": 0.95,
+      "attributes": {
+        "deductible_eur": 0,
+        "policy_id": "POL-SYN-AUTO-004"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-effective-window",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004#effective",
+      "claim": "La police POL-SYN-AUTO-004 est valable du 2026-01-01 au 2026-12-31.",
+      "confidence": 0.95,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "policy_id": "POL-SYN-AUTO-004"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.1,
+    "signals": [
+      "Date de declaration absente: le delai de declaration ne peut pas etre verifie."
+    ],
+    "details": [
+      {
+        "name": "missing_declaration_date",
+        "weight": 0.1,
+        "explanation": "Date de declaration absente: le delai de declaration ne peut pas etre verifie.",
+        "evidence_ids": [
+          "ev-form-incident-date"
+        ]
+      }
+    ]
+  },
+  "consistency": {
+    "status": "inconsistent",
+    "issues": [
+      "document_predates_incident",
+      "amount_mismatch_form_3100.0_doc_1850.0"
+    ]
+  }
+}

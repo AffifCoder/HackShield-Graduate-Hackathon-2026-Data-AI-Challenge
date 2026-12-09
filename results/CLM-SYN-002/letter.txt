@@ -1,0 +1,23 @@
+============================================================
+VERICLAIM - PROJET DE LETTRE DE DECISION (BROUILLON)
+============================================================
+Dossier : CLM-SYN-002
+Destinataire : Assure
+
+Objet : DOSSIER EN ATTENTE DE REVUE
+
+Pieces justificatives insuffisantes (aucun document/devis exploitable). La clause C-03 impose une revue humaine.
+
+Routage : human_review
+Revision humaine requise : oui
+Score de risque fraude : 0.10/1.00
+Signaux de fraude :
+  - Date de declaration absente: le delai de declaration ne peut pas etre verifie.
+
+Citations :
+  - C-03
+  - ev-form-incident-description
+
+Ce document est un projet generes automatiquement a des fins de
+demonstration. Il ne constitue pas une decision d'assurance reelle.
+============================================================

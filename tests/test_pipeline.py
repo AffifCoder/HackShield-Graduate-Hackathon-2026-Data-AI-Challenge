@@ -1,0 +1,70 @@
+"""End-to-end pipeline tests on the synthetic dataset (heuristic mode, no API key)."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from vericlaim.orchestrator import process
+from vericlaim.evidence_store import validate_citations
+from vericlaim.agents import contract_agent
+
+ROOT = Path(__file__).resolve().parents[1]
+CLAIMS = ROOT / "data" / "synthetic-dataset" / "claims.json"
+EXPECTED = {
+    e["claim_id"]: e
+    for e in json.loads(
+        (ROOT / "data" / "synthetic-dataset" / "expected-results.json").read_text()
+    )
+}
+
+
+@pytest.mark.parametrize("claim_id", ["CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004"])
+def test_synthetic_case_matches_expected(claim_id):
+    result = process(str(CLAIMS), claim_id=claim_id)
+    assert result.decision is not None, result.errors
+    exp = EXPECTED[claim_id]
+    assert result.decision.decision.value == exp["coverage_decision"]
+    assert result.decision.route.value == exp["route"]
+    for cid in exp["required_citations"]:
+        assert cid in result.decision.citations
+
+
+def test_demo_claim_covered_with_deductible():
+    result = process(str(ROOT / "data" / "sample-claim"))
+    d = result.decision
+    assert d.decision.value == "covered"
+    assert d.route.value == "automatic"
+    assert d.eligible_amount_eur == pytest.approx(1550.0)  # 1850 - 300
+    assert "C-01" in d.citations and "C-05" in d.citations
+
+
+def test_evidence_store_schema_shape():
+    result = process(str(CLAIMS), claim_id="CLM-SYN-001")
+    store = result.evidence_store
+    assert store is not None
+    assert store.claim_id == "CLM-SYN-001"
+    assert all(e.evidence_id.startswith("ev-") for e in store.evidences)
+    assert 0.0 <= store.fraud.score <= 1.0
+    assert store.consistency.status.value in ("consistent", "ambiguous", "inconsistent")
+
+
+def test_all_citations_valid():
+    clauses = contract_agent.parse_clauses(contract_agent.default_contract_path())
+    for cid in EXPECTED:
+        result = process(str(CLAIMS), claim_id=cid)
+        assert validate_citations(result.decision, result.evidence_store, clauses) == []
+
+
+def test_fraud_signals_cite_existing_evidence():
+    result = process(str(CLAIMS), claim_id="CLM-SYN-003")
+    store = result.evidence_store
+    for detail in result.decision.fraud_details:
+        for eid in detail.get("evidence_ids", []):
+            assert store.get(eid) is not None
+
+
+def test_missing_claim_is_invalid_input():
+    result = process(str(ROOT / "nonexistent-path"))
+    assert result.error_state is not None
+    assert result.error_state.value == "invalid_input"

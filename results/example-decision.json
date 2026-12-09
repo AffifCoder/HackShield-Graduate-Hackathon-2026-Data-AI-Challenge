@@ -1,0 +1,22 @@
+{
+  "claim_id": "CLM-DEMO-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_signals": [
+    "Aucun signal de fraude detecte dans les elements disponibles."
+  ],
+  "fraud_details": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "C-01",
+    "C-05",
+    "ev-form-incident-date",
+    "ev-pdf-repair-estimate-amount"
+  ],
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "explanation": "Sinistre couvert (C-01). Montant eligible : 1550 EUR (devis 1850 EUR - franchise 300 EUR, C-05).",
+  "error_state": null,
+  "review_reasons": []
+}
