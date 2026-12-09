@@ -73,7 +73,7 @@ Aucune donnée personnelle réelle n'est utilisée ni commitée.
 - **Langage** : Python 3.9, `pydantic` (schémas), `jsonschema` (validation contrat), `pytest`, `pypdf`, `Pillow`.
 - **Agent vision** : parsing structurel SVG (formes, couleurs de dommage, textes embarqués) ; pour les images raster, **Gemini** (`google-genai`) avec prompt JSON structuré. Modèle par défaut `gemini-flash-lite-latest` ; l'évaluation VehiDE a utilisé une rotation de modèles (`flash-lite-latest`, `3.5-flash-lite`, `3-flash-preview`, `3.1-flash-lite-preview`) car le free tier Gemini est limité à ~20 requêtes/jour/modèle. Sans clé API, l'image raster produit une preuve honnête « non analysée » (confiance 0.2) au lieu d'une invention.
 - **RAG contractuel** : chunking des clauses `## Clause C-XX`, retrieval par recouvrement de tokens (déterministe) — les clauses citées sont ensuite vérifiées par `validate_citations`. Le retrieval par tokens (contract_agent.retrieve()) est implémenté pour extensibilité mais non utilisé sur le jeu synthétique restreint (C-01..C-05) ; toutes les clauses sont chargées.
-- **Fraude** : modèle additif à 6 familles de signaux (retard de déclaration, écart montant déclaré/devis, pièces manquantes, contradictions de dates, description vague, montant élevé) avec seuils low < 0.3 / review < 0.6 / high ≥ 0.6.
+- **Fraude** : modèle additif de 12 signaux en 7 familles — déclaration (retard > 14 jours, date de déclaration absente), écart montant déclaré/devis, pièces (absentes, inexploitables, images non analysées), contradictions de dates (incident postérieur à la déclaration, document antérieur à l'incident, hors période de validité), contradiction type de sinistre / dommages observés, description vague, montant élevé — avec seuils low < 0.3 / review < 0.6 / high ≥ 0.6. Chaque signal cite les `evidence_id` qui le fondent.
 - **Arbitre** : règles déterministes — exclusions de garantie (C-02), exigence de preuve (C-03), revue fraude (C-04), franchise (C-05), fenêtre de validité (C-01). Garde de sécurité : aucune décision `automatic` si une pièce est inexploitable, si la police est absente de `policies.json` (`policy_not_found`), si le contrat n'a aucune clause (`contract_unavailable`), si le type de sinistre est absent (`incident_type_missing`) ou inconnu (`peril_unknown`), ou sans au moins une clause **et** une preuve citées (`citations_insufficient`) ; sinon `undetermined` / `human_review`, chaque condition échouée étant nommée dans `review_reasons` et l'explication, et seules `C-03` et les preuves de ces conditions sont citées (jamais les clauses ou montants de l'approbation bloquée). Le validateur rejette aussi une liste de citations vide ou sans preuve `ev-`.
 
 ## Modifications apportées au projet de départ
@@ -82,12 +82,13 @@ Le dépôt initial ne contenait que la documentation et les données. Ajouts :
 
 - Package `vericlaim/` complet (~10 modules) : `ingest`, `schemas`, `evidence_store`, `consistency`, `fraud`, `arbiter`, `letter`, `orchestrator`, `__main__` (CLI), `agents/` (form, document, image, policy, contract, llm).
 - `eval/run_synthetic.py`, `eval/perturbation.py`, `eval/vehide_eval.py` (prêt pour VehiDE).
-- `tests/` : 63 tests pytest.
+- `tests/` : 63 tests pytest, dont `test_arbiter_guard.py` (garde de sécurité, niveau pipeline) et `test_perturbations.py` (un état d'erreur par cause).
 - `results/` : sorties réelles par cas + `synthetic-metrics.json` + `example-decision.json` + `perturbation-results.json`.
-- README enrichi (installation, utilisation, choix techniques).
+- README enrichi (installation, utilisation, choix techniques, états d'erreur).
+- `VeriClaim_Report.pdf` : rendu PDF de ce rapport, régénéré depuis `REPORT.md`.
 - `.gitignore` : exclusions `.env`, `.venv`, et tout le contenu de `data/vehide/` (images, archives, annotations).
 
-Aucun fichier fourni (contrats, données, docs d'origine) n'a été modifié.
+Aucun fichier de contrat ou de données fourni (`contracts/`, `data/`) n'a été modifié ; seul le `README.md` du kit a été enrichi.
 
 ## Cas de test et protocole expérimental
 
@@ -121,7 +122,7 @@ Sur les 4 cas de développement (`results/synthetic-metrics.json`) :
 | Latence moyenne par image | ~1,5–4 s selon modèle |
 | Coût estimé (30 images, flash) | ~0,003 USD |
 
-Interprétation honnête : le modèle de vision Gemini est **bon pour détecter qu'un dommage existe et son emplacement approximatif (IoU ~0,48), mais médiocre pour la sévérité fine** (43 % exact, 93 % à ±1). C'est cohérent avec l'usage prévu : l'agent image produit des preuves de présence/localisation de dommage ; la décision de couverture ne dépend pas de la sévérité fine. Une classification dédiée (YOLO/segmentation fine-tunée sur les 7 classes VehiDE) est la piste d'amélioration évidente.
+Interprétation honnête : sur ce split, Gemini signale toujours un dommage (attendu, sans vrai négatif ce n'est qu'un sanity check), localise grossièrement (IoU ~0,47–0,48, voir le biais ci-dessous) et reste **médiocre pour la sévérité fine** (43 % exact, 93 % à ±1). La décision de couverture ne dépend pas de la sévérité fine. Le prompt de l'agent image de production ne demande pas de bbox : la localisation n'a été mesurée qu'avec le prompt de l'évaluation (`eval/vehide_eval.py`). Une classification dédiée (YOLO/segmentation fine-tunée sur les 7 classes VehiDE) est la piste d'amélioration évidente.
 
 La clé Gemini était disponible (`gemini_available: true` dans le JSON), mais le quota free-tier (~20 requêtes/jour/modèle) a imposé une rotation de modèles entre batches — d'où la variance des métriques entre runs : deux exécutions ont donné sévérité exacte 43,3–46,4 % et IoU moyen 0,48–0,50 (n = 14–16 bbox retournées). Les chiffres du tableau correspondent au run reporté dans `results/vehide-eval.json`.
 
@@ -155,7 +156,7 @@ Sur le jeu de développement : précision/rappel non significatifs (4 cas, 1 pos
 
 - **Format dual des claims** (sample vs synthetic) → normalisation dans `ingest`.
 - **Faux positifs de dates** : le devis synthétique partagé entre cas déclenche `document_predates_incident` → gating par type de peril + poids corroborant.
-- **Citations hallucinations** : double garde — l'arbitre ne cite que des IDs existants **et** `validate_citations` rejette toute sortie invalide.
+- **Citations hallucinées ou trompeuses** : triple garde — l'arbitre ne cite que des IDs existants ; la garde de sécurité ne cite que `C-03` et les preuves de la condition échouée (jamais les clauses d'une approbation bloquée) ; `validate_citations` rejette toute citation inexistante, une liste vide ou sans preuve `ev-`.
 - Futures améliorations : embeddings pour le retrieval contractuel, détection de fraude par modèle (gradient boosting sur features extraites), OCR pour PDF scannés, classification des classes de dommages VehiDE (7 classes annotées) avec un modèle dédié (YOLO/segmentation) plutôt que Gemini, persistance Supabase, observabilité Langfuse, interface de revue humaine, gestion du rate-limit Gemini (file d'attente + rotation de modèles déjà implémentée dans l'eval).
 
 ## Vérifications avant remise
@@ -163,4 +164,5 @@ Sur le jeu de développement : précision/rappel non significatifs (4 cas, 1 pos
 - [x] `pytest` : 63/63 tests verts sans clé API
 - [x] 4/4 cas synthétiques conformes aux attendus
 - [x] 7 perturbations de `CLM-SYN-001` (police connue, `covered`/`automatic` sans perturbation), chacune avec l'état d'erreur de sa cause, vérifié par `tests/test_perturbations.py` et reporté dans `results/perturbation-results.json` : pièce déclarée absente → `invalid_input` (C-03, signal `missing_documents`) ; devis corrompu (binaire) → `extraction_failed` ; devis vide → `low_quality` ; image SVG corrompue → `extraction_failed` ; image SVG vide → `low_quality` (images : preuve « pièce non analysée », confiance 0,1, jamais « aucun dommage ») ; dates contradictoires → `needs_human_review` (incohérence `incident_date_after_declaration`) ; format non supporté (fichier présent) → `invalid_input`. Chaque pièce problématique devient une preuve citable (`ev-attachment-*`, `ev-doc-*-extraction-failed`, `ev-doc-*-low-quality`, `ev-image-*-unreadable`, `ev-image-*-low-quality`) que citent les signaux de fraude et la décision.
-- [x] 0 citation invalide ; valideur testé unitairement
+- [x] 0 citation invalide ; valideur testé unitairement et au niveau pipeline
+- [x] `VeriClaim_Report.pdf` régénéré depuis ce `REPORT.md`
