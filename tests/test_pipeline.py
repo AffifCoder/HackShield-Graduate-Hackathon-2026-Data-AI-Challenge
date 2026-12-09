@@ -44,6 +44,32 @@ def test_demo_claim_unknown_policy_goes_to_human_review():
     assert d.citations == ["C-03", "ev-form-policy-id"]
 
 
+def test_invalid_store_never_reaches_the_arbiter(monkeypatch):
+    """ARCHITECTURE.md: the arbiter receives only validated store content."""
+    from vericlaim import arbiter, orchestrator
+    from vericlaim.agents import form_agent
+    from vericlaim.schemas import Evidence
+
+    original = form_agent.run
+
+    def with_blank_claim(claim, issues=None):
+        return original(claim, issues) + [Evidence(
+            evidence_id="ev-form-blank", source_type="form",
+            claim="   ", confidence=1.0)]
+
+    def must_not_run(*a, **k):
+        raise AssertionError("arbiter called on an invalid store")
+
+    monkeypatch.setattr(form_agent, "run", with_blank_claim)
+    monkeypatch.setattr(arbiter, "decide", must_not_run)
+    result = orchestrator.process(str(CLAIMS), claim_id="CLM-SYN-001")
+    d = result.decision
+    assert d.decision.value == "undetermined"
+    assert d.route.value == "human_review"
+    assert d.error_state.value == "extraction_failed"
+    assert d.review_reasons == ["store_validation:ev-form-blank: empty claim text"]
+
+
 def test_covered_case_applies_deductible():
     # Deductible arithmetic (C-05) on a claim whose policy IS on record.
     d = process(str(CLAIMS), claim_id="CLM-SYN-001").decision

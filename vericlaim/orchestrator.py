@@ -18,7 +18,7 @@ from .evidence_store import (
 from .ingest import IngestError, load_claim_bundle
 from .letter import render_letter
 from .schemas import (
-    Clause, DecisionOutput, ErrorState, PipelineResult, Route,
+    Clause, Decision, DecisionOutput, ErrorState, PipelineResult, Route,
 )
 
 DEFAULT_POLICIES = (
@@ -91,7 +91,30 @@ def process(
     store.fraud = fraud_mod.score(claim, store.evidences, report, issues)
     problems = validate_store(store)
     if problems:
+        # ARCHITECTURE.md: the arbiter receives ONLY validated store content.
+        # An invalid store never reaches it; the dossier goes to review.
         errors += [f"store: {p}" for p in problems]
+        decision = DecisionOutput(
+            claim_id=claim.claim_id,
+            decision=Decision.UNDETERMINED,
+            route=Route.HUMAN_REVIEW,
+            fraud_score=store.fraud.score,
+            fraud_signals=store.fraud.signals,
+            fraud_details=store.fraud.details,
+            citations=[],
+            confidence=0.0,
+            needs_human_review=True,
+            explanation=(
+                "EvidenceStore invalide : l'arbitre n'a pas ete appele. "
+                "Revue humaine requise."
+            ),
+            error_state=ErrorState.EXTRACTION_FAILED,
+            review_reasons=[f"store_validation:{p}" for p in problems],
+        )
+        return PipelineResult(
+            claim=claim, evidence_store=store, decision=decision,
+            error_state=decision.error_state, errors=errors,
+        )
 
     # 5. contract clauses ---------------------------------------------------------
     cpath = Path(contract_path) if contract_path else DEFAULT_CONTRACT
