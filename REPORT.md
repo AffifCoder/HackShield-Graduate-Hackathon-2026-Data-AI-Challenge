@@ -26,13 +26,13 @@ Ingestion & validation ──► invalid_input / low_quality / extraction_failed
    ▼
 Agents spécialistes (code déterministe, parallélisables) :
    ├─ FormAgent      : champs du formulaire → ev-form-*
-   ├─ DocumentAgent  : devis .txt/.pdf → montants, dates, zones (ev-pdf-*)
+   ├─ DocumentAgent  : devis .txt/.pdf → montants, dates, zones (ev-doc-* ; ev-pdf-* si la pièce est déclarée `pdf`)
    ├─ ImageAgent     : SVG → heuristique vectorielle ; raster → vision Gemini
    ├─ PolicyAgent    : police → couvertures, franchise, validité (ev-contract-*)
    └─ ContractAgent  : clauses C-01..C-05 parsées et classées
    │
    ▼
-EvidenceStore (Pydantic, validé contre le schéma JSON)
+EvidenceStore (validé avec Pydantic à l'exécution ; le schéma JSON est testé unitairement dans test_schemas.py)
    │
    ▼
 ConsistencyChecker : dates, montants, type d'incident vs dommages vus,
@@ -67,9 +67,9 @@ Aucune donnée personnelle réelle n'est utilisée ni commitée.
 
 - **Langage** : Python 3.9, `pydantic` (schémas), `jsonschema` (validation contrat), `pytest`, `pypdf`, `Pillow`.
 - **Agent vision** : parsing structurel SVG (formes, couleurs de dommage, textes embarqués) ; pour les images raster, **Gemini** (`google-genai`) avec prompt JSON structuré. Modèle par défaut `gemini-flash-lite-latest` ; l'évaluation VehiDE a utilisé une rotation de modèles (`flash-lite-latest`, `3.5-flash-lite`, `3-flash-preview`, `3.1-flash-lite-preview`) car le free tier Gemini est limité à ~20 requêtes/jour/modèle. Sans clé API, l'image raster produit une preuve honnête « non analysée » (confiance 0.2) au lieu d'une invention.
-- **RAG contractuel** : chunking des clauses `## Clause C-XX`, retrieval par recouvrement de tokens (déterministe) — les clauses citées sont ensuite vérifiées par `validate_citations`.
+- **RAG contractuel** : chunking des clauses `## Clause C-XX`, retrieval par recouvrement de tokens (déterministe) — les clauses citées sont ensuite vérifiées par `validate_citations`. Le retrieval par tokens (contract_agent.retrieve()) est implémenté pour extensibilité mais non utilisé sur le jeu synthétique restreint (C-01..C-05) ; toutes les clauses sont chargées.
 - **Fraude** : modèle additif à 6 familles de signaux (retard de déclaration, écart montant déclaré/devis, pièces manquantes, contradictions de dates, description vague, montant élevé) avec seuils low < 0.3 / review < 0.6 / high ≥ 0.6.
-- **Arbitre** : règles déterministes — exclusions de garantie (C-02), exigence de preuve (C-03), revue fraude (C-04), franchise (C-05), fenêtre de validité (C-01).
+- **Arbitre** : règles déterministes — exclusions de garantie (C-02), exigence de preuve (C-03), revue fraude (C-04), franchise (C-05), fenêtre de validité (C-01). Garde de sécurité : aucune décision `automatic` sans police trouvée dans `policies.json`, contrat contenant au moins une clause, type de sinistre connu, et au moins une clause **et** une preuve citées ; sinon `undetermined` / `human_review`. Le validateur rejette aussi une liste de citations vide ou sans preuve `ev-`.
 
 ## Modifications apportées au projet de départ
 
@@ -77,7 +77,7 @@ Le dépôt initial ne contenait que la documentation et les données. Ajouts :
 
 - Package `vericlaim/` complet (~10 modules) : `ingest`, `schemas`, `evidence_store`, `consistency`, `fraud`, `arbiter`, `letter`, `orchestrator`, `__main__` (CLI), `agents/` (form, document, image, policy, contract, llm).
 - `eval/run_synthetic.py`, `eval/perturbation.py`, `eval/vehide_eval.py` (prêt pour VehiDE).
-- `tests/` : 28 tests pytest.
+- `tests/` : 48 tests pytest.
 - `results/` : sorties réelles par cas + `synthetic-metrics.json` + `example-decision.json` + `perturbation-results.json`.
 - README enrichi (installation, utilisation, choix techniques).
 - `.gitignore` : exclusions `.env`, `.venv`, et tout le contenu de `data/vehide/` (images, archives, annotations).
@@ -86,7 +86,7 @@ Aucun fichier fourni (contrats, données, docs d'origine) n'a été modifié.
 
 ## Cas de test et protocole expérimental
 
-Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 4 perturbations (pièce manquante, document corrompu, dates contradictoires, pièce non supportée). 28 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
+Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 4 perturbations (pièce manquante, document corrompu, dates contradictoires, pièce non supportée). 48 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
 
 ## Résultats et métriques
 
@@ -99,7 +99,7 @@ Sur les 4 cas de développement (`results/synthetic-metrics.json`) :
 | Bande de fraude attendue | **100 %** (4/4) |
 | Taux de citations requises présentes | **100 %** |
 | Taux de revue humaine + fraude | 50 % (2/4) |
-| Latence moyenne / p95 | ~5 ms / ~11 ms par dossier (mode heuristique) |
+| Latence moyenne / p95 | ~1 ms / ~4 ms par dossier (mode heuristique, dernier run ; varie d'un run à l'autre) |
 | Citations invalides | **0** (validées automatiquement sur chaque décision) |
 
 ### Évaluation vision sur VehiDE
@@ -120,13 +120,16 @@ Interprétation honnête : le modèle de vision Gemini est **bon pour détecter 
 
 La clé Gemini était disponible (`gemini_available: true` dans le JSON), mais le quota free-tier (~20 requêtes/jour/modèle) a imposé une rotation de modèles entre batches — d'où la variance des métriques entre runs : deux exécutions ont donné sévérité exacte 43,3–46,4 % et IoU moyen 0,48–0,50 (n = 14–16 bbox retournées). Les chiffres du tableau correspondent au run reporté dans `results/vehide-eval.json`.
 
+**Biais de l'IoU** : l'IoU est calculé après rognage des coordonnées prédites dans [0,1]. Sur les 16 bbox évaluées, 3 (renvoyées en pixels ou en 0-1000) deviennent plein cadre par ce rognage et 4 autres sont des plein cadre renvoyés tels quels par le modèle ; 14 des 30 images n'ont pas d'IoU (coordonnées incohérentes). Sur les 13 bbox renvoyées nativement en [0,1], l'IoU moyen est de 0,466 : la valeur 0,481 est donc légèrement optimiste et doit être lue comme un ordre de grandeur, pas comme une mesure de localisation fiable.
+
 ### Exemples
 
 - **Prédiction correcte** — `CLM-SYN-001` : `covered`, route `automatic`, fraude 0.10, éligible 1 550 EUR (devis 1 850 − franchise 300), citations `C-01, C-05` + preuves formulaire/devis.
 - **Revue humaine justifiée** — `CLM-SYN-002` : pièce de devis absente → `undetermined`/`human_review`, citation `C-03`, sans invention de conclusion.
 - **Revue fraude** — `CLM-SYN-003` : score 0.95 avec 5 signaux explicables (écart de 430 % entre montant déclaré et devis, document antérieur à l'incident, description vague, montant élevé, date de déclaration absente) → `fraud_review`, citations `C-01, C-04`. Aucun accusé automatique.
 - **Exclusion** — `CLM-SYN-004` : `mechanical_failure` non couverte → `not_covered`, citation `C-02`, fraude basse 0.10.
-- **Erreur évitée / rejet observé** — le validateur de citations a effectivement rejeté une sortie citant `ev-contract-coverages`/`ev-contract-deductible` inexistants pour le dossier démo (preuve que le contrôle fonctionne) ; corrigé en ne citant que des identifiants existants.
+- **Rejet observé** — `tests/test_arbiter_guard.py` injecte une citation fabriquée (`ev-fabricated-xyz`) puis une liste de citations vide dans la sortie de l'arbitre : les deux sont rejetées (`citation_invalid`, route `human_review`).
+- **Dossier démo** — `CLM-DEMO-001` référence la police `POL-SYN-001`, absente de `policies.json` : la garde de sécurité refuse la décision automatique → `undetermined` / `human_review` (`results/example-decision.json`).
 
 ### Performance fraude
 
@@ -138,7 +141,7 @@ Sur le jeu de développement : précision/rappel non significatifs (4 cas, 1 pos
 
 ### Temps de traitement, coût, limites
 
-- Latence : ~5 ms/dossier en mode heuristique ; avec Gemini (vision + reformulation) compter ~1–3 s/appel modèle.
+- Latence : ~1–5 ms/dossier en mode heuristique ; avec Gemini (vision + reformulation) compter ~1–3 s/appel modèle.
 - Coût mesuré VehiDE : ~0,0001 USD/image (≈ 0,1 USD/1000 images, Gemini Flash) ; en mode déterministe le coût est quasi nul.
 - Limites : parsing SVG limité aux illustrations vectorielles ; PDF complexes (tableaux, scans image) non gérés (pypdf texte seul) ; extraction de champs par regex sur formats connus ; pas de base de données/persistance ; évaluation VehiDE limitée à 30 images et à une sévérité dérivée (proxy du nombre de régions), sans classification fine des 7 classes ; contrat limité aux 5 clauses synthétiques ; quota free-tier Gemini (~20 req/jour/modèle) imposant une rotation de modèles et une variance des métriques vision entre runs.
 
@@ -151,7 +154,7 @@ Sur le jeu de développement : précision/rappel non significatifs (4 cas, 1 pos
 
 ## Vérifications avant remise
 
-- [x] `pytest` : 28/28 tests verts sans clé API
+- [x] `pytest` : 48/48 tests verts sans clé API
 - [x] 4/4 cas synthétiques conformes aux attendus
-- [x] 4 perturbations → états de revue/erreur explicites, jamais de crash
+- [x] 4 perturbations (`eval/perturbation.py`, `results/perturbation-results.json`) → toutes `undetermined` / `human_review`, jamais de crash. Limites actuelles : `error_state` reste `null` dans les 4 cas (y compris devis corrompu) ; la perturbation « pièce non supportée » teste en fait un fichier absent ; et le dossier démo de base ayant une police inconnue, la garde de sécurité suffit à router en revue humaine — ces cas n'isolent donc pas l'effet de chaque perturbation.
 - [x] 0 citation invalide ; valideur testé unitairement

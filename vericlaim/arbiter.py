@@ -342,7 +342,7 @@ def decide(
         "Sinistre couvert (C-01); montant eligible a confirmer par le gestionnaire."
     )
 
-    if use_llm:
+    if use_llm and _can_auto_decide(store, clauses, [c for c in citations if c]):
         from .agents import llm
         prompt = (
             "Rewrite this insurance claim decision explanation in fluent French, "

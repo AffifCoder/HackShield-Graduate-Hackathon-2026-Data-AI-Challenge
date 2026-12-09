@@ -31,11 +31,11 @@
     },
     {
       "case": "unsupported_attachment",
-      "decision": "covered",
-      "route": "automatic",
+      "decision": "undetermined",
+      "route": "human_review",
       "error_state": null,
-      "needs_human_review": false,
-      "explanation": "Sinistre couvert (C-01). Montant eligible : 1550 EUR (devis 1850 EUR - franchise 300 EUR, C-05).",
+      "needs_human_review": true,
+      "explanation": "Elements insuffisants pour une decision automatique (police, contrat, type de sinistre ou citations): revue humaine requise.",
       "pipeline_errors": [
         "fake.xyz: missing"
       ]
