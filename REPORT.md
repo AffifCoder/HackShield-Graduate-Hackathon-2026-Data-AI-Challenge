@@ -15,6 +15,8 @@ VeriClaim est un prototype de traitement de sinistres automobiles qui transforme
 
 Le système produit un **EvidenceStore** structuré conforme au contrat JSON fourni (`contracts/evidence-store.schema.json`), calcule un **score de risque fraude explicable** et rend une décision dont **chaque citation est vérifiée** : toute citation pointant vers une preuve ou une clause inexistante est rejetée (`citation_invalid`) et le dossier part en revue humaine.
 
+Tout tourne **en local, sans clé API** : un **modèle de dommages YOLO entraîné par l'équipe** sur 11 338 photos VehiDE analyse les photos réelles, une **recherche hybride** (BM25 + `bge-m3` + `bge-reranker-v2-m3`) retrouve les clauses d'un contrat de 30 clauses, et une **application web** (`python -m vericlaim serve`) montre le parcours réel d'un sinistre : l'assuré déclare, le système instruit en 7 étapes visibles, le gestionnaire tranche les dossiers douteux.
+
 ## Architecture et workflow
 
 ```
@@ -27,10 +29,11 @@ Ingestion & validation ──► invalid_input (dossier illisible, pièce décla
 Agents spécialistes (code déterministe, exécutés EN PARALLÈLE, fusion dans un ordre fixe) :
    ├─ FormAgent      : champs du formulaire → ev-form-*
    ├─ DocumentAgent  : devis .txt/.pdf → montants, dates, zones (ev-doc-* ; ev-pdf-* si la pièce est déclarée `pdf`)
-   ├─ ImageAgent     : SVG → heuristique vectorielle ; raster → vision Gemini
+   ├─ ImageAgent     : SVG → heuristique vectorielle ; photo → contrôle qualité, puis
+   │                   modèle local YOLO11s-seg (VehiDE), sinon Gemini, sinon « non analysée"
    ├─ AudioAgent     : transcription d'appel (.vtt/.srt) → zone, date, montant cités par l'assuré (ev-audio-*)
    ├─ PolicyAgent    : police → couvertures, franchise, validité (ev-contract-*)
-   └─ ContractAgent  : clauses C-01..C-05 parsées et classées
+   └─ ContractAgent  : clauses `## Clause C-XX` parsées (5 clauses du kit, 30 dans le contrat étendu)
    │
    ▼
 EvidenceStore (validé avec Pydantic à l'exécution ; le schéma JSON est testé unitairement dans test_schemas.py)
@@ -54,14 +57,18 @@ Arbitre aveugle : ne voit QUE l'EvidenceStore + les clauses
 Validation des citations ── invalide → rejet + régénération (≤ 3 tentatives,
    │                            la 2e et la 3e sans LLM) → sinon citation_invalid
    ▼
-décision.json + letter.txt
+Recherche dans le contrat (BM25 + bge-m3 + reranker) : SECOND AVIS
+   │   la clause de garantie citée (C-01/C-02) doit être dans le top-3,
+   │   sinon revue humaine (clause_retrieval_mismatch)
+   ▼
+décision.json + letter.txt     ──►  Application web : déclaration, 7 étapes, file de revue
 ```
 
 **États d'erreur** (liste minimale d'`ARCHITECTURE.md`, attribués selon la cause) : `invalid_input` — dossier illisible, pièce déclarée absente ou format de fichier non supporté ; `extraction_failed` — fichier présent mais non analysable (binaire, SVG corrompu, PDF corrompu) ou EvidenceStore invalide ; `low_quality` — fichier lisible mais sans contenu exploitable (devis vide ou sans montant/date/zone/référence, SVG sans forme ni texte) ; `citation_invalid` — citation absente de l'EvidenceStore ou du contrat, liste vide ou sans preuve ; `needs_human_review` — toute revue (humaine ou fraude) sans cause plus spécifique.
 
 **Ordre du pipeline** : contrairement au schéma de référence (raisonneur contrat et agrégateur fraude avant l'auditeur de cohérence), la cohérence est calculée avant la fraude, car plusieurs signaux de fraude (incident postérieur à la déclaration, document antérieur à l'incident, hors période de validité) réutilisent les incohérences détectées ; les clauses sont chargées juste avant l'arbitre. Toutes ces étapes restent du code déterministe et l'arbitre ne voit que l'EvidenceStore validé et les clauses.
 
-**Déterministe vs probabiliste** : toute la chaîne de décision (ingestion, extraction, cohérence, fraude, arbitrage) est du code déterministe. Gemini n'intervient que pour l'analyse d'images raster (`--use-llm` / clé API) et la reformulation optionnelle de l'explication. Les tests et l'évaluation complète fonctionnent sans aucune clé API.
+**Déterministe vs probabiliste** : toute la chaîne de décision (ingestion, extraction, cohérence, fraude, arbitrage) est du code déterministe. Les modèles ne font que **produire des preuves** ou **un second avis**, jamais la décision : le modèle de dommages local (photos), la recherche de clauses (classement du contrat) et, en option, Gemini (photos si le modèle local est absent, reformulation de l'explication avec `--use-llm`). Les tests et l'évaluation complète fonctionnent sans aucune clé API.
 
 ## Données utilisées et sources
 
@@ -71,25 +78,34 @@ décision.json + letter.txt
 | `data/synthetic-dataset/` (4 cas, polices, contrat, attendus) | Fourni par le kit de départ | Synthétique, fourni |
 | `data/holdout-dataset/` (25 cas), `data/holdout-v2/` (10 cas) | Écrits par l'équipe, réponses figées avant exécution | Synthétique |
 | `data/audio-demo/` (4 cas, 3 transcriptions d'appel `.vtt` + 1 enregistrement `.wav` de silence) | Écrits par l'équipe avec l'agent audio (démonstration, **non indépendant**) | Synthétique, aucune voix réelle |
-| VehiDE (13 945 photos, 32 000+ instances) | Kaggle `hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection` | Apache 2.0 (indiquée sur la page) — téléchargement local, **non commité** (gitignoré, volume ~2,35 Go) |
+| VehiDE (13 945 photos, 36 000+ contours, 7 types) | Kaggle `hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection` | Apache 2.0 (indiquée sur la page) — téléchargement local, **non commité** (gitignoré, ~2,3 Go). Sert à **entraîner et tester** le modèle de dommages |
+| `data/contract-v2/` (contrat de 30 clauses, 30 questions de recherche) | Écrits par l'équipe, corrigé figé avant exécution | Synthétique |
+| `models/damage-yolo11s-seg.pt` (20 Mo) | Poids entraînés par l'équipe sur VehiDE | Poids seuls, **aucune photo** redistribuée |
+| `BAAI/bge-m3`, `BAAI/bge-reranker-v2-m3` | Hugging Face, téléchargés une fois dans le cache local | MIT / Apache 2.0 |
 
-Aucune donnée personnelle réelle n'est utilisée ni commitée.
+**Données personnelles dans VehiDE** : les photos montrent des plaques d'immatriculation et des tampons d'expert (identifiant, date). Elles sont utilisées **localement uniquement** pour l'entraînement et le test, **jamais commitées ni publiées** ; le modèle commité ne contient que des poids.
+
+Aucune donnée personnelle n'est commitée.
 
 ## Modèles, algorithmes et technologies
 
-- **Langage** : Python 3.9, `pydantic` (schémas), `jsonschema` (validation contrat), `pytest`, `pypdf`, `Pillow`.
-- **Agent vision** : parsing structurel SVG (formes, couleurs de dommage, textes embarqués) ; pour les images raster, **Gemini** (`google-genai`) avec prompt JSON structuré. Modèle par défaut `gemini-flash-lite-latest` ; l'évaluation VehiDE a utilisé une rotation de modèles (`flash-lite-latest`, `3.5-flash-lite`, `3-flash-preview`, `3.1-flash-lite-preview`) car le free tier Gemini est limité à ~20 requêtes/jour/modèle. Sans clé API, l'image raster produit une preuve honnête « non analysée » (confiance 0.2) au lieu d'une invention.
-- **RAG contractuel** : chunking des clauses `## Clause C-XX`, retrieval par recouvrement de tokens (déterministe) — les clauses citées sont ensuite vérifiées par `validate_citations`. Le retrieval par tokens (contract_agent.retrieve()) est implémenté pour extensibilité mais non utilisé sur le jeu synthétique restreint (C-01..C-05) ; toutes les clauses sont chargées.
+- **Langage** : Python ≥ 3.9 (testé en 3.13), `pydantic` (schémas), `jsonschema` (validation contrat), `pytest`, `pypdf`, `Pillow` ; `torch` (CUDA), `ultralytics`, `sentence-transformers` pour les modèles locaux ; `fastapi` + `uvicorn` pour l'application web.
+- **Agent vision** : parsing structurel SVG (formes, couleurs de dommage, textes embarqués). Pour les photos : **contrôle qualité** (fichier tronqué → illisible ; moins de 160 px ou image uniforme → inexploitable), puis le **modèle de dommages local YOLO11s-seg** entraîné par l'équipe (`vericlaim/vision/damage_model.py`) : chaque dommage devient un élément de preuve (type, confiance, part de la photo, contour) au seuil de confiance 0,25 (défaut Ultralytics, non réglé). Si le modèle est absent : **Gemini** (`google-genai`, prompt JSON), sinon une preuve honnête « non analysée ».
+- **Entraînement du modèle de dommages** : `scripts/vehide_to_yolo.py` convertit les polygones VehiDE au format YOLO et redécoupe le jeu **par voiture** (les photos d'un même véhicule, prises à quelques minutes d'intervalle, restent dans la même partie ; le découpage officiel de VehiDE mélange les mêmes voitures entre entraînement et validation) : 11 338 photos d'entraînement, 1 234 de validation, 1 373 de test. `scripts/train_yolo.py` : YOLO11s-seg pré-entraîné COCO, 40 époques, 640 px, ~3 h sur RTX 4060 portable.
+- **RAG contractuel** (`vericlaim/retrieval.py`) : clauses découpées sur `## Clause C-XX` ; classement **BM25** et classement **dense** (`bge-m3`, multilingue) fusionnés par rang réciproque (k = 60, valeur standard, non réglée), puis les 8 premières clauses relues par le **reranker** `bge-reranker-v2-m3`. Modèles lus dans le cache local uniquement (aucun appel réseau pendant l'instruction) ; repli automatique et signalé sur BM25 seul s'ils manquent. La recherche **ne décide pas** : elle sert de **second avis** sur la clause de garantie citée par l'arbitre.
 - **Fraude** : modèle additif de 16 signaux en 8 familles — déclaration (retard > 14 jours, date de déclaration absente), écart montant déclaré/devis, pièces (absentes, inexploitables, images non analysées), contradictions de dates (incident postérieur à la déclaration, document antérieur à l'incident, hors période de validité), contradiction type de sinistre / dommages observés, contradictions de zone (déclaration vs devis/photos) et d'appel (zone ou date citée à l'oral vs écrit), instructions cachées dans une pièce, description vague, montant élevé — avec seuils low < 0.3 / review < 0.6 / high ≥ 0.6. Chaque signal cite les `evidence_id` qui le fondent.
+- **Application web** (`vericlaim/web/`) : FastAPI + une page HTML/JS sans dépendance (pas de Node.js), file de revue en SQLite. Trois écrans : déclaration par l'assuré (formulaire, photos, devis, appel), instruction en 7 étapes cliquables (pièces reçues, agents, EvidenceStore, contrôles, score de fraude, arbitre avec la recherche de clauses, décision et courrier), file de revue du gestionnaire (approuver / refuser / demander des pièces, motif écrit obligatoire). Les photos affichent les contours dessinés par le modèle. Sécurité : types et tailles de fichiers contrôlés, noms de fichiers nettoyés, contenu des pièces jamais exécuté dans la page.
 - **Arbitre** : règles déterministes — exclusions de garantie (C-02), exigence de preuve (C-03), revue fraude (C-04), franchise (C-05), fenêtre de validité (C-01). Garde de sécurité : aucune décision `automatic` si une pièce est inexploitable, si la police est absente de `policies.json` (`policy_not_found`), si le contrat n'a aucune clause (`contract_unavailable`), si le type de sinistre est absent (`incident_type_missing`) ou inconnu (`peril_unknown`), ou sans au moins une clause **et** une preuve citées (`citations_insufficient`) ; sinon `undetermined` / `human_review`, chaque condition échouée étant nommée dans `review_reasons` et l'explication, et seules `C-03` et les preuves de ces conditions sont citées (jamais les clauses ou montants de l'approbation bloquée). Le validateur rejette aussi une liste de citations vide ou sans preuve `ev-`.
 
 ## Modifications apportées au projet de départ
 
 Le dépôt initial ne contenait que la documentation et les données. Ajouts :
 
-- Package `vericlaim/` complet (~10 modules) : `ingest`, `schemas`, `evidence_store`, `consistency`, `fraud`, `arbiter`, `letter`, `orchestrator`, `__main__` (CLI), `agents/` (form, document, image, policy, contract, llm).
-- `eval/run_synthetic.py`, `eval/perturbation.py`, `eval/vehide_eval.py` (prêt pour VehiDE).
-- `tests/` : 63 tests pytest, dont `test_arbiter_guard.py` (garde de sécurité, niveau pipeline) et `test_perturbations.py` (un état d'erreur par cause).
+- Package `vericlaim/` complet : `ingest`, `schemas`, `evidence_store`, `consistency`, `fraud`, `arbiter`, `letter`, `orchestrator`, `retrieval` (recherche de clauses), `__main__` (CLI : `run`, `serve`), `agents/` (form, document, image, audio, policy, contract, llm), `vision/damage_model.py` (modèle de dommages), `web/` (application).
+- `scripts/` : conversion VehiDE → YOLO, entraînement, mesure unique sur le jeu de test.
+- `models/damage-yolo11s-seg.pt` : modèle de dommages entraîné (20 Mo, poids seuls).
+- `eval/` : `run_synthetic.py`, `perturbation.py`, `run_holdout.py`, `run_retrieval.py`, `vehide_eval.py` (Gemini).
+- `tests/` : 174 tests pytest, dont la garde de sécurité, les perturbations, l'audio, le modèle de dommages, la recherche de clauses et l'application web.
 - `results/` : sorties réelles par cas + `synthetic-metrics.json` + `example-decision.json` + `perturbation-results.json`.
 - README enrichi (installation, utilisation, choix techniques, états d'erreur).
 - `VeriClaim_Report.pdf` : rendu PDF de ce rapport, régénéré depuis `REPORT.md`.
@@ -99,7 +115,7 @@ Aucun fichier de contrat ou de données fourni (`contracts/`, `data/`) n'a été
 
 ## Cas de test et protocole expérimental
 
-Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 9 perturbations de `CLM-SYN-001` (pièce manquante, devis corrompu, devis vide, image SVG corrompue, image SVG vide, dates contradictoires, pièce non supportée, **injection de prompt dans le devis**, **modèle de vision indisponible (503 simulé)**), testées par `tests/test_perturbations.py` et `tests/test_robustness.py`. 127 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
+Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 9 perturbations de `CLM-SYN-001` (pièce manquante, devis corrompu, devis vide, image SVG corrompue, image SVG vide, dates contradictoires, pièce non supportée, **injection de prompt dans le devis**, **modèle de vision indisponible (503 simulé)**), testées par `tests/test_perturbations.py` et `tests/test_robustness.py`. 174 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
 
 **Jeux de test séparés (holdout)**, comme le demande `data/synthetic-dataset/README.md` : `data/holdout-dataset/` (25 dossiers, 8 polices) puis `data/holdout-v2/` (10 dossiers). Réponses attendues écrites **à partir du contrat** (clauses C-01 à C-05), **committées avant toute exécution** (la date du commit le prouve), puis évaluées **une seule fois** avec `eval/run_holdout.py` (routage, matrice de confusion fraude, précision/rappel, exact match d'extraction, citations, échecs par agent, latence). Chaque jeu contient des sondes de faux positifs (montant élevé mais cohérent, petit écart déclaration/devis, devis tardif, police récente, « côté passager », « aile arrière »).
 
@@ -143,7 +159,47 @@ Sur les deux jeux, à chaque exécution : extraction exacte des champs du devis 
 - **Modèle de vision indisponible** (503 simulé, `tests/test_robustness.py`, perturbation `vision_model_unavailable`) : pas de plantage, preuve image « non analysée » qui enregistre la cause (`unavailable_reason` = `model_unavailable`, `invalid_model_output` ou `no_api_key`, avec le message d'erreur), jamais « aucun dommage » ; le dossier part en revue humaine (C-03) et l'explication nomme la cause. Une panne pendant la reformulation de l'explication (`--use-llm`) ne change ni la décision ni le texte.
 - **Injection de prompt** (5 variantes FR/EN, perturbation `prompt_injection`) : le texte des documents n'est jamais envoyé à un modèle et l'arbitre est à règles, donc une instruction cachée ne peut pas changer la décision ni le montant. Elle est en plus **détectée et tracée** : preuve `ev-…-embedded-instructions` (extrait gardé dans les attributs, pas dans le texte de la preuve), signal `embedded_instructions` (0,30), revue humaine, preuve citée. Aucune fausse alerte sur les ~14 000 fichiers texte du dépôt et du dataset (une phrase du BRIEF, « valider le dossier entrant », déclenchait la première version de la règle : corrigé et ajouté aux tests).
 
-### Évaluation vision sur VehiDE
+### Modèle de dommages local (YOLO, entraîné sur VehiDE)
+
+Mesuré **une seule fois** sur le jeu de test (`scripts/eval_yolo.py`, rapport `results/yolo-test-report.md`) : **1 372 photos** de voitures jamais vues à l'entraînement ni pour choisir le modèle (1 fichier corrompu ignoré), 3 982 dommages annotés. Un dommage compte comme trouvé si le contour prédit recouvre au moins 50 % du contour annoté et que le type est juste (mAP50 ; 1 = parfait).
+
+| Type de dommage | Dommages dans le test | mAP50 contour | mAP50 boîte |
+| --- | ---: | ---: | ---: |
+| Vitre brisée | 222 | **0,757** | 0,797 |
+| Pièce manquante | 292 | **0,640** | 0,667 |
+| Perforation | 326 | 0,389 | 0,399 |
+| Fissure / déchirure | 704 | 0,225 | 0,237 |
+| Phare / feu cassé | 314 | 0,219 | 0,305 |
+| Rayure | 1 418 | 0,177 | 0,218 |
+| Bosse | 707 | 0,152 | 0,174 |
+| **Tous types** | **3 982** | **0,366** | **0,400** |
+
+Vitesse : ~15 ms par photo sur le GPU (préparation + modèle + post-traitement), modèle chargé une fois au démarrage. Sur la validation pendant l'entraînement, le meilleur score était 0,410 : l'écart avec le test (0,366) est attendu, le test portant sur d'autres voitures.
+
+Lecture : le modèle est **fiable sur les dommages nets** (vitre brisée, pièce manquante) et **faible sur les dommages fins** (rayures, bosses), qui sont aussi les plus ambigus à annoter. Ce score mesure la **détection**, pas le coût : le devis reste la référence du montant. La gravité affichée est une **règle écrite par l'équipe** (pièce manquante ou plus de 25 % de la photo → importante ; bosse, fissure, perforation, phare, vitre ou plus de 5 % → moyenne ; sinon légère ; rien détecté → non estimée), **non mesurée** car VehiDE n'a pas d'étiquette de gravité. Une photo ne dit pas quel côté de la voiture elle montre : la zone reste « non précisée », pour ne jamais créer de fausse contradiction gauche/droite.
+
+Comparaison avec l'évaluation Gemini ci-dessous : Gemini a été mesuré sur 30 photos (quota gratuit), à 1,5–4 s par photo et avec une clé API ; le modèle local est mesuré sur 1 372 photos, à ~15 ms, hors ligne et sans coût. Les deux mesures ne portent pas sur la même tâche (gravité et boîte pour Gemini, type et contour pour YOLO).
+
+### Recherche de clauses (RAG) et second avis
+
+Contrat étendu fictif de **30 clauses** (`data/contract-v2/`) : garanties (vol, bris de glace, vandalisme, incendie, catastrophes naturelles, climat, animal, stationnement, responsabilité civile, assistance…), exclusions (alcool, sans permis, courses, usure, dommage intentionnel, usage professionnel) et procédure ; C-01 à C-05 gardent le sens du contrat du kit. **30 questions** écrites comme un assuré les formulerait, **sans les mots de la clause** (« faire tracter » pour remorquage, « gazole » pour carburant inadapté), corrigé commité avant toute exécution, plus les 35 dossiers holdout. Mesure unique (`eval/run_retrieval.py`, `results/retrieval-report.md`) :
+
+| Méthode | Clause attendue en 1re position | Dans les 3 premières | MRR |
+| --- | ---: | ---: | ---: |
+| BM25 seul (65 questions) | 20 % | 66 % | 0,42 |
+| **BM25 + bge-m3 + reranker** (65 questions) | **72 %** | **91 %** | **0,82** |
+| dont 30 questions d'assuré | 80 % | 87 % | 0,85 |
+| dont 35 dossiers holdout | 66 % | 94 % | 0,80 |
+
+Temps : ~130 ms par recherche avec les modèles chargés (chargement ~30 s une fois). Erreurs (6/65 hors du top-3) : « journée de pilotage sur piste » (courses, rang 10), « la réparation coûte plus que la voiture » (plafond, rang 12), « clôture du voisin » (responsabilité civile, rang 10) et trois chocs par l'arrière classés vandalisme, incendie ou responsabilité civile avant C-01.
+
+**Second avis** : une décision automatique dont la clause de garantie (C-01 ou C-02) n'est pas dans le top-3 de la recherche hybride part chez un gestionnaire (`clause_retrieval_mismatch`, C-03). Coût mesuré : avec le contrat de 30 clauses, **deux dossiers holdout honnêtes** (`CLM-HO-02`, `CLM-V2-01`) seraient envoyés en revue au lieu d'être payés automatiquement — une fausse alerte **sûre** (aucun paiement à tort). Avec le contrat du kit (5 clauses), aucune décision ne change sur les 4 cas du kit, les deux holdouts et la démo audio ; les 13 démos de l'application gardent leur résultat attendu.
+
+### Application web
+
+`python -m vericlaim serve`, puis http://127.0.0.1:8000. 13 dossiers de démonstration classés (sinistres normaux, contradictions et fraude, refus, pièces manquantes) donnent tous le résultat attendu ; un dossier déposé par le formulaire suit le même pipeline. Chaque étape est cliquable, chaque citation renvoie à sa preuve ou à sa clause, les dossiers non décidés automatiquement arrivent dans la file de revue, où le gestionnaire tranche avec un motif écrit (un dossier ne peut pas être tranché deux fois). Les photos affichent les contours du modèle de dommages, avec une légende (type, confiance, part de la photo) et un lien vers la photo d'origine. Avertissement permanent : prototype sur données synthétiques, aucune décision d'assurance réelle.
+
+### Évaluation vision Gemini sur VehiDE (historique)
 
 `eval/vehide_eval.py` a analysé 30 images du split de validation VehiDE (annotations `0Val_via_annos.json`) via Gemini vision, avec rotation de modèles pour respecter le quota free tier (~20 req/jour/modèle). **Important** : VehiDE ne contient que des véhicules endommagés (0 vrai négatif), donc la détection binaire n'est qu'un sanity check — les métriques significatives sont la sévérité et la localisation :
 
@@ -157,7 +213,7 @@ Sur les deux jeux, à chaque exécution : extraction exacte des champs du devis 
 | Latence moyenne par image | ~1,5–4 s selon modèle |
 | Coût estimé (30 images, flash) | ~0,003 USD |
 
-Interprétation honnête : sur ce split, Gemini signale toujours un dommage (attendu, sans vrai négatif ce n'est qu'un sanity check), localise grossièrement (IoU ~0,47–0,48, voir le biais ci-dessous) et reste **médiocre pour la sévérité fine** (43 % exact, 93 % à ±1). La décision de couverture ne dépend pas de la sévérité fine. Le prompt de l'agent image de production ne demande pas de bbox : la localisation n'a été mesurée qu'avec le prompt de l'évaluation (`eval/vehide_eval.py`). Une classification dédiée (YOLO/segmentation fine-tunée sur les 7 classes VehiDE) est la piste d'amélioration évidente.
+Interprétation honnête : sur ce split, Gemini signale toujours un dommage (attendu, sans vrai négatif ce n'est qu'un sanity check), localise grossièrement (IoU ~0,47–0,48, voir le biais ci-dessous) et reste **médiocre pour la sévérité fine** (43 % exact, 93 % à ±1). La décision de couverture ne dépend pas de la sévérité fine. Le prompt de l'agent image de production ne demande pas de bbox : la localisation n'a été mesurée qu'avec le prompt de l'évaluation (`eval/vehide_eval.py`). Cette limite a conduit à entraîner le modèle local (section précédente).
 
 La clé Gemini était disponible (`gemini_available: true` dans le JSON), mais le quota free-tier (~20 requêtes/jour/modèle) a imposé une rotation de modèles entre batches — d'où la variance des métriques entre runs : deux exécutions ont donné sévérité exacte 43,3–46,4 % et IoU moyen 0,48–0,50 (n = 14–16 bbox retournées). Les chiffres du tableau correspondent au run reporté dans `results/vehide-eval.json`.
 
@@ -184,9 +240,9 @@ Mesurée sur les jeux holdout (positif = dossier suspect, prédit = routé en re
 
 ### Temps de traitement, coût, limites
 
-- Latence : ~1–5 ms/dossier en mode heuristique ; avec Gemini (vision + reformulation) compter ~1–3 s/appel modèle.
+- Latence : ~1–5 ms/dossier pour les règles ; + ~15 ms par photo (modèle de dommages, GPU) ; + ~130 ms pour la recherche de clauses ; chargement des modèles ~30 s une fois par processus (l'application web les charge au démarrage). Avec Gemini (option) compter ~1–3 s par appel.
 - Coût mesuré VehiDE : ~0,0001 USD/image (≈ 0,1 USD/1000 images, Gemini Flash) ; en mode déterministe le coût est quasi nul.
-- Limites : parsing SVG limité aux illustrations vectorielles ; PDF complexes (tableaux, scans image) non gérés (pypdf texte seul) ; extraction de champs par regex sur formats connus ; pas de base de données/persistance ; évaluation VehiDE limitée à 30 images et à une sévérité dérivée (proxy du nombre de régions), sans classification fine des 7 classes ; contrat limité aux 5 clauses synthétiques ; quota free-tier Gemini (~20 req/jour/modèle) imposant une rotation de modèles et une variance des métriques vision entre runs. Pas de retry sur les appels Gemini en production ; l'eval utilise une rotation de modèles pour rester sous le quota free-tier. L'audio est lu via une transcription (`.vtt`/`.srt`) ; un enregistrement brut sans transcription est consigné « non transcrit » et ignoré (pas de modèle de transcription embarqué). La zone est lue par listes de mots, à l'écrit comme à l'oral. L'analyse d'image est structurelle (SVG) ; la vision raster nécessite Gemini. Sans clé, l'agent image produit une preuve 'non analysée' (confiance 0.2).
+- Limites : PDF complexes (tableaux, scans image) non gérés (pypdf texte seul) ; extraction de champs par regex sur formats connus ; la seule persistance est la file de revue SQLite de la démo ; le modèle de dommages est faible sur les rayures et les bosses (mAP50 0,18 et 0,15), ne donne pas le côté du véhicule, et sa gravité est une règle non mesurée ; il a été entraîné sur des photos VehiDE (garages vietnamiens, voitures récentes) et peut être moins bon sur d'autres photos (nuit, gros plan, autres véhicules) ; la recherche de clauses classe mal certaines formulations (6/65 hors top-3) et son second avis envoie en revue 2 dossiers honnêtes sur 35 avec le contrat étendu ; un GPU est recommandé (sur CPU, compter ~1 s par recherche et ~0,3 s par photo). L'audio est lu via une transcription (`.vtt`/`.srt`) ; un enregistrement brut sans transcription est consigné « non transcrit » et ignoré (pas de modèle de transcription embarqué). La zone est lue par listes de mots, à l'écrit comme à l'oral.
 - Chevauchement démo / jeu de test : les quatre cas synthétiques réutilisent des pièces jointes du dossier démo CLM-DEMO-001 (CLM-SYN-001 et CLM-SYN-003 : SVG de dommages et devis ; CLM-SYN-002 : SVG pare-chocs avant ; CLM-SYN-004 : devis). Les perturbations sont toutes dérivées de CLM-SYN-001. Les jeux holdout (`data/holdout-dataset/`, `data/holdout-v2/`) utilisent de nouvelles polices, de nouveaux devis et de nouveaux dessins SVG ; leur limite est d'avoir été écrits par l'équipe elle-même (même auteur que les règles) et d'être petits (35 dossiers).
 - Lecture de la zone du dommage par listes de mots (`consistency.zone_of`) : toute formulation absente des listes (argot, fautes, autre langue) n'est pas comprise et la contradiction n'est pas détectée — mesuré sur le holdout 2 (2 fraudes acceptées). Piste : faire extraire la zone par un modèle de langage en sortie structurée (avant / arrière / gauche / droite), la décision restant déterministe.
 
@@ -208,11 +264,15 @@ Démonstration `data/audio-demo/` (4 cas écrits avec l'agent, **non indépendan
 - **Faux positifs de dates** : le devis synthétique partagé entre cas déclenche `document_predates_incident` → désactivé pour les périls exclus.
 - **Évaluer honnêtement** : le jeu de dev de 4 cas donnait 100 % ; un jeu séparé écrit et figé avant exécution a donné 76 % et révélé 4 règles manquantes ; un second jeu a montré lesquelles se généralisent.
 - **Citations hallucinées ou trompeuses** : triple garde — l'arbitre ne cite que des IDs existants ; la garde de sécurité ne cite que `C-03` et les preuves de la condition échouée (jamais les clauses d'une approbation bloquée) ; `validate_citations` rejette toute citation inexistante, une liste vide ou sans preuve `ev-`.
-- Futures améliorations : transcription locale (Whisper) des enregistrements bruts, embeddings pour le retrieval contractuel, détection de fraude par modèle (gradient boosting sur features extraites), OCR pour PDF scannés, classification des classes de dommages VehiDE (7 classes annotées) avec un modèle dédié (YOLO/segmentation) plutôt que Gemini, persistance Supabase, observabilité Langfuse, interface de revue humaine, gestion du rate-limit Gemini (file d'attente + rotation de modèles déjà implémentée dans l'eval).
+- **Entraîner un vrai modèle sans attendre des heures** : un premier essai (modèle d'images CLIP figé + petite tête) a été abandonné car il ne donnait pas la position des dommages ; l'entraînement YOLO (~3 h) a tourné en arrière-plan pendant le reste du travail.
+- **Découpage honnête du jeu de photos** : le découpage officiel de VehiDE mélange les photos d'une même voiture entre entraînement et validation ; redécoupage par voiture pour que le test porte sur des voitures jamais vues.
+- Futures améliorations : transcription locale (Whisper) des enregistrements bruts ; modèle de dommages plus grand ou entraîné plus longtemps, et vue du véhicule (avant/arrière/côté) pour relier photo et zone déclarée ; masquage automatique des plaques sur les photos affichées ; extraction de la zone par un modèle de langage en sortie structurée ; détection de fraude par modèle (gradient boosting sur features extraites) ; OCR pour PDF scannés ; persistance Supabase, observabilité Langfuse.
 
 ## Vérifications avant remise
 
-- [x] `pytest` : 63/63 tests verts sans clé API
+- [x] `pytest` : 174/174 tests verts sans clé API (tests des modèles locaux ignorés automatiquement si les poids ou le cache manquent)
+- [x] Modèle de dommages mesuré une seule fois sur 1 372 photos de test ; recherche de clauses mesurée une seule fois sur 65 questions ; corrigés commités avant exécution
+- [x] Application web : 13 démos conformes, déclaration et file de revue testées dans un navigateur
 - [x] 4/4 cas synthétiques conformes aux attendus
 - [x] 9 perturbations de `CLM-SYN-001` (dont injection de prompt et modèle indisponible, voir `results/perturbation-results.json`) ; les 7 historiques (police connue, `covered`/`automatic` sans perturbation), chacune avec l'état d'erreur de sa cause, vérifié par `tests/test_perturbations.py` et reporté dans `results/perturbation-results.json` : pièce déclarée absente → `invalid_input` (C-03, signal `missing_documents`) ; devis corrompu (binaire) → `extraction_failed` ; devis vide → `low_quality` ; image SVG corrompue → `extraction_failed` ; image SVG vide → `low_quality` (images : preuve « pièce non analysée », confiance 0,1, jamais « aucun dommage ») ; dates contradictoires → `needs_human_review` (incohérence `incident_date_after_declaration`) ; format non supporté (fichier présent) → `invalid_input`. Chaque pièce problématique devient une preuve citable (`ev-attachment-*`, `ev-doc-*-extraction-failed`, `ev-doc-*-low-quality`, `ev-image-*-unreadable`, `ev-image-*-low-quality`) que citent les signaux de fraude et la décision.
 - [x] 0 citation invalide ; valideur testé unitairement et au niveau pipeline

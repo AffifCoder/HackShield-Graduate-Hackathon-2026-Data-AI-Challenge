@@ -6,16 +6,18 @@ Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre re
 
 ## Implementation de l'equipe AccessAI
 
-Le prototype complet est dans le package `vericlaim/` (Python 3.9+, aucune dependance cloud obligatoire) :
+Le prototype complet est dans le package `vericlaim/` (teste sous Python 3.13, aucune dependance cloud obligatoire) :
 
 ```text
-claim.json + pieces jointes
+claim.json + pieces jointes (photos, devis PDF/texte, transcription d'appel)
   -> ingest/validation (invalid_input : dossier illisible, piece absente,
      format non supporte)
-  -> agents specialistes : formulaire, document/PDF, image (SVG heuristique
-     ou vision Gemini), police -> EvidenceStore
+  -> agents specialistes en parallele : formulaire, document/PDF,
+     image (modele YOLO local entraine sur VehiDE, sinon Gemini), audio,
+     police -> EvidenceStore
   -> controleur de coherence + score de fraude explicable
-  -> clauses du contrat (C-01..C-05) -> arbitre aveugle
+  -> clauses du contrat -> arbitre aveugle (citations verifiees, 3 essais)
+  -> second avis : recherche de clauses BM25 + bge-m3 + reranker
   -> decision couverte / non couverte / revue humaine + lettre
 
 etats d'erreur par cause : invalid_input | extraction_failed (fichier non
@@ -27,15 +29,32 @@ cause plus specifique)
 ### Installation
 
 ```bash
-python3 -m venv .venv
+python -m venv .venv
 source .venv/bin/activate        # Windows : .venv\Scripts\activate
+# GPU (optionnel, recommande) : torch CUDA avant le reste
+pip install torch --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
 cp .env.example .env             # optionnel : GOOGLE_API_KEY pour Gemini
 ```
 
+Modeles locaux :
+
+- `models/damage-yolo11s-seg.pt` (20 Mo, dans le depot) : modele de
+  dommages entraine par l'equipe sur VehiDE. Aucune photo n'est versionnee.
+- `BAAI/bge-m3` et `BAAI/bge-reranker-v2-m3` (~4,5 Go) : telecharges une
+  fois depuis Hugging Face dans le cache local, ensuite utilises hors ligne :
+  `python -c "from huggingface_hub import snapshot_download as d; d('BAAI/bge-m3'); d('BAAI/bge-reranker-v2-m3')"`
+
+Sans ces modeles, tout fonctionne encore : photos -> Gemini ou "non analysee",
+recherche de clauses -> BM25 seul. Interrupteurs :
+`VERICLAIM_DAMAGE_MODEL=off` et `VERICLAIM_RETRIEVAL=bm25|off`.
+
 ### Utilisation
 
 ```bash
+# application web (declaration, instruction en 7 etapes, file de revue)
+python -m vericlaim serve        # puis http://127.0.0.1:8000
+
 # dossier complet (sample-claim)
 python -m vericlaim run data/sample-claim --out results/demo
 
@@ -45,20 +64,24 @@ python -m vericlaim run data/synthetic-dataset/claims.json --claim-id CLM-SYN-00
 # tests (aucune cle API requise)
 pytest
 
-# evaluation des 4 cas + perturbations
-python eval/run_synthetic.py
-python eval/perturbation.py
+# evaluations
+python eval/run_synthetic.py     # 4 cas du kit
+python eval/perturbation.py      # 10 perturbations
+python eval/run_holdout.py       # 25 cas holdout (aussi --dataset data/holdout-v2)
+python eval/run_retrieval.py     # recherche de clauses (mesure unique, refuse d'ecraser)
+python scripts/eval_yolo.py      # modele de dommages sur le test VehiDE (mesure unique)
 ```
 
 Sorties produites : `evidence-store.json`, `decision.json`, `letter.txt`.
 Toutes les decisions citent des `evidence_id` et clauses `C-XX` verifiables ;
-une citation invalide est rejetee (`citation_invalid`) et envoyee en revue.
+une citation invalide est rejetee et regeneree (3 essais), puis envoyee en
+revue (`citation_invalid`).
 
 ### Choix techniques
 
-- **Deterministe par defaut** : tout le pipeline fonctionne sans cle API.
-  Gemini n'est utilise que pour l'analyse d'images raster et la reformulation
-  optionnelle de l'explication (`--use-llm`).
+- **Decision deterministe** : l'arbitre applique des regles fixes ; les
+  modeles (YOLO, bge) produisent des preuves ou un second avis, jamais la
+  decision seuls. Gemini reste optionnel (`--use-llm`).
 - **Arbitre aveugle** : `arbiter.decide()` ne recoit que l'EvidenceStore et
   les clauses du contrat, jamais les pieces brutes.
 - **Fraude explicable** : score additif 0-1, chaque signal a un poids, une
@@ -66,9 +89,16 @@ une citation invalide est rejetee (`citation_invalid`) et envoyee en revue.
 
 ### Resultats mesures
 
-Voir `results/synthetic-metrics.json` : 4/4 cas conformes aux resultats
-attendus (decision, routage, bande de fraude, citations requises),
-latence moyenne ~5 ms par dossier en mode heuristique.
+Detail et protocole dans [REPORT.md](REPORT.md) et `results/`.
+
+| Mesure | Resultat |
+| --- | --- |
+| 4 cas du kit | 4/4 |
+| Holdout 1 (25 cas, premiere execution) | 76 %, 0 honnete accuse a tort |
+| Holdout 2 (10 cas, premiere execution) | 80 %, 0 honnete accuse a tort |
+| Modele de dommages, test VehiDE (1 372 photos) | mAP50 contour 0,366 (vitre 0,757), ~15 ms/photo |
+| Recherche de clauses (65 questions, 30 clauses) | top-1 72 % / top-3 91 % (BM25 seul : 20 % / 66 %) |
+| Tests | 174 |
 
 ## Demarrage rapide (kit de depart)
 
