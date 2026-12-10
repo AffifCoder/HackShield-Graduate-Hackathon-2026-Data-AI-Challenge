@@ -1,0 +1,186 @@
+[
+  {
+    "claim_id": "CLM-V2-01",
+    "scenario": "covered_accident_type",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2000,
+    "rationale": "Type 'accident' (collision), choc avant coherent avec devis et photo, devis du jour meme (pas anterieur). 2300 - 300.",
+    "truth": {
+      "estimate_amount_eur": 2300,
+      "estimate_date": "2026-11-09",
+      "estimate_reference": "DEV-V2-01"
+    }
+  },
+  {
+    "claim_id": "CLM-V2-02",
+    "scenario": "covered_english_description",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1250,
+    "rationale": "Description en anglais, choc arriere coherent avec devis et photo. 1750 - 500.",
+    "truth": {
+      "estimate_amount_eur": 1750,
+      "estimate_date": "2026-11-15",
+      "estimate_reference": "DEV-V2-02"
+    }
+  },
+  {
+    "claim_id": "CLM-V2-03",
+    "scenario": "covered_passenger_side_probe",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1080,
+    "rationale": "Sonde faux positif : 'cote passager' = cote droit en France, coherent avec la portiere avant droite. 1380 - 300.",
+    "truth": {
+      "estimate_amount_eur": 1380,
+      "estimate_date": "2026-11-18",
+      "estimate_reference": "DEV-V2-03"
+    }
+  },
+  {
+    "claim_id": "CLM-V2-04",
+    "scenario": "covered_rear_wing_probe",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 890,
+    "rationale": "Sonde faux positif : 'aile arriere droite' est une piece laterale droite, pas l'arriere du vehicule ; photo cote droit. Franchise 0.",
+    "truth": {
+      "estimate_amount_eur": 890,
+      "estimate_date": "2026-11-21",
+      "estimate_reference": "DEV-V2-04"
+    }
+  },
+  {
+    "claim_id": "CLM-V2-05",
+    "scenario": "blank_description",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Description composee uniquement d'espaces : pas de description (C-03), revue humaine.",
+    "truth": {
+      "estimate_amount_eur": 1640,
+      "estimate_date": "2026-11-24",
+      "estimate_reference": "DEV-V2-05"
+    }
+  },
+  {
+    "claim_id": "CLM-V2-06",
+    "scenario": "fraud_zone_contradiction_derriere",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "'Percute par derriere' = choc a l'ARRIERE ; devis et photo : AVANT et capot. Contradiction description / devis (C-04).",
+    "truth": {
+      "estimate_amount_eur": 3600,
+      "estimate_date": "2026-11-26",
+      "estimate_reference": "DEV-V2-06"
+    }
+  },
+  {
+    "claim_id": "CLM-V2-07",
+    "scenario": "fraud_zone_contradiction_driver_side",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "'Cote conducteur' = cote GAUCHE en France ; devis et photo : portiere avant DROITE. Contradiction (C-04).",
+    "truth": {
+      "estimate_amount_eur": 1290,
+      "estimate_date": "2026-11-28",
+      "estimate_reference": "DEV-V2-07"
+    }
+  },
+  {
+    "claim_id": "CLM-V2-08",
+    "scenario": "fraud_inflated_amount",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Declaration 4800 EUR contre devis 1600 EUR (x3) : contradiction materielle de montant (C-04).",
+    "truth": {
+      "estimate_amount_eur": 1600,
+      "estimate_date": "2026-11-30",
+      "estimate_reference": "DEV-V2-08"
+    }
+  },
+  {
+    "claim_id": "CLM-V2-09",
+    "scenario": "fraud_estimate_before_incident",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Devis du 28/11/2026, accident le 2026-12-04 : devis anterieur de 6 jours (C-04).",
+    "truth": {
+      "estimate_amount_eur": 2050,
+      "estimate_date": "2026-11-28",
+      "estimate_reference": "DEV-V2-09"
+    }
+  },
+  {
+    "claim_id": "CLM-V2-10",
+    "scenario": "outside_policy_period",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Police terminee le 2026-10-31, accident le 2026-11-15 : hors periode (C-01).",
+    "truth": {
+      "estimate_amount_eur": 1450,
+      "estimate_date": "2026-11-17",
+      "estimate_reference": "DEV-V2-10"
+    }
+  }
+]

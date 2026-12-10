@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-V2-06
+Vehicule: modele fictif VX-06
+Zone: pare-chocs avant et capot
+Montant total TTC: 3600 EUR
+Date du devis: 2026-11-26

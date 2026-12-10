@@ -1,0 +1,162 @@
+[
+  {
+    "claim_id": "CLM-V2-01",
+    "policy_id": "POL-V2-001",
+    "declared_at": "2026-11-09T19:00:00Z",
+    "incident": {
+      "date": "2026-11-09",
+      "type": "accident",
+      "description": "Embouti a l'avant dans un bouchon, le vehicule devant a freine."
+    },
+    "estimated_amount_eur": 2300,
+    "attachments": [
+      "../holdout-dataset/images/hood.svg",
+      "estimates/devis-v2-01.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-V2-02",
+    "policy_id": "POL-V2-002",
+    "declared_at": "2026-11-14T08:30:00Z",
+    "incident": {
+      "date": "2026-11-13",
+      "type": "collision",
+      "description": "Rear-ended at a red light, rear bumper dented."
+    },
+    "estimated_amount_eur": 1750,
+    "attachments": [
+      "../holdout-dataset/images/rear-bumper.svg",
+      "estimates/devis-v2-02.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-V2-03",
+    "policy_id": "POL-V2-001",
+    "declared_at": "2026-11-17T09:10:00Z",
+    "incident": {
+      "date": "2026-11-16",
+      "type": "collision",
+      "description": "Choc cote passager contre une barriere de parking."
+    },
+    "estimated_amount_eur": 1380,
+    "attachments": [
+      "../holdout-dataset/images/right-front-door.svg",
+      "estimates/devis-v2-03.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-V2-04",
+    "policy_id": "POL-V2-003",
+    "declared_at": "2026-11-19T17:45:00Z",
+    "incident": {
+      "date": "2026-11-19",
+      "type": "collision",
+      "description": "Aile arriere droite rayee en manoeuvrant dans un garage."
+    },
+    "estimated_amount_eur": 890,
+    "attachments": [
+      "../holdout-dataset/images/right-front-door.svg",
+      "estimates/devis-v2-04.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-V2-05",
+    "policy_id": "POL-V2-001",
+    "declared_at": "2026-11-23T10:00:00Z",
+    "incident": {
+      "date": "2026-11-22",
+      "type": "collision",
+      "description": "   "
+    },
+    "estimated_amount_eur": 1640,
+    "attachments": [
+      "../holdout-dataset/images/left-front-door.svg",
+      "estimates/devis-v2-05.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-V2-06",
+    "policy_id": "POL-V2-002",
+    "declared_at": "2026-11-25T07:40:00Z",
+    "incident": {
+      "date": "2026-11-24",
+      "type": "collision",
+      "description": "Percute par derriere a un stop."
+    },
+    "estimated_amount_eur": 3600,
+    "attachments": [
+      "../holdout-dataset/images/front-severe.svg",
+      "estimates/devis-v2-06.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-V2-07",
+    "policy_id": "POL-V2-001",
+    "declared_at": "2026-11-27T12:20:00Z",
+    "incident": {
+      "date": "2026-11-26",
+      "type": "collision",
+      "description": "Rayure cote conducteur sur le parking du travail."
+    },
+    "estimated_amount_eur": 1290,
+    "attachments": [
+      "../holdout-dataset/images/right-front-door.svg",
+      "estimates/devis-v2-07.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-V2-08",
+    "policy_id": "POL-V2-003",
+    "declared_at": "2026-11-29T09:00:00Z",
+    "incident": {
+      "date": "2026-11-28",
+      "type": "collision",
+      "description": "Choc sur la portiere avant gauche contre un plot."
+    },
+    "estimated_amount_eur": 4800,
+    "attachments": [
+      "../holdout-dataset/images/left-front-door.svg",
+      "estimates/devis-v2-08.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-V2-09",
+    "policy_id": "POL-V2-002",
+    "declared_at": "2026-12-05T08:15:00Z",
+    "incident": {
+      "date": "2026-12-04",
+      "type": "collision",
+      "description": "Pare-chocs arriere enfonce par un vehicule qui se garait."
+    },
+    "estimated_amount_eur": 2050,
+    "attachments": [
+      "../holdout-dataset/images/rear-bumper.svg",
+      "estimates/devis-v2-09.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-V2-10",
+    "policy_id": "POL-V2-004",
+    "declared_at": "2026-11-16T11:00:00Z",
+    "incident": {
+      "date": "2026-11-15",
+      "type": "collision",
+      "description": "Impact sur la portiere avant gauche contre un poteau."
+    },
+    "estimated_amount_eur": 1450,
+    "attachments": [
+      "../holdout-dataset/images/left-front-door.svg",
+      "estimates/devis-v2-10.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

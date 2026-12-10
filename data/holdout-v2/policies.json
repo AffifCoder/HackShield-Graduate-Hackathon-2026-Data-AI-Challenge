@@ -1,0 +1,45 @@
+[
+  {
+    "policy_id": "POL-V2-001",
+    "product": "auto-premium",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-V2-002",
+    "product": "auto-standard",
+    "effective_from": "2026-04-01",
+    "effective_to": "2027-03-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-V2-003",
+    "product": "auto-premium",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-V2-004",
+    "product": "auto-standard",
+    "effective_from": "2025-11-01",
+    "effective_to": "2026-10-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 400
+  }
+]

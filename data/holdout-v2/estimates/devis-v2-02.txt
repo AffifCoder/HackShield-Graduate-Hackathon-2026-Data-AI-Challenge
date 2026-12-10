@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-V2-02
+Vehicule: modele fictif VX-02
+Zone: pare-chocs arriere
+Montant total TTC: 1 750,00 EUR
+Date du devis: 2026-11-15

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-V2-10
+Vehicule: modele fictif VX-10
+Zone: portiere avant gauche
+Montant total TTC: 1450 EUR
+Date du devis: 2026-11-17
