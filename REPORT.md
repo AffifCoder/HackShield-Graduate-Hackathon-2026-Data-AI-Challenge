@@ -181,9 +181,9 @@ Lecture : le modèle est **fiable sur les dommages nets** (vitre brisée, pièce
 
 Comparaison avec l'évaluation Gemini ci-dessous : Gemini a été mesuré sur 30 photos (quota gratuit), à 1,5–4 s par photo et avec une clé API ; le modèle local est mesuré sur 1 372 photos, à ~15 ms, hors ligne et sans coût. Les deux mesures ne portent pas sur la même tâche (gravité et boîte pour Gemini, type et contour pour YOLO).
 
-![Photo de test VehiDE analysée par le modèle local : phare cassé, rayure et fissure détourés](docs/screenshots/07-photo-contours.jpg)
+![Photo de test VehiDE analysée par le modèle local : choc frontal, phare cassé, bosse, rayure et fissure détourés](docs/screenshots/07-photo-contours.jpg)
 
-*Sortie du modèle sur une photo du test (jamais vue à l'entraînement) : phare cassé 56 %, rayure 40 %, fissure 32 %. La bande du haut, qui portait le tampon de l'expert (e-mail, plaque), a été coupée ; aucune plaque n'est visible.*
+*Sortie du modèle sur une photo du test (jamais vue à l'entraînement) : phare cassé 62 %, bosse 59 %, rayure 36 %, fissure 30 %. La plaque, le numéro de plaque écrit à la main sur le pare-chocs et le tampon de l'expert (e-mail, plaque) sont floutés, comme l'exige DATASETS.md.*
 
 ### Recherche de clauses (RAG) et second avis
 
@@ -227,7 +227,7 @@ Temps : ~130 ms par recherche avec les modèles chargés (chargement ~30 s une f
 
 ![Onglet « L'assuré déclare » : formulaire avec photo et devis](docs/screenshots/06-declaration.png)
 
-*Onglet 1 : déclaration avec la photo ci-dessus et un devis synthétique de 1 180 €. Résultat : couvert, 880 € après franchise, contours du modèle affichés sur la photo.*
+*Onglet 1 : déclaration avec la photo ci-dessus et un devis synthétique de 3 400 €. Résultat : couvert, 3 100 € après franchise de 300 €, contours du modèle affichés sur la photo.*
 
 ![Onglet « Le gestionnaire revoit » : file de revue](docs/screenshots/08-file-de-revue.png)
 
