@@ -136,7 +136,10 @@ def analyze(path: Path) -> Analysis:
     t = time.perf_counter()
     with _lock:
         model = _get_model()
-        res = model.predict(img, conf=CONF, imgsz=IMGSZ, verbose=False, retina_masks=False)[0]
+        # agnostic_nms: one type per region. Without it the model can put two
+        # labels on the same hole (e.g. missing part 0.55 and puncture 0.55).
+        res = model.predict(img, conf=CONF, imgsz=IMGSZ, verbose=False, retina_masks=False,
+                            agnostic_nms=True)[0]
     ms = (time.perf_counter() - t) * 1000
     dets: List[Detection] = []
     names = res.names

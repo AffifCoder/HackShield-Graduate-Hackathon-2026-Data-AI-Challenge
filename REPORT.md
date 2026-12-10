@@ -175,6 +175,8 @@ Mesuré **une seule fois** sur le jeu de test (`scripts/eval_yolo.py`, rapport `
 | Bosse | 707 | 0,152 | 0,174 |
 | **Tous types** | **3 982** | **0,366** | **0,400** |
 
+Dans l'application, une même zone ne reçoit qu'un seul type : quand deux types se superposent presque exactement, seul le plus sûr est gardé (NMS agnostique de YOLO). Sans cela, la grille d'antibrouillard ci-dessous recevait à la fois « pièce manquante » (0,548) et « perforation » (0,545). Les scores du tableau sont mesurés sans ce réglage.
+
 Vitesse : ~15 ms par photo sur le GPU (préparation + modèle + post-traitement), modèle chargé une fois au démarrage. Sur la validation pendant l'entraînement, le meilleur score était 0,410 : l'écart avec le test (0,366) est attendu, le test portant sur d'autres voitures.
 
 Lecture : le modèle est **fiable sur les dommages nets** (vitre brisée, pièce manquante) et **faible sur les dommages fins** (rayures, bosses), qui sont aussi les plus ambigus à annoter. Ce score mesure la **détection**, pas le coût : le devis reste la référence du montant. La gravité affichée est une **règle écrite par l'équipe** (pièce manquante ou plus de 25 % de la photo → importante ; bosse, fissure, perforation, phare, vitre ou plus de 5 % → moyenne ; sinon légère ; rien détecté → non estimée), **non mesurée** car VehiDE n'a pas d'étiquette de gravité. Une photo ne dit pas quel côté de la voiture elle montre : la zone reste « non précisée », pour ne jamais créer de fausse contradiction gauche/droite.
@@ -183,7 +185,7 @@ Comparaison avec l'évaluation Gemini ci-dessous : Gemini a été mesuré sur 30
 
 ![Photo de test VehiDE analysée par le modèle local : avant gauche d'une citadine, pare-chocs arraché, aile enfoncée](docs/screenshots/07-photo-contours.jpg)
 
-*Sortie du modèle sur une photo du test (jamais vue à l'entraînement) : rayure 71 %, bosse 46 % sur l'aile, perforation et pièce manquante 55 % sur la grille d'antibrouillard arrachée ; gravité estimée : importante. La plaque, le tampon de l'expert (e-mail, plaque) et une personne à l'arrière-plan sont floutés, comme l'exige DATASETS.md.*
+*Sortie du modèle sur une photo du test (jamais vue à l'entraînement) : rayure 71 %, bosse 46 % sur l'aile, pièce manquante 55 % (grille d'antibrouillard arrachée) ; gravité estimée : importante. La plaque, le tampon de l'expert (e-mail, plaque) et une personne à l'arrière-plan sont floutés, comme l'exige DATASETS.md.*
 
 ### Recherche de clauses (RAG) et second avis
 
