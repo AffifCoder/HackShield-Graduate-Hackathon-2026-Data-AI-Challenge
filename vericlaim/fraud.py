@@ -191,6 +191,18 @@ def score(
                 ev_id(lambda e: e.source_type.value == "image"),
             ))
 
+    # 5a. Instructions hidden in a claim document (prompt injection attempt).
+    #     Weight 0.30 = review band: a human looks at the claim. Not a fraud
+    #     accusation by itself.
+    injected = ev_id(lambda e: e.attributes.get("embedded_instructions"))
+    if injected:
+        signals.append(_signal(
+            "embedded_instructions", 0.30,
+            "Un document contient un texte adresse au systeme de traitement "
+            "(tentative de manipulation possible) : ignore, revue humaine.",
+            injected,
+        ))
+
     # 5. Vague / suspicious wording in the declaration
     desc = (inc.description or "").lower()
     if any(k in desc for k in _VAGUE_KEYWORDS):

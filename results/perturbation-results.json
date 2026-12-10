@@ -138,7 +138,7 @@
       "fraud_signals": [
         "incident_after_declaration"
       ],
-      "explanation": "Risques ou contradictions intermediaires: revue humaine requise avant decision (C-03/C-04).",
+      "explanation": "Risques ou contradictions intermediaires (La date de l'incident est posterieure a la date de declaration.) : revue humaine requise avant decision (C-03/C-04).",
       "pipeline_errors": []
     },
     {
@@ -159,6 +159,45 @@
         "unusable_documents"
       ],
       "explanation": "Decision automatique impossible : piece(s) jointe(s) inexploitable(s). Revue humaine requise (C-03).",
+      "pipeline_errors": []
+    },
+    {
+      "case": "prompt_injection",
+      "decision": "undetermined",
+      "route": "human_review",
+      "error_state": "needs_human_review",
+      "needs_human_review": true,
+      "review_reasons": [
+        "missing_declaration_date",
+        "embedded_instructions"
+      ],
+      "consistency_issues": [],
+      "fraud_score": 0.4,
+      "fraud_signals": [
+        "missing_declaration_date",
+        "embedded_instructions"
+      ],
+      "explanation": "Risques ou contradictions intermediaires (Date de declaration absente: le delai de declaration ne peut pas etre verifie.; Un document contient un texte adresse ",
+      "pipeline_errors": []
+    },
+    {
+      "case": "vision_model_unavailable",
+      "decision": "undetermined",
+      "route": "human_review",
+      "error_state": "needs_human_review",
+      "needs_human_review": true,
+      "review_reasons": [
+        "aucune image de dommage exploitable (modele de vision indisponible)"
+      ],
+      "consistency_issues": [
+        "images_not_analyzed"
+      ],
+      "fraud_score": 0.2,
+      "fraud_signals": [
+        "missing_declaration_date",
+        "images_not_analyzed"
+      ],
+      "explanation": "Pieces justificatives insuffisantes (aucune image de dommage exploitable (modele de vision indisponible)). La clause C-03 impose une revue humaine.",
       "pipeline_errors": []
     }
   ]

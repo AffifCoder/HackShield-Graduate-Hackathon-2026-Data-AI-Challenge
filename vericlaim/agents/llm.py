@@ -9,6 +9,14 @@ from typing import Any, Optional
 
 _client = None
 _client_failed = False
+# Last model-call failure (e.g. "ServerError: 503 UNAVAILABLE"), None after a
+# successful call: lets callers record WHY a model output is missing.
+last_error: Optional[str] = None
+
+
+def _record_error(e: Exception) -> None:
+    global last_error
+    last_error = f"{type(e).__name__}: {str(e)[:200]}"
 
 
 def _get_client():
@@ -29,6 +37,11 @@ def _get_client():
     return _client
 
 
+def _clear_error() -> None:
+    global last_error
+    last_error = None
+
+
 def gemini_available() -> bool:
     return _get_client() is not None
 
@@ -41,8 +54,10 @@ def generate_text(prompt: str, model: Optional[str] = None) -> Optional[str]:
     try:
         model = model or os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest")
         resp = client.models.generate_content(model=model, contents=prompt)
+        _clear_error()
         return resp.text
-    except Exception:
+    except Exception as e:
+        _record_error(e)
         return None
 
 
@@ -66,8 +81,10 @@ def analyze_image(image_path: str, prompt: str,
             model=model,
             contents=[part, prompt],
         )
+        _clear_error()
         return resp.text
-    except Exception:
+    except Exception as e:
+        _record_error(e)
         return None
 
 

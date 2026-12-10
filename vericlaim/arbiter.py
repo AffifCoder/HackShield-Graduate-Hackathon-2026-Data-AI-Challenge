@@ -397,7 +397,15 @@ def _decide_core(
     declared_types = _declared_attachment_types(store)
     images_declared = "image" in declared_types
     if images_declared and not _has_analyzed_image(store):
-        missing_reasons.append("aucune image de dommage exploitable")
+        causes = {e.attributes.get("unavailable_reason") for e in store.evidences
+                  if e.source_type.value == "image"}
+        if "model_unavailable" in causes:
+            missing_reasons.append("aucune image de dommage exploitable (modele de vision indisponible)")
+        elif "invalid_model_output" in causes:
+            missing_reasons.append("aucune image de dommage exploitable (sortie du modele de vision rejetee)")
+        else:
+            missing_reasons.append("aucune image de dommage exploitable")
+        cite(*[e.evidence_id for e in store.evidences if e.source_type.value == "image"])
     if missing_reasons:
         cite("C-03")
         cite("ev-form-incident-description")
@@ -439,6 +447,8 @@ def _decide_core(
     # --- medium fraud band or ambiguity -> human review ----------------------
     if band == "review" or consistency.status.value == "inconsistent":
         cite("C-03", "C-04")
+        for s in (fraud.details if fraud else []):  # the evidence behind each signal
+            cite(*s.get("evidence_ids", []))
         cite(*[e.evidence_id for e in store.evidences[:8]])
         return DecisionOutput(
             claim_id=claim_id, decision=Decision.UNDETERMINED,
@@ -448,8 +458,10 @@ def _decide_core(
             citations=[c for c in citations if c], confidence=0.45,
             needs_human_review=True,
             explanation=(
-                "Risques ou contradictions intermediaires: revue humaine requise "
-                "avant decision (C-03/C-04)."
+                "Risques ou contradictions intermediaires ("
+                + ("; ".join(s["explanation"] for s in (fraud.details if fraud else []))
+                   or ", ".join(consistency.issues) or "a verifier")
+                + ") : revue humaine requise avant decision (C-03/C-04)."
             ),
             review_reasons=list(consistency.issues) + [s["name"] for s in (fraud.details if fraud else [])],
         )

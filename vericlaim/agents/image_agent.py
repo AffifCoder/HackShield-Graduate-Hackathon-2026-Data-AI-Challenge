@@ -191,8 +191,13 @@ _VISION_PROMPT = (
 
 def _analyze_raster(path: Path, stem: str) -> Evidence:
     suffix = path.suffix.lower()
+    reason, detail = "no_api_key", None
     if llm.gemini_available():
         raw = llm.analyze_image(str(path), _VISION_PROMPT)
+        if raw is None:
+            reason, detail = "model_unavailable", llm.last_error
+        else:
+            reason, detail = "invalid_model_output", raw[:200]
         # llm.generate_json only wraps generate_text; parse manually here.
         import json as _json
         data = None
@@ -224,18 +229,22 @@ def _analyze_raster(path: Path, stem: str) -> Evidence:
                     "raw_description": data.get("description", ""),
                 },
             )
-    # Fallback: honest low-confidence evidence
+    # Fallback: honest low-confidence evidence, saying WHY there is no analysis.
+    # Never "no damage": an image that could not be analyzed proves nothing.
+    why = {
+        "no_api_key": "analyse visuelle non disponible sans cle API",
+        "model_unavailable": "le service du modele de vision est indisponible",
+        "invalid_model_output": "la reponse du modele de vision est invalide et a ete rejetee",
+    }[reason]
     return Evidence(
         evidence_id=f"ev-image-{_slug(stem)}-unanalyzed",
         source_type="image",
         source_ref=f"{path.name}#unavailable",
-        claim=(
-            f"Image {path.name} fournie mais non analysee "
-            "(analyse visuelle non disponible sans cle API)."
-        ),
+        claim=f"Image {path.name} fournie mais non analysee ({why}).",
         confidence=0.2,
         attributes={"zone": "inconnu", "severity": "unknown",
-                    "analysis": "unavailable", "extension": suffix},
+                    "analysis": "unavailable", "unavailable_reason": reason,
+                    "model_error": detail, "extension": suffix},
     )
 
 
