@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeriClaim : suivre un sinistre de bout en bout</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">VC</span>
+      <div>
+        <h1>VeriClaim</h1>
+        <p class="tagline">Suivre un sinistre automobile, des pieces jointes a la decision</p>
+      </div>
+    </div>
+    <p class="notice">Demonstration sur donnees synthetiques. Ce n'est pas une decision d'assurance reelle.</p>
+  </header>
+
+  <main class="layout">
+    <aside class="demos" aria-label="Dossiers de demonstration">
+      <h2>Choisir un dossier</h2>
+      <div id="demo-list"><p class="muted">Chargement...</p></div>
+    </aside>
+
+    <section class="workspace" aria-live="polite">
+      <div id="empty" class="empty">
+        <h2>Comment VeriClaim traite un sinistre</h2>
+        <p>Choisissez un dossier a gauche. Le dossier passe par 7 etapes, et vous pouvez ouvrir chacune pour voir ce qu'elle a recu et ce qu'elle a produit.</p>
+        <ol class="howto">
+          <li><b>Dossier recu</b> : formulaire, photos, devis, appel.</li>
+          <li><b>Agents specialistes</b> : chacun lit un type de piece, en parallele.</li>
+          <li><b>EvidenceStore</b> : toutes les preuves, chacune avec un identifiant citable.</li>
+          <li><b>Controles</b> : les pieces se contredisent-elles ?</li>
+          <li><b>Score de fraude</b> : signaux ponderes, jamais une accusation.</li>
+          <li><b>Arbitre aveugle</b> : decide en ne voyant que les preuves et le contrat.</li>
+          <li><b>Decision</b> : couvert, refuse ou transmis a un humain, avec citations.</li>
+        </ol>
+      </div>
+
+      <div id="run" hidden>
+        <div class="claim-head">
+          <div>
+            <p class="eyebrow" id="claim-group"></p>
+            <h2 id="claim-title"></h2>
+            <p class="muted" id="claim-meta"></p>
+          </div>
+          <p class="expected" id="claim-expected"></p>
+        </div>
+
+        <ol class="pipeline" id="pipeline"></ol>
+
+        <article class="detail" id="detail" tabindex="-1"></article>
+
+        <nav class="stepnav">
+          <button type="button" id="prev" class="btn ghost">&larr; Etape precedente</button>
+          <span id="stepcount" class="muted"></span>
+          <button type="button" id="next" class="btn">Etape suivante &rarr;</button>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

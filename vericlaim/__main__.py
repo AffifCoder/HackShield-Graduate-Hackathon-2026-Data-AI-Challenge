@@ -1,4 +1,8 @@
-"""CLI entry point: python -m vericlaim run <claim> [--claim-id ID] [--out DIR]."""
+"""CLI entry point.
+
+  python -m vericlaim run <claim> [--claim-id ID] [--out DIR]
+  python -m vericlaim serve [--port 8000]   (web demo, needs fastapi + uvicorn)
+"""
 
 from __future__ import annotations
 
@@ -23,7 +27,21 @@ def main(argv=None) -> int:
     run_p.add_argument("--out", default=None, help="output directory for artifacts")
     run_p.add_argument("--quiet", action="store_true", help="only print decision JSON")
 
+    serve_p = sub.add_parser("serve", help="start the web demo (http://127.0.0.1:8000)")
+    serve_p.add_argument("--host", default="127.0.0.1")
+    serve_p.add_argument("--port", type=int, default=8000)
+
     args = parser.parse_args(argv)
+
+    if args.command == "serve":
+        try:
+            import uvicorn
+        except ImportError:
+            print("The web demo needs: pip install fastapi uvicorn python-multipart", file=sys.stderr)
+            return 2
+        print(f"VeriClaim demo: http://{args.host}:{args.port}")
+        uvicorn.run("vericlaim.web.app:app", host=args.host, port=args.port, log_level="warning")
+        return 0
 
     if args.command == "run":
         result = process(
