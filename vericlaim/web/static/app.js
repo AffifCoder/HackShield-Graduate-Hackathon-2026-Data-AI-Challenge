@@ -409,7 +409,7 @@ function renderDecision(t) {
       h("span", { class: "icon", "aria-hidden": "true" }, icon),
       h("div", {},
         h("div", { class: "big" }, d.decision_label),
-        h("div", { class: "route" }, d.route_label + (d.error_state ? ` · ${d.error_state}` : "")),
+        h("div", { class: "route" }, d.route_label + (d.error_state ? ` · ${stateLabel(d.error_state)}` : "")),
         d.amount != null ? h("div", { class: "amount" }, `Montant éligible : ${fmtEur(d.amount)}`) : null,
         h("div", { class: "why" }, d.explanation),
         h("div", { class: "chips" }, d.citations.map(evChip)))),
@@ -418,9 +418,31 @@ function renderDecision(t) {
   ];
 }
 
+// readable names for the pipeline error states (the code stays visible on hover)
+const STATE_LABELS = {
+  invalid_input: "pièce manquante ou invalide",
+  low_quality: "pièce de qualité insuffisante",
+  extraction_failed: "lecture d'une pièce impossible",
+  citation_invalid: "citation invalide",
+  needs_human_review: "examen humain requis",
+};
+function stateLabel(code) { return STATE_LABELS[code] || code; }
+
 // ---------------------------------------------------------------- views --
 const VIEWS = { declarer: "declare", suivre: "follow", revue: "review" };
+const HERO = {
+  declare: ["Espace assuré", "Déclarer un sinistre",
+    "Renseignez l'incident et joignez vos pièces : le dossier est instruit dès l'envoi."],
+  follow: ["Espace sinistres", "Le système instruit le dossier",
+    "Sept étapes visibles, de la lecture des pièces à une décision qui cite ses preuves et le contrat."],
+  review: ["Espace gestionnaire", "File de revue",
+    "Les dossiers que le système ne décide pas seul. Le gestionnaire tranche, avec un motif écrit."],
+};
 function showView(name, setHash) {
+  const [eyebrow, title, lead] = HERO[name];
+  $("hero-eyebrow").textContent = eyebrow;
+  $("hero-title").textContent = title;
+  $("hero-lead").textContent = lead;
   for (const v of ["declare", "follow", "review"]) {
     const el = $(`view-${v}`);
     el.hidden = false;
