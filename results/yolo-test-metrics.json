@@ -1,0 +1,198 @@
+{
+  "date_utc": "2026-12-10T17:55:59+00:00",
+  "weights": "runs\\vehide\\s40\\weights\\best.pt",
+  "split": "test",
+  "photos": 1372,
+  "instances": 3982,
+  "imgsz": 640,
+  "overall": {
+    "mask_map50": 0.3656347919801994,
+    "mask_map50_95": 0.19626664207343122,
+    "mask_precision": 0.4761133663467558,
+    "mask_recall": 0.37892187090378265,
+    "box_map50": 0.3995955847240969,
+    "box_map50_95": 0.24954701099657675,
+    "box_precision": 0.4985584519514683,
+    "box_recall": 0.4002368670379935
+  },
+  "speed_ms_per_photo": {
+    "preprocess": 3.12,
+    "inference": 8.37,
+    "loss": 0.0,
+    "postprocess": 3.1
+  },
+  "wall_seconds": 78.3,
+  "per_class": [
+    {
+      "class": "scratch",
+      "label_fr": "rayure",
+      "instances": 1418,
+      "mask_map50": 0.17705821010235223,
+      "mask_map50_95": 0.06879555792508944,
+      "mask_precision": 0.34702876732029103,
+      "mask_recall": 0.18758815232722145,
+      "box_map50": 0.21784782810578487,
+      "box_map50_95": 0.10659826247069124
+    },
+    {
+      "class": "dent",
+      "label_fr": "bosse",
+      "instances": 707,
+      "mask_map50": 0.15171631501775304,
+      "mask_map50_95": 0.05158343095985577,
+      "mask_precision": 0.3424851466505707,
+      "mask_recall": 0.15275813295615276,
+      "box_map50": 0.17442920268658704,
+      "box_map50_95": 0.06922584259305363
+    },
+    {
+      "class": "crack",
+      "label_fr": "fissure / déchirure",
+      "instances": 704,
+      "mask_map50": 0.22523107566507589,
+      "mask_map50_95": 0.09322693257579748,
+      "mask_precision": 0.37525392152864306,
+      "mask_recall": 0.24573863636363635,
+      "box_map50": 0.23748532831363742,
+      "box_map50_95": 0.13497613920017598
+    },
+    {
+      "class": "missing_part",
+      "label_fr": "pièce manquante",
+      "instances": 292,
+      "mask_map50": 0.6401250001120856,
+      "mask_map50_95": 0.4069039536113005,
+      "mask_precision": 0.6205939334365789,
+      "mask_recall": 0.6198630136986302,
+      "box_map50": 0.6665317105088223,
+      "box_map50_95": 0.4730109255647143
+    },
+    {
+      "class": "broken_lamp",
+      "label_fr": "phare / feu cassé",
+      "instances": 314,
+      "mask_map50": 0.21909897755220262,
+      "mask_map50_95": 0.08221013173120002,
+      "mask_precision": 0.398807181787001,
+      "mask_recall": 0.29936305732484075,
+      "box_map50": 0.30533168704775904,
+      "box_map50_95": 0.15643816818914744
+    },
+    {
+      "class": "puncture",
+      "label_fr": "perforation",
+      "instances": 326,
+      "mask_map50": 0.38940144464743276,
+      "mask_map50_95": 0.18199817947896443,
+      "mask_precision": 0.48475767694213856,
+      "mask_recall": 0.41411042944785276,
+      "box_map50": 0.39878193269444484,
+      "box_map50_95": 0.2093170459343947
+    },
+    {
+      "class": "broken_glass",
+      "label_fr": "vitre brisée",
+      "instances": 222,
+      "mask_map50": 0.7568125207644937,
+      "mask_map50_95": 0.489148308231811,
+      "mask_precision": 0.7638669367620673,
+      "mask_recall": 0.7330316742081447,
+      "box_map50": 0.7967614037116426,
+      "box_map50_95": 0.5972626930238599
+    }
+  ],
+  "confusion_matrix": [
+    [
+      1034.0,
+      134.0,
+      82.0,
+      7.0,
+      13.0,
+      19.0,
+      6.0,
+      120319.0
+    ],
+    [
+      80.0,
+      456.0,
+      28.0,
+      6.0,
+      6.0,
+      0.0,
+      7.0,
+      53665.0
+    ],
+    [
+      69.0,
+      23.0,
+      416.0,
+      18.0,
+      8.0,
+      42.0,
+      4.0,
+      37966.0
+    ],
+    [
+      6.0,
+      3.0,
+      32.0,
+      226.0,
+      6.0,
+      11.0,
+      3.0,
+      9136.0
+    ],
+    [
+      11.0,
+      0.0,
+      13.0,
+      1.0,
+      221.0,
+      7.0,
+      1.0,
+      13971.0
+    ],
+    [
+      21.0,
+      2.0,
+      38.0,
+      13.0,
+      9.0,
+      201.0,
+      0.0,
+      7594.0
+    ],
+    [
+      0.0,
+      3.0,
+      3.0,
+      1.0,
+      2.0,
+      1.0,
+      193.0,
+      4290.0
+    ],
+    [
+      197.0,
+      86.0,
+      92.0,
+      20.0,
+      49.0,
+      45.0,
+      7.0,
+      0.0
+    ]
+  ],
+  "confusion_labels": [
+    "scratch",
+    "dent",
+    "crack",
+    "missing_part",
+    "broken_lamp",
+    "puncture",
+    "broken_glass",
+    "background"
+  ],
+  "photos_note": "1373 photos in the split; 1 corrupt file (28042020_081842image605326.jpg) skipped by the loader",
+  "confusion_note": "Built by Ultralytics at the validation confidence 0.001, so it counts very unsure guesses: not representative of the app, which keeps detections at 0.25 or more. Not used in the report."
+}
