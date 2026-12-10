@@ -181,6 +181,10 @@ Lecture : le modèle est **fiable sur les dommages nets** (vitre brisée, pièce
 
 Comparaison avec l'évaluation Gemini ci-dessous : Gemini a été mesuré sur 30 photos (quota gratuit), à 1,5–4 s par photo et avec une clé API ; le modèle local est mesuré sur 1 372 photos, à ~15 ms, hors ligne et sans coût. Les deux mesures ne portent pas sur la même tâche (gravité et boîte pour Gemini, type et contour pour YOLO).
 
+![Photo de test VehiDE analysée par le modèle local : phare cassé, rayure et fissure détourés](docs/screenshots/07-photo-contours.jpg)
+
+*Sortie du modèle sur une photo du test (jamais vue à l'entraînement) : phare cassé 56 %, rayure 40 %, fissure 32 %. La bande du haut, qui portait le tampon de l'expert (e-mail, plaque), a été coupée ; aucune plaque n'est visible.*
+
 ### Recherche de clauses (RAG) et second avis
 
 Contrat étendu fictif de **30 clauses** (`data/contract-v2/`) : garanties (vol, bris de glace, vandalisme, incendie, catastrophes naturelles, climat, animal, stationnement, responsabilité civile, assistance…), exclusions (alcool, sans permis, courses, usure, dommage intentionnel, usage professionnel) et procédure ; C-01 à C-05 gardent le sens du contrat du kit. **30 questions** écrites comme un assuré les formulerait, **sans les mots de la clause** (« faire tracter » pour remorquage, « gazole » pour carburant inadapté), corrigé commité avant toute exécution, plus les 35 dossiers holdout. Mesure unique (`eval/run_retrieval.py`, `results/retrieval-report.md`) :
@@ -196,9 +200,38 @@ Temps : ~130 ms par recherche avec les modèles chargés (chargement ~30 s une f
 
 **Second avis** : une décision automatique dont la clause de garantie (C-01 ou C-02) n'est pas dans le top-3 de la recherche hybride part chez un gestionnaire (`clause_retrieval_mismatch`, C-03). Coût mesuré : avec le contrat de 30 clauses, **deux dossiers holdout honnêtes** (`CLM-HO-02`, `CLM-V2-01`) seraient envoyés en revue au lieu d'être payés automatiquement — une fausse alerte **sûre** (aucun paiement à tort). Avec le contrat du kit (5 clauses), aucune décision ne change sur les 4 cas du kit, les deux holdouts et la démo audio ; les 13 démos de l'application gardent leur résultat attendu.
 
+![Étape 6 de l'application : les clauses du contrat de 30 clauses classées pour un dossier collision](docs/screenshots/05-recherche-clauses.png)
+
+*Étape 6 dans l'application : C-01 « Dommages de collision » arrive en tête, l'arbitre la cite, le second avis confirme.*
+
 ### Application web
 
 `python -m vericlaim serve`, puis http://127.0.0.1:8000. 13 dossiers de démonstration classés (sinistres normaux, contradictions et fraude, refus, pièces manquantes) donnent tous le résultat attendu ; un dossier déposé par le formulaire suit le même pipeline. Chaque étape est cliquable, chaque citation renvoie à sa preuve ou à sa clause, les dossiers non décidés automatiquement arrivent dans la file de revue, où le gestionnaire tranche avec un motif écrit (un dossier ne peut pas être tranché deux fois). Les photos affichent les contours du modèle de dommages, avec une légende (type, confiance, part de la photo) et un lien vers la photo d'origine. Avertissement permanent : prototype sur données synthétiques, aucune décision d'assurance réelle.
+
+
+![Onglet « Le système instruit » : un dossier honnête suit les 7 étapes et finit couvert à 900 €](docs/screenshots/01-instruction-couvert.png)
+
+*Onglet 2. Dossier CLM-AUD-01 (accident honnête, appel cohérent) : sept étapes vertes, couvert à 900 € (devis 1 200 € − franchise 300 €), décision qui cite C-01, C-05 et ses preuves.*
+
+![Agent Appel : les répliques de l'assuré sont retenues, celles du conseiller ignorées](docs/screenshots/02-agent-appel.png)
+
+*Étape 2, agent Appel : seules les répliques de l'assuré deviennent des preuves (zone, date, montant).*
+
+![Étape 4 : l'appel contredit le dossier écrit](docs/screenshots/03-controles.png)
+
+*Dossier CLM-AUD-02 : au téléphone, l'assuré cite l'autre côté du véhicule. Le contrôle « Appel et dossier écrit » le signale.*
+
+![Étape 7 : revue fraude, sans accusation, avec les preuves citées](docs/screenshots/04-decision-revue-fraude.png)
+
+*Même dossier, étape 7 : indéterminé, revue fraude (clause C-04). Le texte précise qu'un signal n'est pas une preuve de fraude.*
+
+![Onglet « L'assuré déclare » : formulaire avec photo et devis](docs/screenshots/06-declaration.png)
+
+*Onglet 1 : déclaration avec la photo ci-dessus et un devis synthétique de 1 180 €. Résultat : couvert, 880 € après franchise, contours du modèle affichés sur la photo.*
+
+![Onglet « Le gestionnaire revoit » : file de revue](docs/screenshots/08-file-de-revue.png)
+
+*Onglet 3 : le dossier CLM-AUD-02 attend un gestionnaire, qui approuve, refuse ou demande des pièces avec un motif écrit obligatoire.*
 
 ### Évaluation vision Gemini sur VehiDE (historique)
 
