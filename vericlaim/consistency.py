@@ -38,7 +38,12 @@ def _attr(evidences: List[Evidence], key: str) -> List[Any]:
 _SIDE_PART_RE = re.compile(
     r"\b(?:portiere|porte|aile|retroviseur|bas de caisse|door|wing|mirror)"
     r"(?:\s+(?:avant|arriere|front|rear))?(?:\s+(?:gauche|droite|left|right))?")
-_NOT_A_ZONE_RE = re.compile(r"\bmarche\s+arriere\b|\ben\s+reculant\b|\breversing\b")
+_NOT_A_ZONE_RE = re.compile(
+    r"\bmarche\s+arriere\b|\ben\s+reculant\b|\breversing\b"
+    # directions and lanes say where the car went, not where it was hit
+    r"|\btourn\w*\s+(?:a|sur\s+la)\s+(?:droite|gauche)\b|\bturn\w*\s+(?:left|right)\b"
+    r"|\b(?:voie|file)\s+de\s+(?:droite|gauche)\b|\b(?:right|left)\s+lane\b"
+    r"|\bserr\w*\s+a\s+(?:droite|gauche)\b|\bvir\w*\s+a\s+(?:droite|gauche)\b")
 _FRONT_RE = re.compile(
     r"\bpare[- ]?chocs?\s+avant\b|\bcapot\b|\bcalandre\b|\bpare[- ]?brise\b|\bphares?\b"
     r"|\bfrontale?s?\b|\bl'avant\b|\ba l'avant\b|\bavant du vehicule\b|\bde face\b|\bface avant\b"
@@ -91,8 +96,62 @@ def zone_contradictions(description: Optional[str], evidences: List[Evidence]) -
         if src == "image" and e.attributes.get("severity") in (None, "none", "unknown"):
             continue  # a photo without visible damage locates nothing
         z_ends, z_sides = zone_of(str(zone))
-        if (len(d_ends) == 1 and len(z_ends) == 1 and d_ends != z_ends) or \
-           (len(d_sides) == 1 and len(z_sides) == 1 and d_sides != z_sides):
+        if _zones_conflict(d_ends, d_sides, z_ends, z_sides):
+            out.append(e.evidence_id)
+    return out
+
+
+def _zones_conflict(a_ends, a_sides, b_ends, b_sides) -> bool:
+    """Both name exactly one end (or one side) and they differ."""
+    return (len(a_ends) == 1 and len(b_ends) == 1 and a_ends != b_ends) or \
+           (len(a_sides) == 1 and len(b_sides) == 1 and a_sides != b_sides)
+
+
+def audio_zone_contradictions(description: Optional[str], evidences: List[Evidence]) -> List[str]:
+    """Evidence ids involved when the zone the caller names in a call
+    transcript contradicts the written description, the estimate or a photo
+    showing damage. Same rule as :func:`zone_contradictions`: silent when
+    either side is vague."""
+    calls = [e for e in evidences
+             if e.source_type.value == "audio" and ("stated_ends" in e.attributes
+                                                    or "stated_sides" in e.attributes)]
+    if not calls:
+        return []
+    others = []  # (evidence_id, ends, sides)
+    d_ends, d_sides = zone_of(description)
+    if d_ends or d_sides:
+        others.append(("ev-form-incident-description", d_ends, d_sides))
+    for e in evidences:
+        src = e.source_type.value
+        zone = e.attributes.get("zone")
+        if not zone or src not in ("pdf", "document", "image"):
+            continue
+        if src == "image" and e.attributes.get("severity") in (None, "none", "unknown"):
+            continue
+        others.append((e.evidence_id, *zone_of(str(zone))))
+    out: List[str] = []
+    for c in calls:
+        a_ends = set(c.attributes.get("stated_ends") or [])
+        a_sides = set(c.attributes.get("stated_sides") or [])
+        hits = [oid for oid, o_ends, o_sides in others
+                if _zones_conflict(a_ends, a_sides, o_ends, o_sides)]
+        if hits:
+            out += [c.evidence_id] + [h for h in hits if h not in out]
+    return out
+
+
+def audio_date_contradictions(incident_date: Optional[str], evidences: List[Evidence]) -> List[str]:
+    """Audio evidence ids whose stated date is more than one day away from the
+    declared incident date (one day of slack for a call about "last night")."""
+    inc = _parse_date(incident_date)
+    if not inc:
+        return []
+    out = []
+    for e in evidences:
+        if e.source_type.value != "audio":
+            continue
+        stated = _parse_date(e.attributes.get("stated_date"))
+        if stated and abs((stated - inc).days) > 1:
             out.append(e.evidence_id)
     return out
 
@@ -169,6 +228,14 @@ def check(
     if zone_contradictions(inc.description, evidences):
         hard()
         issues.append("zone_contradiction")
+
+    # --- what the caller said on the phone vs the written claim (C-04) -------
+    if audio_zone_contradictions(inc.description, evidences):
+        hard()
+        issues.append("audio_zone_contradiction")
+    if audio_date_contradictions(inc.date, evidences):
+        hard()
+        issues.append("audio_date_contradiction")
 
     # --- missing / unusable pieces -----------------------------------------
     if attachment_issues:

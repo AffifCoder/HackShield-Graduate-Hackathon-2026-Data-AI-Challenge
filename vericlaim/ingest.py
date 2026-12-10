@@ -20,8 +20,10 @@ IMAGE_EXTS = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
 PDF_EXTS = {".pdf"}
 DOC_EXTS = {".txt", ".md", ".docx", ".doc", ".rtf"}
 AUDIO_EXTS = {".mp3", ".wav", ".m4a", ".ogg", ".flac"}
+# Call transcripts (WebVTT / SubRip) are read by the audio agent.
+TRANSCRIPT_EXTS = {".vtt", ".srt"}
 
-SUPPORTED_EXTS = IMAGE_EXTS | PDF_EXTS | DOC_EXTS | AUDIO_EXTS
+SUPPORTED_EXTS = IMAGE_EXTS | PDF_EXTS | DOC_EXTS | AUDIO_EXTS | TRANSCRIPT_EXTS
 
 # Attachment type hints -> canonical type used by agents
 _EXT_TO_TYPE = {}
@@ -31,7 +33,7 @@ for _e in PDF_EXTS:
     _EXT_TO_TYPE[_e] = "pdf"
 for _e in DOC_EXTS:
     _EXT_TO_TYPE[_e] = "document"
-for _e in AUDIO_EXTS:
+for _e in AUDIO_EXTS | TRANSCRIPT_EXTS:
     _EXT_TO_TYPE[_e] = "audio"
 
 

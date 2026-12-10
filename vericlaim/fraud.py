@@ -10,7 +10,8 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Tuple
 
-from .consistency import zone_contradictions
+from .consistency import (audio_date_contradictions, audio_zone_contradictions,
+                          zone_contradictions)
 from .schemas import ClaimInput, ConsistencyReport, Evidence, FraudReport
 
 # score bands used by the orchestrator/arbiter
@@ -176,6 +177,23 @@ def score(
                 "La zone du dommage declaree contredit celle du devis ou des photos.",
                 ev_id(lambda e: e.evidence_id == "ev-form-incident-description")
                 + zone_contradictions(inc.description, evidences),
+                material=True,
+            ))
+        elif issue == "audio_zone_contradiction" and collision_like:
+            signals.append(_signal(
+                "audio_zone_contradiction", 0.30,
+                "La zone du dommage citee par l'assure lors de l'appel contredit "
+                "la declaration ecrite, le devis ou les photos.",
+                audio_zone_contradictions(inc.description, evidences),
+                material=True,
+            ))
+        elif issue == "audio_date_contradiction":
+            signals.append(_signal(
+                "audio_date_contradiction", 0.30,
+                "La date citee par l'assure lors de l'appel differe de la date "
+                "de l'incident declaree.",
+                ev_id(lambda e: e.evidence_id == "ev-form-incident-date")
+                + audio_date_contradictions(inc.date, evidences),
                 material=True,
             ))
         elif issue.startswith("incident_before_policy") or issue.startswith("incident_after_policy"):

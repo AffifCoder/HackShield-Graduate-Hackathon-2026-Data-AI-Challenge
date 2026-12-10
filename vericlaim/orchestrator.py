@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from . import arbiter, consistency as consistency_mod, fraud as fraud_mod
-from .agents import contract_agent, document_agent, form_agent, image_agent, policy_agent
+from .agents import (audio_agent, contract_agent, document_agent, form_agent, image_agent,
+                     policy_agent)
 from .evidence_store import (
     EvidenceStoreBuilder, store_to_dict, validate_citations, validate_store,
 )
@@ -57,7 +58,7 @@ def process(
         )
 
     # 2. specialist agents, in parallel ----------------------------------------
-    # The form, document and image agents read different pieces and do not
+    # The form, document, image and audio agents read different pieces and do not
     # depend on each other, so they run concurrently (the image agent may wait
     # on a vision model). Their outputs are merged in a FIXED order, so the
     # EvidenceStore and the decision are identical to a sequential run. An
@@ -66,12 +67,13 @@ def process(
         "form": lambda: (form_agent.run(claim, issues), []),
         "document": lambda: document_agent.run(claim),
         "image": lambda: image_agent.run(claim),
+        "audio": lambda: audio_agent.run(claim),
     }
     timings: Dict[str, float] = {}
     with ThreadPoolExecutor(max_workers=len(agent_jobs), thread_name_prefix="agent") as pool:
         futures = {name: pool.submit(_timed, job) for name, job in agent_jobs.items()}
     evidences = []
-    for name in agent_jobs:  # fixed merge order: form, document, image
+    for name in agent_jobs:  # fixed merge order: form, document, image, audio
         try:
             (agent_evs, agent_errors), timings[name] = futures[name].result()
         except Exception as e:  # noqa: BLE001 - one agent must not sink the claim

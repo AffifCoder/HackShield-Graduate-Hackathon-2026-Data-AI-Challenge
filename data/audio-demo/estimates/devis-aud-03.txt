@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-AUD-03
+Vehicule: modele fictif VX-01
+Zone: pare-chocs arriere
+Montant total TTC: 980 EUR
+Date du devis: 2026-11-20

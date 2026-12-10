@@ -1,0 +1,70 @@
+[
+  {
+    "claim_id": "CLM-AUD-01",
+    "policy_id": "POL-AUD-001",
+    "declared_at": "2026-11-15T09:30:00Z",
+    "incident": {
+      "date": "2026-11-14",
+      "type": "collision",
+      "description": "Vehicule embouti a l'arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 1200,
+    "attachments": [
+      "../holdout-dataset/images/rear-bumper.svg",
+      "estimates/devis-aud-01.txt",
+      "calls/appel-aud-01.vtt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-AUD-02",
+    "policy_id": "POL-AUD-001",
+    "declared_at": "2026-11-17T08:00:00Z",
+    "incident": {
+      "date": "2026-11-16",
+      "type": "collision",
+      "description": "Portiere avant gauche enfoncee sur un parking."
+    },
+    "estimated_amount_eur": 1650,
+    "attachments": [
+      "../holdout-dataset/images/left-front-door.svg",
+      "estimates/devis-aud-02.txt",
+      "calls/appel-aud-02.vtt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-AUD-03",
+    "policy_id": "POL-AUD-001",
+    "declared_at": "2026-11-20T10:00:00Z",
+    "incident": {
+      "date": "2026-11-19",
+      "type": "collision",
+      "description": "Pare-chocs arriere enfonce lors d'une manoeuvre d'un tiers."
+    },
+    "estimated_amount_eur": 980,
+    "attachments": [
+      "../holdout-dataset/images/rear-bumper.svg",
+      "estimates/devis-aud-03.txt",
+      "calls/appel-aud-03.vtt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-AUD-04",
+    "policy_id": "POL-AUD-001",
+    "declared_at": "2026-11-18T11:00:00Z",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Choc a l'avant contre un plot en beton."
+    },
+    "estimated_amount_eur": 1400,
+    "attachments": [
+      "../holdout-dataset/images/hood.svg",
+      "estimates/devis-aud-04.txt",
+      "calls/appel-aud-04.wav"
+    ],
+    "reported_by": "policyholder"
+  }
+]

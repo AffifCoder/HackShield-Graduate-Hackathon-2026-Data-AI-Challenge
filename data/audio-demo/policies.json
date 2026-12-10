@@ -1,0 +1,12 @@
+[
+  {
+    "policy_id": "POL-AUD-001",
+    "product": "auto-standard",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300
+  }
+]

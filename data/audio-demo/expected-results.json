@@ -1,0 +1,76 @@
+[
+  {
+    "claim_id": "CLM-AUD-01",
+    "scenario": "call_consistent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 900,
+    "rationale": "Appel coherent (arriere, 14 novembre, ~1 200 EUR) avec formulaire, devis et photo. 1200 - 300.",
+    "truth": {
+      "estimate_amount_eur": 1200,
+      "estimate_date": "2026-11-15",
+      "estimate_reference": "DEV-AUD-01"
+    }
+  },
+  {
+    "claim_id": "CLM-AUD-02",
+    "scenario": "call_zone_contradiction",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "review",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "A l'oral : portiere cote passager (droite) ; ecrit, devis et photo : portiere avant gauche. Contradiction materielle (C-04).",
+    "truth": {
+      "estimate_amount_eur": 1650,
+      "estimate_date": "2026-11-17",
+      "estimate_reference": "DEV-AUD-02"
+    }
+  },
+  {
+    "claim_id": "CLM-AUD-03",
+    "scenario": "call_date_contradiction",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "review",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "A l'oral : 3 novembre ; formulaire : 19 novembre. Contradiction materielle sur la date (C-04).",
+    "truth": {
+      "estimate_amount_eur": 980,
+      "estimate_date": "2026-11-20",
+      "estimate_reference": "DEV-AUD-03"
+    }
+  },
+  {
+    "claim_id": "CLM-AUD-04",
+    "scenario": "raw_recording_not_transcribed",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1100,
+    "rationale": "Enregistrement sans transcription : non utilise, ne bloque pas un dossier par ailleurs complet. 1400 - 300.",
+    "truth": {
+      "estimate_amount_eur": 1400,
+      "estimate_date": "2026-11-18",
+      "estimate_reference": "DEV-AUD-04"
+    }
+  }
+]
