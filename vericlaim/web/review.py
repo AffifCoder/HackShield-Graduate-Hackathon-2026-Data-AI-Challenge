@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-ACTIONS = {"approve": "Approuve", "refuse": "Refuse", "more_info": "Pieces demandees"}
+ACTIONS = {"approve": "Approuvé", "refuse": "Refusé", "more_info": "Pièces demandées"}
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS reviews (

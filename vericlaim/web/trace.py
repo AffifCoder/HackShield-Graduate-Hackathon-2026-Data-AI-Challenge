@@ -24,45 +24,45 @@ TRANSCRIPT_EXTS = {".vtt", ".srt"}
 SOUND_EXTS = {".wav", ".mp3", ".m4a", ".ogg", ".flac"}
 
 AGENTS = [
-    ("form", "Formulaire", "Lit les champs declares par l'assure."),
-    ("document", "Devis", "Extrait montant, date, zone et reference du devis."),
-    ("image", "Photos", "Repere le dommage, sa zone et sa gravite."),
-    ("audio", "Appel", "Lit la transcription : ce que l'assure dit au telephone."),
-    ("policy", "Police", "Charge couvertures, franchise et periode de validite."),
+    ("form", "Formulaire", "Lit les champs déclarés par l'assuré."),
+    ("document", "Devis", "Extrait montant, date, zone et référence du devis."),
+    ("image", "Photos", "Repère le dommage, sa zone et sa gravité."),
+    ("audio", "Appel", "Lit la transcription : ce que l'assuré dit au téléphone."),
+    ("policy", "Police", "Charge garanties, franchise et période de validité."),
 ]
 
 _ISSUES = [
-    (r"incident_date_after_declaration", "dates", "La date de l'incident est posterieure a la declaration."),
-    (r"late_declaration_(\d+)d", "dates", "Declaration tardive ({0} jours apres l'incident)."),
-    (r"document_predates_incident", "dates", "Un document est date d'avant l'incident."),
+    (r"incident_date_after_declaration", "dates", "La date de l'incident est postérieure à la déclaration."),
+    (r"late_declaration_(\d+)d", "dates", "Déclaration tardive ({0} jours après l'incident)."),
+    (r"document_predates_incident", "dates", "Un document est daté d'avant l'incident."),
     (r"amount_mismatch_form_([\d.]+)_doc_([\d.]+)", "amounts",
-     "Montant declare ({0} EUR) different du devis ({1} EUR)."),
+     "Montant déclaré ({0} EUR) différent du devis ({1} EUR)."),
     (r"damage_observed_but_mechanical_failure_declared", "type",
-     "Des dommages sont visibles alors qu'une panne mecanique est declaree."),
-    (r"zone_contradiction", "zone", "La zone declaree ne correspond pas a celle du devis ou des photos."),
-    (r"audio_zone_contradiction", "call", "La zone citee au telephone contredit l'ecrit, le devis ou les photos."),
-    (r"audio_date_contradiction", "call", "La date citee au telephone differe de la date de l'incident."),
-    (r"attachment_problems:(\d+)", "files", "{0} piece(s) manquante(s) ou inexploitable(s)."),
-    (r"images_not_analyzed", "files", "Les photos n'ont pas pu etre analysees."),
-    (r"incident_before_policy_start", "policy", "L'incident est anterieur au debut de la police."),
-    (r"incident_after_policy_end", "policy", "L'incident est posterieur a la fin de la police."),
+     "Des dommages sont visibles alors qu'une panne mécanique est déclarée."),
+    (r"zone_contradiction", "zone", "La zone déclarée ne correspond pas à celle du devis ou des photos."),
+    (r"audio_zone_contradiction", "call", "La zone citée au téléphone contredit l'écrit, le devis ou les photos."),
+    (r"audio_date_contradiction", "call", "La date citée au téléphone diffère de la date de l'incident."),
+    (r"attachment_problems:(\d+)", "files", "{0} pièce(s) manquante(s) ou inexploitable(s)."),
+    (r"images_not_analyzed", "files", "Les photos n'ont pas pu être analysées."),
+    (r"incident_before_policy_start", "policy", "L'incident est antérieur au début de la police."),
+    (r"incident_after_policy_end", "policy", "L'incident est postérieur à la fin de la police."),
 ]
 CHECKS = [
-    ("dates", "Dates (incident, declaration, devis)"),
-    ("amounts", "Montant declare vs devis"),
-    ("zone", "Zone declaree vs devis et photos"),
-    ("call", "Appel vs dossier ecrit"),
-    ("type", "Type de sinistre vs dommages vus"),
-    ("policy", "Periode de validite de la police"),
-    ("files", "Pieces jointes presentes et lisibles"),
+    ("dates", "Dates (incident, déclaration, devis)"),
+    ("amounts", "Montant déclaré et devis"),
+    ("zone", "Zone déclarée, devis et photos"),
+    ("call", "Appel et dossier écrit"),
+    ("type", "Type de sinistre et dommages vus"),
+    ("policy", "Période de validité de la police"),
+    ("files", "Pièces jointes présentes et lisibles"),
 ]
 ROUTES = {
-    "automatic": "Decision automatique",
+    "automatic": "Décision automatique",
     "human_review": "Revue humaine",
     "fraud_review": "Revue fraude",
 }
-DECISIONS = {"covered": "Couvert", "not_covered": "Non couvert", "undetermined": "Indetermine"}
-BANDS = {"low": "faible", "review": "a examiner", "high": "eleve"}
+DECISIONS = {"covered": "Couvert", "not_covered": "Non couvert", "undetermined": "Indéterminé"}
+BANDS = {"low": "faible", "review": "à examiner", "high": "élevé"}
 
 
 def agent_of(e: Evidence) -> str:
@@ -147,8 +147,8 @@ def build_trace(result: PipelineResult, status: Dict[str, Any], run_id: str) -> 
         "form": {
             "Dossier": claim.claim_id, "Police": claim.policy.policy_id,
             "Date de l'incident": inc.date, "Type": inc.type,
-            "Description": inc.description, "Declare le": claim.declared_at,
-            "Montant declare (EUR)": inc.estimated_amount_eur,
+            "Description": inc.description, "Déclaré le": claim.declared_at,
+            "Montant déclaré (EUR)": inc.estimated_amount_eur,
         },
         "files": files,
         "status": "error" if result.decision is None else (
@@ -180,7 +180,7 @@ def build_trace(result: PipelineResult, status: Dict[str, Any], run_id: str) -> 
     bad_files = [f["name"] for f in files if f["status"] != "ok"]
     if bad_files and not any(i["check"] == "files" for i in issues):
         issues.append({"code": "unusable_files", "check": "files",
-                       "text": f"Piece(s) inexploitable(s) : {', '.join(bad_files)}."})
+                       "text": f"Pièce(s) inexploitable(s) : {', '.join(bad_files)}."})
     failed = {i["check"] for i in issues}
     checks = [{"key": k, "label": label, "ok": k not in failed,
                "issues": [i["text"] for i in issues if i["check"] == k]}

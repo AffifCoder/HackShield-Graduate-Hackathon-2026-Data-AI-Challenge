@@ -54,32 +54,32 @@ _POLICY_FILES = [_SYN[1], _HO[1], "data/holdout-v2/policies.json", _AUD[1]]
 
 # key -> (group, title, what to expect, (claims, policies), claim id)
 DEMOS: "OrderedDict[str, tuple]" = OrderedDict([
-    ("honest-call", ("Sinistres normaux", "Accident honnete, appel coherent",
-                     "Couvert, 900 EUR, automatique", _AUD, "CLM-AUD-01")),
+    ("honest-call", ("Sinistres normaux", "Accident honnête, appel cohérent",
+                     "Couvert · 900 € · automatique", _AUD, "CLM-AUD-01")),
     ("kit-covered", ("Sinistres normaux", "Cas du kit : collision couverte",
-                     "Couvert, 1 550 EUR, automatique", _SYN, "CLM-SYN-001")),
-    ("deductible", ("Sinistres normaux", "Franchise superieure aux reparations",
-                    "Couvert, 0 EUR a payer", _HO, "CLM-HO-07")),
-    ("call-zone", ("Contradictions et fraude", "Au telephone, l'assure cite l'autre cote",
+                     "Couvert · 1 550 € · automatique", _SYN, "CLM-SYN-001")),
+    ("deductible", ("Sinistres normaux", "Franchise supérieure aux réparations",
+                    "Couvert · 0 € à payer", _HO, "CLM-HO-07")),
+    ("call-zone", ("Contradictions et fraude", "Au téléphone, l'assuré cite l'autre côté",
                    "Revue fraude (C-04)", _AUD, "CLM-AUD-02")),
-    ("call-date", ("Contradictions et fraude", "Au telephone, une autre date",
+    ("call-date", ("Contradictions et fraude", "Au téléphone, une autre date",
                    "Revue fraude (C-04)", _AUD, "CLM-AUD-03")),
-    ("estimate-before", ("Contradictions et fraude", "Devis date d'avant l'accident",
+    ("estimate-before", ("Contradictions et fraude", "Devis daté d'avant l'accident",
                          "Revue fraude (C-04)", _HO, "CLM-HO-20")),
-    ("inflated", ("Contradictions et fraude", "Montant declare gonfle (x4)",
+    ("inflated", ("Contradictions et fraude", "Montant déclaré gonflé (×4)",
                   "Revue fraude (C-04)", _HO, "CLM-HO-24")),
     ("kit-fraud", ("Contradictions et fraude", "Cas du kit : signaux multiples",
-                   "Revue fraude, score eleve", _SYN, "CLM-SYN-003")),
-    ("mechanical", ("Refus", "Panne mecanique (exclue)",
+                   "Revue fraude · score élevé", _SYN, "CLM-SYN-003")),
+    ("mechanical", ("Refus", "Panne mécanique (exclue)",
                     "Non couvert (C-02)", _HO, "CLM-HO-09")),
-    ("outside-period", ("Refus", "Accident hors periode de la police",
+    ("outside-period", ("Refus", "Accident hors période de la police",
                         "Non couvert (C-01)", _HO, "CLM-HO-11")),
-    ("unreadable", ("Pieces manquantes ou illisibles", "Devis illisible",
+    ("unreadable", ("Pièces manquantes ou illisibles", "Devis illisible",
                     "Revue humaine (C-03)", _HO, "CLM-HO-16")),
-    ("missing-file", ("Pieces manquantes ou illisibles", "Devis annonce mais absent du dossier",
+    ("missing-file", ("Pièces manquantes ou illisibles", "Devis annoncé mais absent du dossier",
                       "Revue humaine (C-03)", _HO, "CLM-HO-15")),
-    ("not-transcribed", ("Pieces manquantes ou illisibles", "Enregistrement sans transcription",
-                         "Couvert : l'enregistrement est ignore, il ne bloque pas",
+    ("not-transcribed", ("Pièces manquantes ou illisibles", "Enregistrement sans transcription",
+                         "Couvert : l'enregistrement est ignoré, il ne bloque pas",
                          _AUD, "CLM-AUD-04")),
 ])
 
@@ -118,7 +118,7 @@ def _finish(trace: Dict, title: str) -> JSONResponse:
 @app.post("/api/demos/{key}/run")
 def run_demo(key: str) -> JSONResponse:
     if key not in DEMOS:
-        raise HTTPException(404, "demo inconnue")
+        raise HTTPException(404, "démo inconnue")
     _, title, _, (claims, policies), claim_id = DEMOS[key]
     run_id = uuid.uuid4().hex[:12]
     trace = run_claim(str(ROOT / claims), claim_id, str(ROOT / policies), run_id)
@@ -162,14 +162,14 @@ def _safe_name(name: str, taken: set) -> str:
 async def _save(upload: UploadFile, folder: Path, allowed: set, taken: set) -> str:
     ext = os.path.splitext(upload.filename or "")[1].lower()
     if ext not in allowed:
-        raise HTTPException(400, f"format non accepte : {upload.filename} (attendu : {', '.join(sorted(allowed))})")
+        raise HTTPException(400, f"Format non accepté : {upload.filename} (attendu : {', '.join(sorted(allowed))})")
     name = _safe_name(upload.filename, taken)
     size = 0
     with open(folder / name, "wb") as out:
         while chunk := await upload.read(1024 * 1024):
             size += len(chunk)
             if size > MAX_FILE_BYTES:
-                raise HTTPException(413, f"fichier trop volumineux : {upload.filename} (max 15 Mo)")
+                raise HTTPException(413, f"Fichier trop volumineux : {upload.filename} (max 15 Mo)")
             out.write(chunk)
     return name
 
@@ -192,16 +192,16 @@ async def submit_claim(
     call: Optional[UploadFile] = File(default=None),
 ) -> JSONResponse:
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", incident_date):
-        raise HTTPException(400, "date de l'incident invalide (AAAA-MM-JJ)")
+        raise HTTPException(400, "Date de l'incident invalide (AAAA-MM-JJ).")
     if incident_type not in INCIDENT_TYPES:
-        raise HTTPException(400, "type de sinistre inconnu")
+        raise HTTPException(400, "Type de sinistre inconnu.")
     if amount is not None and not 0 <= amount <= 1_000_000:
-        raise HTTPException(400, "montant invalide")
+        raise HTTPException(400, "Montant invalide.")
     photos = [p for p in photos if p and p.filename]
     estimate = estimate if estimate and estimate.filename else None
     call = call if call and call.filename else None
     if len(photos) + bool(estimate) + bool(call) > MAX_FILES:
-        raise HTTPException(400, f"{MAX_FILES} fichiers au maximum")
+        raise HTTPException(400, f"{MAX_FILES} fichiers au maximum.")
 
     run_id = uuid.uuid4().hex[:12]
     uploads = web_dir() / "uploads"
@@ -234,7 +234,7 @@ async def submit_claim(
     (folder / "policies.json").write_text(json.dumps(_all_policies(), indent=2), encoding="utf-8")
     _prune_uploads(uploads)
     trace = run_claim(str(folder), None, str(folder / "policies.json"), run_id)
-    return _finish(trace, "Declaration en ligne")
+    return _finish(trace, "Déclaration en ligne")
 
 
 # --- screen 3: the claims handler reviews what the system did not decide ----------
@@ -267,9 +267,9 @@ def review_decide(review_id: int, body: ReviewAction) -> Dict:
         raise HTTPException(400, "action inconnue")
     note = body.note.strip()
     if len(note) < 3:
-        raise HTTPException(400, "un motif est obligatoire")
+        raise HTTPException(400, "Un motif est obligatoire.")
     if not queue().decide(review_id, body.action, note[:1000]):
-        raise HTTPException(409, "dossier inconnu ou deja traite")
+        raise HTTPException(409, "Dossier inconnu ou déjà traité.")
     return {"ok": True}
 
 
