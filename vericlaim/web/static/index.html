@@ -15,10 +15,16 @@
         <p class="tagline">Suivre un sinistre automobile, des pieces jointes a la decision</p>
       </div>
     </div>
+    <nav class="tabs" aria-label="Ecrans">
+      <a href="#declarer" data-view="declare">1. L'assure declare</a>
+      <a href="#suivre" data-view="follow">2. Le systeme traite</a>
+      <a href="#revue" data-view="review">3. Le gestionnaire revoit <span id="queue-count" class="count" hidden></span></a>
+    </nav>
     <p class="notice">Demonstration sur donnees synthetiques. Ce n'est pas une decision d'assurance reelle.</p>
   </header>
 
-  <main class="layout">
+  <!-- 2. follow a claim through the pipeline -->
+  <main class="layout" id="view-follow">
     <aside class="demos" aria-label="Dossiers de demonstration">
       <h2>Choisir un dossier</h2>
       <div id="demo-list"><p class="muted">Chargement...</p></div>
@@ -27,7 +33,7 @@
     <section class="workspace" aria-live="polite">
       <div id="empty" class="empty">
         <h2>Comment VeriClaim traite un sinistre</h2>
-        <p>Choisissez un dossier a gauche. Le dossier passe par 7 etapes, et vous pouvez ouvrir chacune pour voir ce qu'elle a recu et ce qu'elle a produit.</p>
+        <p>Choisissez un dossier a gauche, ou declarez le votre dans l'onglet 1. Le dossier passe par 7 etapes, et vous pouvez ouvrir chacune pour voir ce qu'elle a recu et ce qu'elle a produit.</p>
         <ol class="howto">
           <li><b>Dossier recu</b> : formulaire, photos, devis, appel.</li>
           <li><b>Agents specialistes</b> : chacun lit un type de piece, en parallele.</li>
@@ -60,6 +66,80 @@
         </nav>
       </div>
     </section>
+  </main>
+
+  <!-- 1. the policyholder files a claim -->
+  <main class="page" id="view-declare" hidden>
+    <form id="claim-form" class="panel form" novalidate>
+      <h2>Declarer un sinistre</h2>
+      <p class="lead">Ce que l'assure remplit apres un accident. A l'envoi, le dossier est traite immediatement et vous suivez chaque etape.</p>
+
+      <div class="fields">
+        <label>Police d'assurance
+          <select name="policy_id" id="f-policy" required></select>
+        </label>
+        <label>Type de sinistre
+          <select name="incident_type" required>
+            <option value="collision">Collision</option>
+            <option value="accident">Accident</option>
+            <option value="mechanical_failure">Panne mecanique</option>
+            <option value="theft">Vol</option>
+            <option value="glass_breakage">Bris de glace</option>
+          </select>
+        </label>
+        <label>Date de l'incident
+          <input type="date" name="incident_date" id="f-date" required>
+        </label>
+        <label>Montant estime (EUR)
+          <input type="number" name="amount" min="0" max="1000000" step="1" inputmode="numeric" placeholder="ex. 1500">
+        </label>
+        <label class="wide">Que s'est-il passe ?
+          <textarea name="description" rows="3" placeholder="ex. Un vehicule a percute ma portiere avant gauche sur un parking."></textarea>
+        </label>
+      </div>
+
+      <h3>Pieces jointes</h3>
+      <div class="uploads">
+        <label class="drop">
+          <span class="drop-t">Photos du dommage</span>
+          <span class="drop-e">JPG, PNG, WEBP ou SVG, plusieurs possibles</span>
+          <input type="file" name="photos" multiple accept=".jpg,.jpeg,.png,.webp,.bmp,.gif,.svg">
+          <span class="drop-files" data-for="photos"></span>
+        </label>
+        <label class="drop">
+          <span class="drop-t">Devis de reparation</span>
+          <span class="drop-e">PDF ou texte (.txt)</span>
+          <input type="file" name="estimate" accept=".pdf,.txt,.md">
+          <span class="drop-files" data-for="estimate"></span>
+        </label>
+        <label class="drop">
+          <span class="drop-t">Appel avec l'assure</span>
+          <span class="drop-e">Transcription .vtt / .srt, ou enregistrement</span>
+          <input type="file" name="call" accept=".vtt,.srt,.wav,.mp3,.m4a,.ogg,.flac">
+          <span class="drop-files" data-for="call"></span>
+        </label>
+      </div>
+      <p class="muted small">Exemples de pieces : dossiers <code>data/audio-demo</code> et <code>data/holdout-dataset</code>. N'envoyez aucune donnee reelle.</p>
+
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="submit" class="btn" id="submit">Envoyer la declaration</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- 3. the claims handler reviews -->
+  <main class="page" id="view-review" hidden>
+    <div class="panel">
+      <div class="review-head">
+        <div>
+          <h2>File de revue</h2>
+          <p class="lead">Les dossiers que le systeme n'a pas decides seul : contradiction, piece manquante, signal de fraude. Un gestionnaire tranche, avec un motif ecrit.</p>
+        </div>
+        <button type="button" class="btn ghost" id="clear-queue">Vider la file</button>
+      </div>
+      <div id="review-list"></div>
+    </div>
   </main>
 
   <script src="/static/app.js"></script>

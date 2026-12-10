@@ -8,6 +8,13 @@ from fastapi.testclient import TestClient  # noqa: E402
 from vericlaim.web.app import DEMOS, app  # noqa: E402
 
 client = TestClient(app)
+ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def _web_dir(tmp_path, monkeypatch):
+    """Uploads and the review queue go to a temporary folder."""
+    monkeypatch.setenv("VERICLAIM_WEB_DIR", str(tmp_path / "web"))
 
 # what each demo must show (decision, route)
 EXPECTED = {
@@ -81,3 +88,82 @@ def test_page_loads():
     r = client.get("/")
     assert r.status_code == 200 and "VeriClaim" in r.text
     assert client.get("/static/app.js").status_code == 200
+
+
+# --- screen 1: filing a claim -------------------------------------------------
+
+def _files(*names):
+    out = []
+    for field, rel in names:
+        p = ROOT / rel
+        out.append((field, (p.name, p.read_bytes())))
+    return out
+
+
+FORM = {"policy_id": "POL-AUD-001", "incident_date": "2026-11-16", "incident_type": "collision",
+        "description": "Portiere avant gauche enfoncee sur un parking.", "amount": "1650"}
+
+
+def test_filed_claim_is_processed_like_a_demo():
+    r = client.post("/api/claims", data=FORM, files=_files(
+        ("photos", "data/holdout-dataset/images/left-front-door.svg"),
+        ("estimate", "data/audio-demo/estimates/devis-aud-02.txt")))
+    assert r.status_code == 200, r.text
+    t = r.json()
+    assert t["claim_id"].startswith("CLM-WEB-")
+    assert (t["decision"]["decision"], t["decision"]["route"]) == ("covered", "automatic")
+    assert t["decision"]["amount"] == 1350  # 1650 - 300
+    assert t["review_id"] is None
+
+
+def test_filed_claim_with_contradicting_call_goes_to_the_queue():
+    r = client.post("/api/claims", data=FORM, files=_files(
+        ("photos", "data/holdout-dataset/images/left-front-door.svg"),
+        ("estimate", "data/audio-demo/estimates/devis-aud-02.txt"),
+        ("call", "data/audio-demo/calls/appel-aud-02.vtt")))
+    t = r.json()
+    assert t["decision"]["route"] == "fraud_review" and t["review_id"]
+    queue = client.get("/api/review").json()
+    assert [q["claim_id"] for q in queue] == [t["claim_id"]]
+
+
+@pytest.mark.parametrize("field,name", [("photos", "virus.exe"), ("estimate", "devis.html"),
+                                        ("call", "appel.txt")])
+def test_wrong_file_types_are_refused(field, name):
+    r = client.post("/api/claims", data=FORM, files=[(field, (name, b"x"))])
+    assert r.status_code == 400
+
+
+def test_uploaded_names_cannot_escape_the_folder(tmp_path):
+    r = client.post("/api/claims", data=FORM, files=[
+        ("estimate", ("../../evil.txt", (ROOT / "data/audio-demo/estimates/devis-aud-02.txt").read_bytes()))])
+    assert r.status_code == 200
+    assert not (tmp_path / "evil.txt").exists() and not (tmp_path / "web" / "evil.txt").exists()
+    assert r.json()["ingest"]["files"][0]["name"] == "evil.txt"
+
+
+@pytest.mark.parametrize("field,value", [("incident_date", "16/11/2026"), ("incident_type", "meteorite"),
+                                         ("amount", "-5")])
+def test_invalid_form_values_are_refused(field, value):
+    assert client.post("/api/claims", data={**FORM, field: value}).status_code == 400
+
+
+# --- screen 3: review queue ------------------------------------------------------
+
+def test_review_flow():
+    client.post("/api/demos/call-zone/run")
+    client.post("/api/demos/call-zone/run")  # running it again does not duplicate it
+    client.post("/api/demos/honest-call/run")  # decided automatically: not queued
+    items = client.get("/api/review").json()
+    assert len(items) == 1 and items[0]["status"] == "pending"
+    rid = items[0]["id"]
+    assert client.get(f"/api/review/{rid}").json()["decision"]["route"] == "fraud_review"
+    assert client.post(f"/api/review/{rid}", json={"action": "approve", "note": ""}).status_code == 400
+    assert client.post(f"/api/review/{rid}", json={"action": "pay", "note": "ok ok"}).status_code == 400
+    ok = client.post(f"/api/review/{rid}", json={"action": "more_info", "note": "Appeler l'assure."})
+    assert ok.status_code == 200
+    assert client.post(f"/api/review/{rid}", json={"action": "refuse", "note": "trop tard"}).status_code == 409
+    item = client.get("/api/review").json()[0]
+    assert (item["status"], item["note"]) == ("more_info", "Appeler l'assure.")
+    client.delete("/api/review")
+    assert client.get("/api/review").json() == []

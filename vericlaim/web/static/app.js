@@ -120,29 +120,41 @@ async function loadDemos() {
   }
 }
 
-async function runDemo(d) {
-  demo = d;
-  document.querySelectorAll(".demo").forEach((b) =>
-    b.setAttribute("aria-current", b.dataset.key === d.key ? "true" : "false"));
+function startRun(group, title, claimId, expected) {
+  showView("follow", true);
   $("empty").hidden = true;
   $("run").hidden = false;
-  $("claim-group").textContent = d.group;
-  $("claim-title").textContent = d.title;
-  $("claim-meta").textContent = `${d.claim_id} : traitement en cours...`;
-  $("claim-expected").replaceChildren(h("b", {}, "Attendu : "), d.expected);
+  $("claim-group").textContent = group;
+  $("claim-title").textContent = title;
+  $("claim-meta").textContent = `${claimId || ""} : traitement en cours...`;
+  const exp = $("claim-expected");
+  exp.hidden = !expected;
+  exp.replaceChildren(h("b", {}, "Attendu : "), expected || "");
   $("pipeline").replaceChildren();
   $("detail").replaceChildren(h("p", { class: "muted" }, "Traitement du dossier..."));
-  const r = await fetch(`/api/demos/${encodeURIComponent(d.key)}/run`, { method: "POST" });
-  if (!r.ok) {
-    $("detail").replaceChildren(h("p", {}, "Le traitement a echoue."));
-    return;
-  }
-  trace = await r.json();
+}
+
+function showTrace(t) {
+  trace = t;
   const f = trace.ingest.form;
   $("claim-meta").textContent =
     `${trace.claim_id} - ${f["Type"] || "type inconnu"} - incident du ${f["Date de l'incident"] || "?"}`;
   drawPipeline();
   showStep(0);
+  refreshQueueCount();
+}
+
+async function runDemo(d) {
+  demo = d;
+  document.querySelectorAll(".demo").forEach((b) =>
+    b.setAttribute("aria-current", b.dataset.key === d.key ? "true" : "false"));
+  startRun(d.group, d.title, d.claim_id, d.expected);
+  const r = await fetch(`/api/demos/${encodeURIComponent(d.key)}/run`, { method: "POST" });
+  if (!r.ok) {
+    $("detail").replaceChildren(h("p", {}, "Le traitement a echoue."));
+    return;
+  }
+  showTrace(await r.json());
 }
 
 function drawPipeline() {
@@ -366,6 +378,9 @@ function renderDecision(t) {
     h("div", { class: "why" }, (t.errors || []).join(" ; ")))];
   return [
     h("h3", {}, "7. Decision"),
+    t.review_id ? h("div", { class: "queue-note" },
+      h("span", {}, "Le systeme ne decide pas seul ce dossier : il est place dans la file de revue d'un gestionnaire."),
+      h("a", { class: "btn ghost", href: "#revue" }, "Ouvrir la file de revue \u2192")) : null,
     h("div", { class: `verdict ${verdictTone(d)}` },
       h("div", { class: "big" }, d.decision_label),
       h("div", { class: "route" }, d.route_label + (d.error_state ? ` (${d.error_state})` : "")),
@@ -377,4 +392,173 @@ function renderDecision(t) {
   ];
 }
 
+// ---------------------------------------------------------------- views --
+const VIEWS = { declarer: "declare", suivre: "follow", revue: "review" };
+function showView(name, setHash) {
+  for (const v of ["declare", "follow", "review"]) {
+    const el = $(`view-${v}`);
+    el.hidden = false;
+    el.classList.toggle("view-hidden", v !== name);
+  }
+  document.querySelectorAll(".tabs a").forEach((a) =>
+    a.dataset.view === name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (setHash) {
+    const hash = Object.keys(VIEWS).find((k) => VIEWS[k] === name);
+    if (location.hash !== `#${hash}`) history.replaceState(null, "", `#${hash}`);
+  }
+  if (name === "review") loadReview();
+}
+function route() { showView(VIEWS[location.hash.slice(1)] || "follow"); }
+window.addEventListener("hashchange", route);
+
+// ---------------------------------------------------------------- 1. declare --
+async function loadPolicies() {
+  const sel = $("f-policy");
+  try {
+    const list = await (await fetch("/api/policies")).json();
+    sel.replaceChildren(...list.map((p) => h("option", { value: p.policy_id },
+      `${p.policy_id} : ${(p.coverage || []).join(", ") || "aucune garantie"}, franchise ${p.deductible_eur ?? "?"} EUR, ${p.effective_from || "?"} au ${p.effective_to || "?"}`)),
+      h("option", { value: "POL-INCONNUE" }, "POL-INCONNUE : police absente du registre"));
+    const def = list.find((p) => p.policy_id === "POL-AUD-001");
+    if (def) sel.value = def.policy_id;
+  } catch (e) {
+    sel.replaceChildren(h("option", { value: "" }, "Registre indisponible"));
+  }
+  $("f-date").value = new Date().toISOString().slice(0, 10);
+}
+
+document.querySelectorAll("#claim-form input[type=file]").forEach((inp) =>
+  inp.addEventListener("change", () => {
+    const out = document.querySelector(`.drop-files[data-for="${inp.name}"]`);
+    out.textContent = [...inp.files].map((f) => f.name).join(", ");
+  }));
+
+$("claim-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const form = ev.target;
+  const err = $("form-error");
+  err.hidden = true;
+  if (!form.incident_date.value) {
+    err.textContent = "La date de l'incident est obligatoire.";
+    err.hidden = false;
+    form.incident_date.focus();
+    return;
+  }
+  const data = new FormData(form);
+  for (const [k, v] of [...data.entries()]) {
+    if (v instanceof File && !v.name) data.delete(k);  // empty file inputs
+  }
+  if (!form.amount.value) data.delete("amount");
+  const btn = $("submit");
+  btn.disabled = true;
+  btn.textContent = "Envoi...";
+  try {
+    const r = await fetch("/api/claims", { method: "POST", body: data });
+    const body = await r.json();
+    if (!r.ok) throw new Error(body.detail || "Envoi refuse");
+    document.querySelectorAll(".demo").forEach((b) => b.setAttribute("aria-current", "false"));
+    startRun("Votre declaration", "Declaration en ligne", body.claim_id, null);
+    showTrace(body);
+  } catch (e) {
+    err.textContent = typeof e.message === "string" ? e.message : "Envoi impossible.";
+    err.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Envoyer la declaration";
+  }
+});
+
+// ---------------------------------------------------------------- 3. review --
+const ROUTE_BADGE = { fraud_review: ["alert", "Revue fraude"], human_review: ["warn", "Revue humaine"] };
+const DONE_BADGE = { approve: "ok", refuse: "alert", more_info: "warn" };
+
+async function refreshQueueCount() {
+  try {
+    const list = await (await fetch("/api/review")).json();
+    const n = list.filter((x) => x.status === "pending").length;
+    const c = $("queue-count");
+    c.hidden = n === 0;
+    c.textContent = n;
+  } catch (e) { /* the count is a hint only */ }
+}
+
+async function loadReview() {
+  const box = $("review-list");
+  let list;
+  try {
+    list = await (await fetch("/api/review")).json();
+  } catch (e) {
+    box.replaceChildren(h("p", { class: "muted" }, "File indisponible."));
+    return;
+  }
+  const pending = list.filter((x) => x.status === "pending");
+  const done = list.filter((x) => x.status !== "pending");
+  const c = $("queue-count");
+  c.hidden = pending.length === 0;
+  c.textContent = pending.length;
+  box.replaceChildren(...[
+    h("div", { class: "section-label" }, `En attente (${pending.length})`),
+    pending.length ? pending.map(reviewCard) : h("p", { class: "muted" },
+      "Aucun dossier en attente. Traitez un dossier qui part en revue (onglet 2) pour le voir arriver ici."),
+    done.length ? h("div", { class: "section-label" }, `Traites (${done.length})`) : null,
+    done.map(reviewCard),
+  ].flat().filter(Boolean));
+}
+
+function reviewCard(x) {
+  const [tone, label] = ROUTE_BADGE[x.route] || ["info", x.route];
+  const card = h("div", { class: `rv${x.status !== "pending" ? " done" : ""}` },
+    h("div", { class: "rv-top" },
+      h("h3", {}, `${x.claim_id} : ${x.title}`),
+      h("span", {}, h("span", { class: `badge ${tone}` }, label), " ",
+        h("span", { class: "mono" }, `fraude ${Number(x.fraud_score || 0).toFixed(2)}`))),
+    h("p", { class: "why" }, x.explanation),
+    x.reasons.length ? h("p", { class: "meta" }, "Motifs du systeme : ", h("span", { class: "mono" }, x.reasons.join(", "))) : null,
+    h("p", { class: "meta" }, `Recu le ${x.created_at}`));
+  const open = h("button", { type: "button", class: "btn ghost", onclick: () => openReview(x) }, "Ouvrir le dossier");
+  if (x.status !== "pending") {
+    card.append(h("p", { class: "why" }, h("span", { class: `badge ${DONE_BADGE[x.status] || "info"}` }, x.status_label),
+      ` par le gestionnaire le ${x.decided_at} : `, x.note), open);
+    return card;
+  }
+  const note = h("textarea", { rows: "2", "aria-label": `Motif pour ${x.claim_id}`, placeholder: "Motif de la decision (obligatoire)" });
+  const msg = h("p", { class: "form-error", role: "alert", hidden: true });
+  const act = (action) => async () => {
+    msg.hidden = true;
+    const r = await fetch(`/api/review/${x.id}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, note: note.value }),
+    });
+    if (!r.ok) {
+      msg.textContent = (await r.json()).detail || "Action refusee.";
+      msg.hidden = false;
+      return;
+    }
+    loadReview();
+  };
+  card.append(h("div", { class: "rv-act" }, note,
+    h("div", { class: "rv-btns" }, open,
+      h("button", { type: "button", class: "btn ok", onclick: act("approve") }, "Approuver"),
+      h("button", { type: "button", class: "btn danger", onclick: act("refuse") }, "Refuser"),
+      h("button", { type: "button", class: "btn neutral", onclick: act("more_info") }, "Demander des pieces"))), msg);
+  return card;
+}
+
+async function openReview(x) {
+  startRun("File de revue", x.title, x.claim_id, null);
+  const r = await fetch(`/api/review/${x.id}`);
+  if (!r.ok) { $("detail").replaceChildren(h("p", {}, "Dossier introuvable.")); return; }
+  showTrace(await r.json());
+  showStep(STEPS.length - 1);
+}
+
+$("clear-queue").addEventListener("click", async () => {
+  if (!confirm("Vider la file de revue (dossiers en attente et traites) ?")) return;
+  await fetch("/api/review", { method: "DELETE" });
+  loadReview();
+});
+
 loadDemos();
+loadPolicies();
+refreshQueueCount();
+route();

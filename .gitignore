@@ -24,3 +24,6 @@ participants-email-list*.txt
 # YOLO dataset built from VehiDE (scripts/vehide_to_yolo.py) and training runs
 data/vehide/yolo/
 runs/
+
+# web demo: uploads and review queue
+results/web/
