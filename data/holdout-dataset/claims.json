@@ -1,0 +1,227 @@
+[
+  {
+    "claim_id": "CLM-HO-01",
+    "policy_id": "POL-HO-001",
+    "declared_at": "2026-11-04T10:15:00Z",
+    "incident": { "date": "2026-11-03", "type": "collision", "description": "Accrochage de la portiere avant droite contre un poteau en sortant d'un parking." },
+    "estimated_amount_eur": 1420,
+    "attachments": ["images/right-front-door.svg", "estimates/devis-ho-01.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-02",
+    "policy_id": "POL-HO-002",
+    "declared_at": "2026-11-10T18:40:00Z",
+    "incident": { "date": "2026-11-10", "type": "collision", "description": "Vehicule percute a l'arriere par un tiers a un feu rouge." },
+    "estimated_amount_eur": 2680,
+    "attachments": ["images/rear-bumper.svg", "estimates/devis-ho-02.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-03",
+    "policy_id": "POL-HO-004",
+    "declared_at": "2026-11-14T09:05:00Z",
+    "incident": { "date": "2026-11-14", "type": "collision", "description": "Choc frontal a faible vitesse contre un muret, capot enfonce." },
+    "estimated_amount_eur": 3150,
+    "attachments": ["images/hood.svg", "estimates/devis-ho-03.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-04",
+    "policy_id": "POL-HO-009",
+    "declared_at": "2026-11-18T21:30:00Z",
+    "incident": { "date": "2026-11-18", "type": "collision", "description": "Collision frontale dans un carrefour, avant du vehicule fortement endommage, constat amiable signe." },
+    "estimated_amount_eur": 7840,
+    "attachments": ["images/front-severe.svg", "estimates/devis-ho-04.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-05",
+    "policy_id": "POL-HO-002",
+    "declared_at": "2026-11-22T08:20:00Z",
+    "incident": { "date": "2026-11-21", "type": "collision", "description": "Choc lateral sur la portiere avant gauche lors d'une manoeuvre." },
+    "estimated_amount_eur": 2000,
+    "attachments": ["images/left-front-door.svg", "estimates/devis-ho-05.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-06",
+    "policy_id": "POL-HO-001",
+    "declared_at": "2026-10-31T11:00:00Z",
+    "incident": { "date": "2026-10-30", "type": "collision", "description": "Portiere avant droite heurtee par un chariot sur un parking de supermarche." },
+    "estimated_amount_eur": 1960,
+    "attachments": ["images/right-front-door.svg", "estimates/devis-ho-06.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-07",
+    "policy_id": "POL-HO-007",
+    "declared_at": "2026-11-25T16:45:00Z",
+    "incident": { "date": "2026-11-25", "type": "collision", "description": "Leger contact a l'arriere en marche arriere, rayure sur le pare-chocs." },
+    "estimated_amount_eur": 680,
+    "attachments": ["images/rear-bumper-scratch.svg", "estimates/devis-ho-07.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-08",
+    "policy_id": "POL-HO-006",
+    "declared_at": "2026-11-28T13:10:00Z",
+    "incident": { "date": "2026-11-28", "type": "collision", "description": "Portiere avant gauche enfoncee par un vehicule qui reculait." },
+    "estimated_amount_eur": 1240,
+    "attachments": ["images/left-front-door.svg", "estimates/devis-ho-08.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-09",
+    "policy_id": "POL-HO-001",
+    "declared_at": "2026-11-09T07:50:00Z",
+    "incident": { "date": "2026-11-08", "type": "mechanical_failure", "description": "Panne de la boite de vitesses sur autoroute, sans aucun choc." },
+    "estimated_amount_eur": 2900,
+    "attachments": ["estimates/devis-ho-09.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-10",
+    "policy_id": "POL-HO-009",
+    "declared_at": "2026-12-03T10:30:00Z",
+    "incident": { "date": "2026-12-02", "type": "mechanical_failure", "description": "Moteur hors service apres une surchauffe, aucun accident." },
+    "estimated_amount_eur": 4350,
+    "attachments": ["estimates/devis-ho-10.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-11",
+    "policy_id": "POL-HO-005",
+    "declared_at": "2026-12-03T17:00:00Z",
+    "incident": { "date": "2026-12-03", "type": "collision", "description": "Impact sur la portiere avant gauche contre une borne." },
+    "estimated_amount_eur": 1780,
+    "attachments": ["images/left-front-door.svg", "estimates/devis-ho-11.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-12",
+    "policy_id": "POL-HO-006",
+    "declared_at": "2026-11-13T09:00:00Z",
+    "incident": { "date": "2026-11-12", "type": "collision", "description": "Choc a l'arriere dans un embouteillage." },
+    "estimated_amount_eur": 1300,
+    "attachments": ["images/rear-bumper.svg", "estimates/devis-ho-12.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-13",
+    "policy_id": "POL-HO-003",
+    "declared_at": "2026-11-17T12:00:00Z",
+    "incident": { "date": "2026-11-16", "type": "collision", "description": "Portiere avant droite abimee contre un pilier de parking." },
+    "estimated_amount_eur": 2050,
+    "attachments": ["images/right-front-door.svg", "estimates/devis-ho-13.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-14",
+    "policy_id": "POL-HO-002",
+    "declared_at": "2026-11-19T15:30:00Z",
+    "incident": { "date": "2026-11-19", "type": "collision", "description": "Choc a l'arriere en marche arriere contre un poteau." },
+    "estimated_amount_eur": 1500,
+    "attachments": ["images/rear-bumper.svg"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-15",
+    "policy_id": "POL-HO-001",
+    "declared_at": "2026-11-21T10:00:00Z",
+    "incident": { "date": "2026-11-20", "type": "collision", "description": "Rayure profonde sur la portiere avant droite." },
+    "estimated_amount_eur": 1100,
+    "attachments": ["images/right-front-door.svg", "estimates/devis-ho-15.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-16",
+    "policy_id": "POL-HO-002",
+    "declared_at": "2026-11-23T14:20:00Z",
+    "incident": { "date": "2026-11-22", "type": "collision", "description": "Choc frontal leger, capot deforme." },
+    "estimated_amount_eur": 2600,
+    "attachments": ["images/hood.svg", "estimates/devis-ho-16.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-17",
+    "policy_id": "POL-HO-009",
+    "declared_at": "2026-11-22T19:00:00Z",
+    "incident": { "date": "2026-11-22", "type": "collision", "description": "" },
+    "estimated_amount_eur": 2480,
+    "attachments": ["images/hood.svg", "estimates/devis-ho-17.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-18",
+    "policy_id": "POL-HO-999",
+    "declared_at": "2026-11-28T09:40:00Z",
+    "incident": { "date": "2026-11-27", "type": "collision", "description": "Impact sur la portiere avant gauche lors d'un stationnement." },
+    "estimated_amount_eur": 1590,
+    "attachments": ["images/left-front-door.svg", "estimates/devis-ho-18.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-19",
+    "policy_id": "POL-HO-002",
+    "declared_at": "2026-11-24T08:00:00Z",
+    "incident": { "date": "2026-11-23", "type": "collision", "description": "Pare-chocs arriere endommage par un vehicule qui manoeuvrait." },
+    "estimated_amount_eur": 1870,
+    "attachments": ["estimates/devis-ho-19.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-20",
+    "policy_id": "POL-HO-001",
+    "declared_at": "2026-11-25T08:30:00Z",
+    "incident": { "date": "2026-11-24", "type": "collision", "description": "Portiere avant droite enfoncee pendant la nuit, sans temoin." },
+    "estimated_amount_eur": 1690,
+    "attachments": ["images/right-front-door.svg", "estimates/devis-ho-20.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-21",
+    "policy_id": "POL-HO-009",
+    "declared_at": "2026-11-27T07:15:00Z",
+    "incident": { "date": "2026-11-26", "type": "collision", "description": "Choc sur la portiere avant gauche, degats tres importants selon l'assure." },
+    "estimated_amount_eur": 9400,
+    "attachments": ["images/left-front-door.svg", "estimates/devis-ho-21.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-22",
+    "policy_id": "POL-HO-001",
+    "declared_at": "2026-12-01T10:10:00Z",
+    "incident": { "date": "2026-11-30", "type": "collision", "description": "Choc a l'arriere du vehicule, percute en stationnement." },
+    "estimated_amount_eur": 3400,
+    "attachments": ["images/front-severe.svg", "estimates/devis-ho-22.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-23",
+    "policy_id": "POL-HO-002",
+    "declared_at": "2026-12-06T09:00:00Z",
+    "incident": { "date": "2026-12-05", "type": "collision", "description": "Pare-chocs arriere arrache, choc important de nuit." },
+    "estimated_amount_eur": 6800,
+    "attachments": ["images/rear-bumper.svg", "estimates/devis-ho-23.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-24",
+    "policy_id": "POL-HO-001",
+    "declared_at": "2026-12-07T08:00:00Z",
+    "incident": { "date": "2026-12-06", "type": "collision", "description": "Portiere avant droite endommagee, vehicule stationne dans la rue." },
+    "estimated_amount_eur": 5200,
+    "attachments": ["images/right-front-door.svg", "estimates/devis-ho-24.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HO-25",
+    "policy_id": "POL-HO-002",
+    "declared_at": "2026-12-02T11:30:00Z",
+    "incident": { "date": "2026-12-01", "type": "collision", "description": "Pare-chocs arriere enfonce par un vehicule en stationnement." },
+    "estimated_amount_eur": 2240,
+    "attachments": ["images/rear-bumper.svg", "estimates/devis-ho-25.txt"],
+    "reported_by": "policyholder"
+  }
+]

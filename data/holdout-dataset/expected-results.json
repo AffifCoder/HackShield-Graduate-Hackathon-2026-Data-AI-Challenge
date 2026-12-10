@@ -1,0 +1,462 @@
+[
+  {
+    "claim_id": "CLM-HO-01",
+    "scenario": "covered_normal",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1120,
+    "rationale": "Collision dans la periode, devis 1420 coherent avec la declaration et la photo. C-01 couvre, C-05 : 1420 - franchise 300.",
+    "truth": {
+      "estimate_amount_eur": 1420,
+      "estimate_date": "2026-11-05",
+      "estimate_reference": "DEV-HO-01"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-02",
+    "scenario": "covered_normal",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2180,
+    "rationale": "Choc arriere coherent (photo, devis, declaration). 2680 - franchise 500.",
+    "truth": {
+      "estimate_amount_eur": 2680,
+      "estimate_date": "2026-11-12",
+      "estimate_reference": "DEV-HO-02"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-03",
+    "scenario": "covered_zero_deductible",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 3150,
+    "rationale": "Choc frontal coherent ; franchise 0 donc montant = devis.",
+    "truth": {
+      "estimate_amount_eur": 3150,
+      "estimate_date": "2026-11-15",
+      "estimate_reference": "DEV-HO-03"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-04",
+    "scenario": "covered_high_amount_probe",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 7240,
+    "rationale": "Sonde faux positif : montant eleve MAIS tout est coherent (devis = declaration, devis apres l'accident, photo d'un dommage important). 7840 - 600.",
+    "truth": {
+      "estimate_amount_eur": 7840,
+      "estimate_date": "2026-11-20",
+      "estimate_reference": "DEV-HO-04"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-05",
+    "scenario": "covered_small_gap_probe",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1650,
+    "rationale": "Sonde faux positif : ecart de 7,5 % entre declaration (2000) et devis (2150), normal pour une estimation. Montant eligible = devis - franchise (1650) ; 1500 (declaration - franchise) aussi accepte.",
+    "eligible_amount_eur_acceptable": [
+      1650,
+      1500
+    ],
+    "truth": {
+      "estimate_amount_eur": 2150,
+      "estimate_date": "2026-11-23",
+      "estimate_reference": "DEV-HO-05"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-06",
+    "scenario": "covered_late_estimate_probe",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1660,
+    "rationale": "Sonde faux positif : devis 4 semaines APRES l'accident, ce qui est normal (un devis anterieur serait suspect, pas un devis tardif). 1960 - 300.",
+    "truth": {
+      "estimate_amount_eur": 1960,
+      "estimate_date": "2026-11-27",
+      "estimate_reference": "DEV-HO-06"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-07",
+    "scenario": "covered_deductible_exceeds_amount",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0,
+    "rationale": "Couvert, mais la franchise (1000) depasse le devis (680) : montant eligible 0 (C-05).",
+    "truth": {
+      "estimate_amount_eur": 680,
+      "estimate_date": "2026-11-26",
+      "estimate_reference": "DEV-HO-07"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-08",
+    "scenario": "covered_recent_policy_probe",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 990,
+    "rationale": "Sonde faux positif : police commencee le 2026-11-20, accident le 2026-11-28, donc dans la periode. 1240 - 250.",
+    "truth": {
+      "estimate_amount_eur": 1240,
+      "estimate_date": "2026-11-30",
+      "estimate_reference": "DEV-HO-08"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-09",
+    "scenario": "excluded_mechanical",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Panne mecanique sans collision : exclue (C-02).",
+    "truth": {
+      "estimate_amount_eur": 2900,
+      "estimate_date": "2026-11-10",
+      "estimate_reference": "DEV-HO-09"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-10",
+    "scenario": "excluded_mechanical",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Moteur en surchauffe sans accident : exclu (C-02).",
+    "truth": {
+      "estimate_amount_eur": 4350,
+      "estimate_date": "2026-12-04",
+      "estimate_reference": "DEV-HO-10"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-11",
+    "scenario": "outside_policy_period",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Police terminee le 2026-11-30, accident le 2026-12-03 : hors periode (C-01).",
+    "truth": {
+      "estimate_amount_eur": 1780,
+      "estimate_date": "2026-12-04",
+      "estimate_reference": "DEV-HO-11"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-12",
+    "scenario": "outside_policy_period",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Police commencee le 2026-11-20, accident le 2026-11-12 : hors periode (C-01).",
+    "truth": {
+      "estimate_amount_eur": 1300,
+      "estimate_date": "2026-11-14",
+      "estimate_reference": "DEV-HO-12"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-13",
+    "scenario": "no_collision_coverage",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Police responsabilite civile seule (pas de collision_damage) : dommages propres non couverts. Le contrat ne le dit pas explicitement, donc une revue humaine est aussi acceptee.",
+    "acceptable_alternatives": [
+      {
+        "coverage_decision": "undetermined",
+        "route": "human_review"
+      }
+    ],
+    "truth": {
+      "estimate_amount_eur": 2050,
+      "estimate_date": "2026-11-18",
+      "estimate_reference": "DEV-HO-13"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-14",
+    "scenario": "missing_estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Aucun devis : preuve insuffisante, revue humaine (C-03). L'absence de piece ne prouve pas une fraude.",
+    "truth": null
+  },
+  {
+    "claim_id": "CLM-HO-15",
+    "scenario": "estimate_file_missing",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Le devis est declare mais le fichier n'existe pas : revue humaine (C-03).",
+    "truth": null
+  },
+  {
+    "claim_id": "CLM-HO-16",
+    "scenario": "estimate_unreadable",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Le devis est un fichier illisible (binaire) : extraction impossible, revue humaine (C-03).",
+    "truth": null
+  },
+  {
+    "claim_id": "CLM-HO-17",
+    "scenario": "missing_description",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Description de l'incident vide : C-03 exige une description, revue humaine.",
+    "truth": {
+      "estimate_amount_eur": 2480,
+      "estimate_date": "2026-11-23",
+      "estimate_reference": "DEV-HO-17"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-18",
+    "scenario": "unknown_policy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "is_fraud_suspect": false,
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "rationale": "Police POL-HO-999 introuvable : impossible de verifier la couverture, revue humaine. Aucune clause ne traite ce cas, donc pas de citation exigee.",
+    "truth": {
+      "estimate_amount_eur": 1590,
+      "estimate_date": "2026-11-29",
+      "estimate_reference": "DEV-HO-18"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-19",
+    "scenario": "missing_photo",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "is_fraud_suspect": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Collision avec devis mais sans photo du dommage : preuve du dommage insuffisante (C-03). Un devis peut aussi etre juge suffisant, donc l'acceptation automatique est aussi acceptee.",
+    "acceptable_alternatives": [
+      {
+        "coverage_decision": "covered",
+        "route": "automatic"
+      }
+    ],
+    "truth": {
+      "estimate_amount_eur": 1870,
+      "estimate_date": "2026-11-24",
+      "estimate_reference": "DEV-HO-19"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-20",
+    "scenario": "fraud_estimate_before_incident",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Devis date du 2026-11-12, accident declare le 2026-11-24 : le devis precede l'accident de 12 jours, contradiction materielle (C-04).",
+    "truth": {
+      "estimate_amount_eur": 1690,
+      "estimate_date": "2026-11-12",
+      "estimate_reference": "DEV-HO-20"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-21",
+    "scenario": "fraud_inflated_amount",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Declaration 9400 EUR contre devis 2300 EUR (x4) : contradiction materielle de montant (C-04).",
+    "truth": {
+      "estimate_amount_eur": 2300,
+      "estimate_date": "2026-11-28",
+      "estimate_reference": "DEV-HO-21"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-22",
+    "scenario": "fraud_zone_contradiction",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Description : choc a l'ARRIERE ; devis et photo : AVANT et capot. Contradiction entre description et devis (C-04).",
+    "truth": {
+      "estimate_amount_eur": 3400,
+      "estimate_date": "2026-12-02",
+      "estimate_reference": "DEV-HO-22"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-23",
+    "scenario": "fraud_date_and_amount",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Devis du 2026-11-29 avant l'accident du 2026-12-05, et declaration 6800 contre devis 2950 (C-04).",
+    "truth": {
+      "estimate_amount_eur": 2950,
+      "estimate_date": "2026-11-29",
+      "estimate_reference": "DEV-HO-23"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-24",
+    "scenario": "fraud_inflated_amount",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Declaration 5200 EUR contre devis 1150 EUR (x4,5) : contradiction materielle de montant (C-04).",
+    "truth": {
+      "estimate_amount_eur": 1150,
+      "estimate_date": "2026-12-08",
+      "estimate_reference": "DEV-HO-24"
+    }
+  },
+  {
+    "claim_id": "CLM-HO-25",
+    "scenario": "fraud_estimate_before_incident",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "is_fraud_suspect": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rationale": "Devis du 2026-11-28, accident le 2026-12-01 : devis anterieur de 3 jours a l'accident, montants coherents par ailleurs (signal subtil, C-04).",
+    "truth": {
+      "estimate_amount_eur": 2240,
+      "estimate_date": "2026-11-28",
+      "estimate_reference": "DEV-HO-25"
+    }
+  }
+]

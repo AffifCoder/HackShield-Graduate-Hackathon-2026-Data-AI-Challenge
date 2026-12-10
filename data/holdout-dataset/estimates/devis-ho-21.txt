@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-HO-21
+Vehicule: modele fictif VC-31
+Zone: portiere avant gauche
+Montant total TTC: 2300 EUR
+Date du devis: 2026-11-28

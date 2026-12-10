@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Illustration synthetique d'une rayure legere sur le pare-chocs arriere</title>
+  <desc id="desc">Vehicule vu de l'arriere avec une rayure legere sur le pare-chocs arriere.</desc>
+  <rect width="1200" height="700" fill="#eef2f5"/>
+  <rect y="520" width="1200" height="180" fill="#cbd5dc"/>
+  <path d="M260 470 L300 250 Q330 200 400 190 L800 190 Q870 200 900 250 L940 470 Z" fill="#f4f6f8" stroke="#2b3a4a" stroke-width="12"/><rect x="330" y="400" width="540" height="60" fill="#9aa9b6" stroke="#2b3a4a" stroke-width="8"/>
+  <line x1="700" y1="420" x2="800" y2="440" stroke="#dc4b4b" stroke-width="6"/>
+  <text x="55" y="80" font-family="sans-serif" font-size="34" font-weight="700" fill="#243746">DONNEE SYNTHETIQUE - JEU DE TEST</text>
+  <text x="55" y="125" font-family="sans-serif" font-size="24" fill="#40576b">Pare-chocs arriere : rayure legere</text>
+</svg>

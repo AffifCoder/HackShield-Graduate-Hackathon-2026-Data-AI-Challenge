@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-HO-04
+Vehicule: modele fictif VC-14
+Zone: pare-chocs avant et capot
+Montant total TTC: 7 840 EUR
+Date du devis: 2026-11-20

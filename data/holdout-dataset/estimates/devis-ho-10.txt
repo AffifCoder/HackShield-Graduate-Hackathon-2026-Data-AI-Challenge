@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-HO-10
+Vehicule: modele fictif VC-20
+Zone: moteur
+Montant total TTC: 4350 EUR
+Date du devis: 2026-12-04

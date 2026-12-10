@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-HO-05
+Vehicule: modele fictif VC-15
+Zone: portiere avant gauche
+Montant total TTC: 2150 EUR
+Date du devis: 2026-11-23

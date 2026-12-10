@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-HO-02
+Vehicule: modele fictif VC-12
+Zone: pare-chocs arriere
+Montant total TTC: 2 680,00 EUR
+Date du devis: 2026-11-12

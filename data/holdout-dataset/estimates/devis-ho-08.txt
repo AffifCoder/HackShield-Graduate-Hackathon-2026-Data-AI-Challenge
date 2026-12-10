@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-HO-08
+Vehicule: modele fictif VC-18
+Zone: portiere avant gauche
+Montant total TTC: 1240 EUR
+Date du devis: 2026-11-30

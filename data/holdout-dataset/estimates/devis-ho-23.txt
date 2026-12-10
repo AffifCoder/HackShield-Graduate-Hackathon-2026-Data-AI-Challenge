@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-HO-23
+Vehicule: modele fictif VC-33
+Zone: pare-chocs arriere
+Montant total TTC: 2950 EUR
+Date du devis: 2026-11-29
