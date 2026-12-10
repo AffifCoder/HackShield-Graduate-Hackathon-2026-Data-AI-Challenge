@@ -202,38 +202,48 @@ Temps : ~130 ms par recherche avec les modèles chargés (chargement ~30 s une f
 
 **Second avis** : une décision automatique dont la clause de garantie (C-01 ou C-02) n'est pas dans le top-3 de la recherche hybride part chez un gestionnaire (`clause_retrieval_mismatch`, C-03). Coût mesuré : avec le contrat de 30 clauses, **deux dossiers holdout honnêtes** (`CLM-HO-02`, `CLM-V2-01`) seraient envoyés en revue au lieu d'être payés automatiquement — une fausse alerte **sûre** (aucun paiement à tort). Avec le contrat du kit (5 clauses), aucune décision ne change sur les 4 cas du kit, les deux holdouts et la démo audio ; les 13 démos de l'application gardent leur résultat attendu.
 
-![Étape 6 de l'application : les clauses du contrat de 30 clauses classées pour un dossier collision](docs/screenshots/05-recherche-clauses.png)
+![Étape 6 de l'application : les 30 clauses du contrat classées pour le dossier de la citadine](docs/screenshots/05-recherche-clauses.png)
 
-*Étape 6 dans l'application : C-01 « Dommages de collision » arrive en tête, l'arbitre la cite, le second avis confirme.*
+*Étape 6 pour le dossier honnête de la citadine (voir « Application web ») : la recherche place « Vandalisme » en tête, trompée par « arraché » et « frotté », et « Dommages de collision » (C-01) en deuxième. L'arbitre cite C-01 ; elle est dans les 3 premières, donc le second avis confirme. Exemple réel d'un classement imparfait sans conséquence sur la décision.*
 
 ### Application web
 
 `python -m vericlaim serve`, puis http://127.0.0.1:8000. 13 dossiers de démonstration classés (sinistres normaux, contradictions et fraude, refus, pièces manquantes) donnent tous le résultat attendu ; un dossier déposé par le formulaire suit le même pipeline. Chaque étape est cliquable, chaque citation renvoie à sa preuve ou à sa clause, les dossiers non décidés automatiquement arrivent dans la file de revue, où le gestionnaire tranche avec un motif écrit (un dossier ne peut pas être tranché deux fois). Les photos affichent les contours du modèle de dommages, avec une légende (type, confiance, part de la photo) et un lien vers la photo d'origine. Avertissement permanent : prototype sur données synthétiques, aucune décision d'assurance réelle.
 
 
-![Onglet « Le système instruit » : un dossier honnête suit les 7 étapes et finit couvert à 900 €](docs/screenshots/01-instruction-couvert.png)
+Les captures suivent **une seule voiture**, la citadine de la photo ci-dessus, dans deux scénarios déclarés par le formulaire de l'application.
 
-*Onglet 2. Dossier CLM-AUD-01 (accident honnête, appel cohérent) : sept étapes vertes, couvert à 900 € (devis 1 200 € − franchise 300 €), décision qui cite C-01, C-05 et ses preuves.*
+**Scénario 1 : déclaration honnête.** Formulaire, photo, devis synthétique de 1 650 €.
 
-![Agent Appel : les répliques de l'assuré sont retenues, celles du conseiller ignorées](docs/screenshots/02-agent-appel.png)
+![Onglet « L'assuré déclare » : formulaire avec la photo et le devis](docs/screenshots/06-declaration.png)
 
-*Étape 2, agent Appel : seules les répliques de l'assuré deviennent des preuves (zone, date, montant).*
+*Onglet 1 : l'assuré décrit le choc (« pare-chocs avant arraché et rayé, aile enfoncée ») et joint la photo et le devis.*
+
+![Étape 2, agent Photos : contours du modèle et preuve produite](docs/screenshots/02-agent-photos.png)
+
+*Étape 2, agent Photos : le modèle local trace les dommages sur la photo et produit une preuve citable (types, confiances, gravité estimée).*
+
+![Onglet « Le système instruit » : les 7 étapes et la décision couvert à 1 350 €](docs/screenshots/01-instruction-couvert.png)
+
+*Onglet 2 : sept étapes vertes, couvert, 1 350 € (devis 1 650 € − franchise 300 €), décision qui cite C-01, C-05 et ses preuves.*
+
+**Scénario 2 : même voiture, même photo, même devis, mais au téléphone l'assuré dit avoir été « percuté par derrière ».**
+
+![Agent Appel : l'assuré situe le dommage à l'arrière](docs/screenshots/02-agent-appel.png)
+
+*Étape 2, agent Appel : seules les répliques de l'assuré deviennent des preuves ; la zone citée est « arrière ».*
 
 ![Étape 4 : l'appel contredit le dossier écrit](docs/screenshots/03-controles.png)
 
-*Dossier CLM-AUD-02 : au téléphone, l'assuré cite l'autre côté du véhicule. Le contrôle « Appel et dossier écrit » le signale.*
+*Étape 4 : le formulaire et le devis parlent de l'avant, l'appel de l'arrière. Le contrôle « Appel et dossier écrit » le signale.*
 
 ![Étape 7 : revue fraude, sans accusation, avec les preuves citées](docs/screenshots/04-decision-revue-fraude.png)
 
-*Même dossier, étape 7 : indéterminé, revue fraude (clause C-04). Le texte précise qu'un signal n'est pas une preuve de fraude.*
-
-![Onglet « L'assuré déclare » : formulaire avec photo et devis](docs/screenshots/06-declaration.png)
-
-*Onglet 1 : déclaration avec la photo ci-dessus et un devis synthétique de 1 650 €. Résultat : couvert, 1 350 € après franchise de 300 €, contours du modèle affichés sur la photo.*
+*Étape 7 : indéterminé, revue fraude (clause C-04). Le texte précise qu'un signal n'est pas une preuve de fraude.*
 
 ![Onglet « Le gestionnaire revoit » : file de revue](docs/screenshots/08-file-de-revue.png)
 
-*Onglet 3 : le dossier CLM-AUD-02 attend un gestionnaire, qui approuve, refuse ou demande des pièces avec un motif écrit obligatoire.*
+*Onglet 3 : le dossier attend un gestionnaire, qui approuve, refuse ou demande des pièces avec un motif écrit obligatoire.*
 
 ### Évaluation vision Gemini sur VehiDE (historique)
 
