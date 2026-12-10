@@ -147,6 +147,7 @@ Seuls les chiffres « première exécution » sont indépendants. Les chiffres �
 Sur les deux jeux, à chaque exécution : extraction exacte des champs du devis **96/96** (montant, date, référence, y compris `2 680,00 EUR` et `15/11/2026`), citations valides **100 %**, montant éligible correct sur tous les dossiers couverts, latence ~3–20 ms par dossier, coût 0.
 
 **Ce que le holdout 1 a révélé, et les corrections** (commit `fix(rules)`, chacune couverte par `tests/test_contract_rules.py` sur ses propres dossiers) :
+
 1. description vide acceptée automatiquement → revue humaine (C-03 exige une description) ;
 2. zone déclarée jamais comparée au devis ni aux photos (« choc à l'arrière », devis « pare-chocs avant ») → signal `zone_contradiction` ;
 3. devis antérieur à l'incident ou montant déclaré > 1,5 × le devis : signal détecté mais score < 0,60, donc revue humaine au lieu de revue fraude → ces **contradictions matérielles** envoient en revue fraude à elles seules, comme l'exige C-04 (« require a fraud review »), sans jamais être présentées comme une preuve ;
