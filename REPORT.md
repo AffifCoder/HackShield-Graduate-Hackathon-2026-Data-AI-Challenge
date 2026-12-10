@@ -181,9 +181,9 @@ Lecture : le modèle est **fiable sur les dommages nets** (vitre brisée, pièce
 
 Comparaison avec l'évaluation Gemini ci-dessous : Gemini a été mesuré sur 30 photos (quota gratuit), à 1,5–4 s par photo et avec une clé API ; le modèle local est mesuré sur 1 372 photos, à ~15 ms, hors ligne et sans coût. Les deux mesures ne portent pas sur la même tâche (gravité et boîte pour Gemini, type et contour pour YOLO).
 
-![Photo de test VehiDE analysée par le modèle local : pare-chocs avant arraché, rayures, fissure et perforation détourées](docs/screenshots/07-photo-contours.jpg)
+![Photo de test VehiDE analysée par le modèle local : avant gauche d'une citadine, pare-chocs arraché, aile enfoncée](docs/screenshots/07-photo-contours.jpg)
 
-*Sortie du modèle sur une photo du test (jamais vue à l'entraînement) : rayure 74 %, fissure 74 %, perforation 56 % (grille d'antibrouillard arrachée) ; gravité estimée : importante. Aucune plaque dans le cadre ; le tampon de l'expert (e-mail, plaque) est flouté, comme l'exige DATASETS.md.*
+*Sortie du modèle sur une photo du test (jamais vue à l'entraînement) : rayure 71 %, bosse 46 % sur l'aile, perforation et pièce manquante 55 % sur la grille d'antibrouillard arrachée ; gravité estimée : importante. La plaque, le tampon de l'expert (e-mail, plaque) et une personne à l'arrière-plan sont floutés, comme l'exige DATASETS.md.*
 
 ### Recherche de clauses (RAG) et second avis
 
