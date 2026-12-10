@@ -1,0 +1,2057 @@
+{
+  "date_utc": "2026-12-10T18:48:20+00:00",
+  "contract": "data\\contract-v2\\auto-policy-extended.md",
+  "clauses": 30,
+  "models": [
+    "BAAI/bge-m3",
+    "BAAI/bge-reranker-v2-m3"
+  ],
+  "metrics": {
+    "bm25": {
+      "questions": {
+        "n": 30,
+        "top1": 0.367,
+        "top1_lenient": 0.467,
+        "top3": 0.6,
+        "mrr": 0.515
+      },
+      "holdout": {
+        "n": 35,
+        "top1": 0.057,
+        "top1_lenient": 0.057,
+        "top3": 0.714,
+        "mrr": 0.341
+      },
+      "all": {
+        "n": 65,
+        "top1": 0.2,
+        "top1_lenient": 0.246,
+        "top3": 0.662,
+        "mrr": 0.421
+      },
+      "ms_median": 1.0
+    },
+    "hybrid": {
+      "questions": {
+        "n": 30,
+        "top1": 0.8,
+        "top1_lenient": 0.8,
+        "top3": 0.867,
+        "mrr": 0.851
+      },
+      "holdout": {
+        "n": 35,
+        "top1": 0.657,
+        "top1_lenient": 0.657,
+        "top3": 0.943,
+        "mrr": 0.8
+      },
+      "all": {
+        "n": 65,
+        "top1": 0.723,
+        "top1_lenient": 0.723,
+        "top3": 0.908,
+        "mrr": 0.824
+      },
+      "ms_median": 133.3
+    }
+  },
+  "per_question": {
+    "bm25": [
+      {
+        "set": "questions",
+        "id": "R-01",
+        "query": "On a forcé la portière pendant la nuit et la voiture a disparu du parking.",
+        "expected": "C-06",
+        "acceptable": [],
+        "rank": 8,
+        "first": "C-18",
+        "top3": [
+          "C-18",
+          "C-27",
+          "C-01"
+        ],
+        "ms": 2.0
+      },
+      {
+        "set": "questions",
+        "id": "R-02",
+        "query": "Un gravillon projeté par un camion a fendu le pare-brise sur l'autoroute.",
+        "expected": "C-08",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-08",
+        "top3": [
+          "C-08",
+          "C-01",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-03",
+        "query": "Quelqu'un a griffé toute la carrosserie avec une clé et cassé le rétroviseur, je ne sais pas qui.",
+        "expected": "C-09",
+        "acceptable": [
+          "C-14"
+        ],
+        "rank": 1,
+        "first": "C-09",
+        "top3": [
+          "C-09",
+          "C-25",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-04",
+        "query": "Le moteur a pris feu après un problème de fils électriques, la voiture est détruite.",
+        "expected": "C-10",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-10",
+        "top3": [
+          "C-10",
+          "C-20",
+          "C-14"
+        ],
+        "ms": 1.4
+      },
+      {
+        "set": "questions",
+        "id": "R-05",
+        "query": "La rivière a débordé et l'eau est montée jusqu'aux sièges ; la commune a été déclarée sinistrée.",
+        "expected": "C-11",
+        "acceptable": [],
+        "rank": 12,
+        "first": "C-17",
+        "top3": [
+          "C-17",
+          "C-04",
+          "C-01"
+        ],
+        "ms": 1.1
+      },
+      {
+        "set": "questions",
+        "id": "R-06",
+        "query": "Pendant l'orage, des grêlons ont cabossé le capot et le toit.",
+        "expected": "C-12",
+        "acceptable": [],
+        "rank": 14,
+        "first": "C-18",
+        "top3": [
+          "C-18",
+          "C-08",
+          "C-27"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-07",
+        "query": "Un sanglier a surgi de la forêt et je l'ai percuté de face.",
+        "expected": "C-13",
+        "acceptable": [
+          "C-01"
+        ],
+        "rank": 13,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-02",
+          "C-03"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-08",
+        "query": "En sortant du supermarché, l'aile était enfoncée et l'auteur était parti sans laisser de mot.",
+        "expected": "C-14",
+        "acceptable": [],
+        "rank": 15,
+        "first": "C-12",
+        "top3": [
+          "C-12",
+          "C-22",
+          "C-01"
+        ],
+        "ms": 1.1
+      },
+      {
+        "set": "questions",
+        "id": "R-09",
+        "query": "J'ai embouti l'arrière de la voiture devant moi au feu rouge.",
+        "expected": "C-01",
+        "acceptable": [
+          "C-15"
+        ],
+        "rank": 2,
+        "first": "C-08",
+        "top3": [
+          "C-08",
+          "C-01",
+          "C-02"
+        ],
+        "ms": 1.2
+      },
+      {
+        "set": "questions",
+        "id": "R-10",
+        "query": "Le moteur a lâché sur la route alors qu'il n'y avait eu aucun choc.",
+        "expected": "C-02",
+        "acceptable": [
+          "C-17"
+        ],
+        "rank": 3,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-01",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-11",
+        "query": "Ma voiture ne démarrait plus et j'ai dû la faire tracter jusqu'au garage.",
+        "expected": "C-17",
+        "acceptable": [
+          "C-02"
+        ],
+        "rank": 1,
+        "first": "C-17",
+        "top3": [
+          "C-17",
+          "C-01",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-12",
+        "query": "Pendant que ma voiture est au garage après l'accident, il me faut un véhicule pour aller travailler.",
+        "expected": "C-18",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-17",
+        "top3": [
+          "C-17",
+          "C-18",
+          "C-16"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-13",
+        "query": "On a brisé la vitre et volé mon ordinateur portable posé sur le siège.",
+        "expected": "C-19",
+        "acceptable": [
+          "C-08",
+          "C-07"
+        ],
+        "rank": 2,
+        "first": "C-08",
+        "top3": [
+          "C-08",
+          "C-19",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-14",
+        "query": "J'ai égaré mes clés de voiture pendant une randonnée.",
+        "expected": "C-20",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-20",
+        "top3": [
+          "C-20",
+          "C-18",
+          "C-27"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-15",
+        "query": "J'ai mis du gazole dans une voiture qui roule à l'essence.",
+        "expected": "C-21",
+        "acceptable": [
+          "C-17"
+        ],
+        "rank": 21,
+        "first": "C-18",
+        "top3": [
+          "C-18",
+          "C-01",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-16",
+        "query": "Le conducteur avait bu plusieurs verres avant l'accident ; le contrôle de la police était positif.",
+        "expected": "C-22",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-16",
+        "top3": [
+          "C-16",
+          "C-22",
+          "C-06"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-17",
+        "query": "Mon fils de 16 ans a pris la voiture sans avoir le droit de conduire et a heurté un mur.",
+        "expected": "C-23",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-23",
+        "top3": [
+          "C-23",
+          "C-20",
+          "C-14"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-18",
+        "query": "Les dégâts sont arrivés pendant une journée de pilotage sur piste.",
+        "expected": "C-24",
+        "acceptable": [],
+        "rank": 25,
+        "first": "C-18",
+        "top3": [
+          "C-18",
+          "C-27",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-19",
+        "query": "Les pneus étaient lisses et les plaquettes finies ; le garagiste parle d'usure normale.",
+        "expected": "C-25",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-25",
+        "top3": [
+          "C-25",
+          "C-09",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-20",
+        "query": "L'assuré a lui-même mis le feu à son véhicule pour toucher l'argent.",
+        "expected": "C-26",
+        "acceptable": [
+          "C-04"
+        ],
+        "rank": 2,
+        "first": "C-18",
+        "top3": [
+          "C-18",
+          "C-26",
+          "C-29"
+        ],
+        "ms": 1.5
+      },
+      {
+        "set": "questions",
+        "id": "R-21",
+        "query": "J'utilisais la voiture pour livrer des repas le soir, ce n'était pas prévu dans mon contrat.",
+        "expected": "C-27",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-16",
+        "top3": [
+          "C-16",
+          "C-27",
+          "C-12"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-22",
+        "query": "Les voleurs ont arraché l'écran du tableau de bord et les jantes.",
+        "expected": "C-07",
+        "acceptable": [
+          "C-06"
+        ],
+        "rank": 1,
+        "first": "C-07",
+        "top3": [
+          "C-07",
+          "C-09",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-23",
+        "query": "Je n'ai encore ni photo ni devis à vous envoyer.",
+        "expected": "C-03",
+        "acceptable": [],
+        "rank": 4,
+        "first": "C-04",
+        "top3": [
+          "C-04",
+          "C-01",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-24",
+        "query": "Combien vais-je payer de ma poche sur la réparation ?",
+        "expected": "C-05",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-05",
+        "top3": [
+          "C-05",
+          "C-04",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-25",
+        "query": "L'assureur veut faire examiner la voiture par un spécialiste avant les travaux.",
+        "expected": "C-29",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-29",
+        "top3": [
+          "C-29",
+          "C-01",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-26",
+        "query": "Je déclare l'accident seulement maintenant, trois semaines après.",
+        "expected": "C-28",
+        "acceptable": [],
+        "rank": 5,
+        "first": "C-27",
+        "top3": [
+          "C-27",
+          "C-16",
+          "C-17"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-27",
+        "query": "La réparation coûte plus cher que ce que vaut la voiture.",
+        "expected": "C-30",
+        "acceptable": [],
+        "rank": 30,
+        "first": "C-05",
+        "top3": [
+          "C-05",
+          "C-04",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-28",
+        "query": "La date du devis et l'histoire racontée ne collent pas du tout.",
+        "expected": "C-04",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-04",
+        "top3": [
+          "C-04",
+          "C-01",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-29",
+        "query": "J'ai été blessé au cou lors du choc.",
+        "expected": "C-16",
+        "acceptable": [],
+        "rank": 16,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-01",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "questions",
+        "id": "R-30",
+        "query": "J'ai abîmé la clôture du voisin en reculant.",
+        "expected": "C-15",
+        "acceptable": [
+          "C-01"
+        ],
+        "rank": 15,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-02",
+          "C-03"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-01",
+        "query": "collision. Accrochage de la portiere avant droite contre un poteau en sortant d'un parking.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-02",
+        "query": "collision. Vehicule percute a l'arriere par un tiers a un feu rouge.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-03",
+        "query": "collision. Choc frontal a faible vitesse contre un muret, capot enfonce.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-02",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-04",
+        "query": "collision. Collision frontale dans un carrefour, avant du vehicule fortement endommage, constat amiable signe.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-05",
+        "query": "collision. Choc lateral sur la portiere avant gauche lors d'une manoeuvre.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-02",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-06",
+        "query": "collision. Portiere avant droite heurtee par un chariot sur un parking de supermarche.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-07",
+        "query": "collision. Leger contact a l'arriere en marche arriere, rayure sur le pare-chocs.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 4,
+        "first": "C-08",
+        "top3": [
+          "C-08",
+          "C-13",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-08",
+        "query": "collision. Portiere avant gauche enfoncee par un vehicule qui reculait.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-09",
+        "query": "panne mécanique. Panne de la boite de vitesses sur autoroute, sans aucun choc.",
+        "expected": "C-02",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-17",
+          "C-13"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-10",
+        "query": "panne mécanique. Moteur hors service apres une surchauffe, aucun accident.",
+        "expected": "C-02",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-17",
+          "C-16"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-11",
+        "query": "collision. Impact sur la portiere avant gauche contre une borne.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-12",
+        "query": "collision. Choc a l'arriere dans un embouteillage.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-02",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-13",
+        "query": "collision. Portiere avant droite abimee contre un pilier de parking.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-14",
+        "query": "collision. Choc a l'arriere en marche arriere contre un poteau.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 4,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-08",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-15",
+        "query": "collision. Rayure profonde sur la portiere avant droite.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-16",
+        "query": "collision. Choc frontal leger, capot deforme.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-02",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-17",
+        "query": "collision",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-18",
+        "query": "collision. Impact sur la portiere avant gauche lors d'un stationnement.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 4,
+        "first": "C-14",
+        "top3": [
+          "C-14",
+          "C-02",
+          "C-13"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-19",
+        "query": "collision. Pare-chocs arriere endommage par un vehicule qui manoeuvrait.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 4,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-08",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-20",
+        "query": "collision. Portiere avant droite enfoncee pendant la nuit, sans temoin.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-21",
+        "query": "collision. Choc sur la portiere avant gauche, degats tres importants selon l'assure.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-02",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-22",
+        "query": "collision. Choc a l'arriere du vehicule, percute en stationnement.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 4,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-14",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-23",
+        "query": "collision. Pare-chocs arriere arrache, choc important de nuit.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 4,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-08",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-24",
+        "query": "collision. Portiere avant droite endommagee, vehicule stationne dans la rue.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 4,
+        "first": "C-12",
+        "top3": [
+          "C-12",
+          "C-02",
+          "C-13"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-25",
+        "query": "collision. Pare-chocs arriere enfonce par un vehicule en stationnement.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 5,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-14",
+          "C-08"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-01",
+        "query": "accident. Embouti a l'avant dans un bouchon, le vehicule devant a freine.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 16,
+        "first": "C-16",
+        "top3": [
+          "C-16",
+          "C-17",
+          "C-18"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-02",
+        "query": "collision. Rear-ended at a red light, rear bumper dented.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-03",
+        "query": "collision. Choc cote passager contre une barriere de parking.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-02",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-04",
+        "query": "collision. Aile arriere droite rayee en manoeuvrant dans un garage.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-05",
+        "query": "collision",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-06",
+        "query": "collision. Percute par derriere a un stop.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-07",
+        "query": "collision. Rayure cote conducteur sur le parking du travail.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-08",
+        "query": "collision. Choc sur la portiere avant gauche contre un plot.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-02",
+          "C-01"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-09",
+        "query": "collision. Pare-chocs arriere enfonce par un vehicule qui se garait.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 4,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-08",
+          "C-02"
+        ],
+        "ms": 1.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-10",
+        "query": "collision. Impact sur la portiere avant gauche contre un poteau.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 1.1
+      }
+    ],
+    "hybrid": [
+      {
+        "set": "questions",
+        "id": "R-01",
+        "query": "On a forcé la portière pendant la nuit et la voiture a disparu du parking.",
+        "expected": "C-06",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-06",
+        "top3": [
+          "C-06",
+          "C-14",
+          "C-17"
+        ],
+        "ms": 1115.4
+      },
+      {
+        "set": "questions",
+        "id": "R-02",
+        "query": "Un gravillon projeté par un camion a fendu le pare-brise sur l'autoroute.",
+        "expected": "C-08",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-08",
+        "top3": [
+          "C-08",
+          "C-09",
+          "C-01"
+        ],
+        "ms": 143.1
+      },
+      {
+        "set": "questions",
+        "id": "R-03",
+        "query": "Quelqu'un a griffé toute la carrosserie avec une clé et cassé le rétroviseur, je ne sais pas qui.",
+        "expected": "C-09",
+        "acceptable": [
+          "C-14"
+        ],
+        "rank": 1,
+        "first": "C-09",
+        "top3": [
+          "C-09",
+          "C-07",
+          "C-03"
+        ],
+        "ms": 152.2
+      },
+      {
+        "set": "questions",
+        "id": "R-04",
+        "query": "Le moteur a pris feu après un problème de fils électriques, la voiture est détruite.",
+        "expected": "C-10",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-10",
+        "top3": [
+          "C-10",
+          "C-02",
+          "C-15"
+        ],
+        "ms": 132.2
+      },
+      {
+        "set": "questions",
+        "id": "R-05",
+        "query": "La rivière a débordé et l'eau est montée jusqu'aux sièges ; la commune a été déclarée sinistrée.",
+        "expected": "C-11",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-11",
+        "top3": [
+          "C-11",
+          "C-05",
+          "C-12"
+        ],
+        "ms": 148.2
+      },
+      {
+        "set": "questions",
+        "id": "R-06",
+        "query": "Pendant l'orage, des grêlons ont cabossé le capot et le toit.",
+        "expected": "C-12",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-12",
+        "top3": [
+          "C-12",
+          "C-08",
+          "C-11"
+        ],
+        "ms": 154.2
+      },
+      {
+        "set": "questions",
+        "id": "R-07",
+        "query": "Un sanglier a surgi de la forêt et je l'ai percuté de face.",
+        "expected": "C-13",
+        "acceptable": [
+          "C-01"
+        ],
+        "rank": 1,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-01",
+          "C-03"
+        ],
+        "ms": 130.2
+      },
+      {
+        "set": "questions",
+        "id": "R-08",
+        "query": "En sortant du supermarché, l'aile était enfoncée et l'auteur était parti sans laisser de mot.",
+        "expected": "C-14",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-14",
+        "top3": [
+          "C-14",
+          "C-09",
+          "C-22"
+        ],
+        "ms": 144.0
+      },
+      {
+        "set": "questions",
+        "id": "R-09",
+        "query": "J'ai embouti l'arrière de la voiture devant moi au feu rouge.",
+        "expected": "C-01",
+        "acceptable": [
+          "C-15"
+        ],
+        "rank": 4,
+        "first": "C-09",
+        "top3": [
+          "C-09",
+          "C-15",
+          "C-10"
+        ],
+        "ms": 126.0
+      },
+      {
+        "set": "questions",
+        "id": "R-10",
+        "query": "Le moteur a lâché sur la route alors qu'il n'y avait eu aucun choc.",
+        "expected": "C-02",
+        "acceptable": [
+          "C-17"
+        ],
+        "rank": 1,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-14",
+          "C-01"
+        ],
+        "ms": 133.3
+      },
+      {
+        "set": "questions",
+        "id": "R-11",
+        "query": "Ma voiture ne démarrait plus et j'ai dû la faire tracter jusqu'au garage.",
+        "expected": "C-17",
+        "acceptable": [
+          "C-02"
+        ],
+        "rank": 1,
+        "first": "C-17",
+        "top3": [
+          "C-17",
+          "C-18",
+          "C-02"
+        ],
+        "ms": 133.9
+      },
+      {
+        "set": "questions",
+        "id": "R-12",
+        "query": "Pendant que ma voiture est au garage après l'accident, il me faut un véhicule pour aller travailler.",
+        "expected": "C-18",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-18",
+        "top3": [
+          "C-18",
+          "C-17",
+          "C-29"
+        ],
+        "ms": 132.7
+      },
+      {
+        "set": "questions",
+        "id": "R-13",
+        "query": "On a brisé la vitre et volé mon ordinateur portable posé sur le siège.",
+        "expected": "C-19",
+        "acceptable": [
+          "C-08",
+          "C-07"
+        ],
+        "rank": 1,
+        "first": "C-19",
+        "top3": [
+          "C-19",
+          "C-08",
+          "C-06"
+        ],
+        "ms": 139.6
+      },
+      {
+        "set": "questions",
+        "id": "R-14",
+        "query": "J'ai égaré mes clés de voiture pendant une randonnée.",
+        "expected": "C-20",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-20",
+        "top3": [
+          "C-20",
+          "C-06",
+          "C-07"
+        ],
+        "ms": 123.2
+      },
+      {
+        "set": "questions",
+        "id": "R-15",
+        "query": "J'ai mis du gazole dans une voiture qui roule à l'essence.",
+        "expected": "C-21",
+        "acceptable": [
+          "C-17"
+        ],
+        "rank": 1,
+        "first": "C-21",
+        "top3": [
+          "C-21",
+          "C-09",
+          "C-18"
+        ],
+        "ms": 123.1
+      },
+      {
+        "set": "questions",
+        "id": "R-16",
+        "query": "Le conducteur avait bu plusieurs verres avant l'accident ; le contrôle de la police était positif.",
+        "expected": "C-22",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-22",
+        "top3": [
+          "C-22",
+          "C-16",
+          "C-06"
+        ],
+        "ms": 125.6
+      },
+      {
+        "set": "questions",
+        "id": "R-17",
+        "query": "Mon fils de 16 ans a pris la voiture sans avoir le droit de conduire et a heurté un mur.",
+        "expected": "C-23",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-23",
+        "top3": [
+          "C-23",
+          "C-15",
+          "C-09"
+        ],
+        "ms": 134.7
+      },
+      {
+        "set": "questions",
+        "id": "R-18",
+        "query": "Les dégâts sont arrivés pendant une journée de pilotage sur piste.",
+        "expected": "C-24",
+        "acceptable": [],
+        "rank": 10,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-02",
+          "C-09"
+        ],
+        "ms": 128.9
+      },
+      {
+        "set": "questions",
+        "id": "R-19",
+        "query": "Les pneus étaient lisses et les plaquettes finies ; le garagiste parle d'usure normale.",
+        "expected": "C-25",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-25",
+        "top3": [
+          "C-25",
+          "C-09",
+          "C-02"
+        ],
+        "ms": 133.8
+      },
+      {
+        "set": "questions",
+        "id": "R-20",
+        "query": "L'assuré a lui-même mis le feu à son véhicule pour toucher l'argent.",
+        "expected": "C-26",
+        "acceptable": [
+          "C-04"
+        ],
+        "rank": 2,
+        "first": "C-15",
+        "top3": [
+          "C-15",
+          "C-26",
+          "C-10"
+        ],
+        "ms": 122.1
+      },
+      {
+        "set": "questions",
+        "id": "R-21",
+        "query": "J'utilisais la voiture pour livrer des repas le soir, ce n'était pas prévu dans mon contrat.",
+        "expected": "C-27",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-27",
+        "top3": [
+          "C-27",
+          "C-16",
+          "C-09"
+        ],
+        "ms": 132.4
+      },
+      {
+        "set": "questions",
+        "id": "R-22",
+        "query": "Les voleurs ont arraché l'écran du tableau de bord et les jantes.",
+        "expected": "C-07",
+        "acceptable": [
+          "C-06"
+        ],
+        "rank": 1,
+        "first": "C-07",
+        "top3": [
+          "C-07",
+          "C-09",
+          "C-06"
+        ],
+        "ms": 139.0
+      },
+      {
+        "set": "questions",
+        "id": "R-23",
+        "query": "Je n'ai encore ni photo ni devis à vous envoyer.",
+        "expected": "C-03",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-03",
+        "top3": [
+          "C-03",
+          "C-04",
+          "C-09"
+        ],
+        "ms": 179.3
+      },
+      {
+        "set": "questions",
+        "id": "R-24",
+        "query": "Combien vais-je payer de ma poche sur la réparation ?",
+        "expected": "C-05",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-05",
+        "top3": [
+          "C-05",
+          "C-19",
+          "C-14"
+        ],
+        "ms": 125.0
+      },
+      {
+        "set": "questions",
+        "id": "R-25",
+        "query": "L'assureur veut faire examiner la voiture par un spécialiste avant les travaux.",
+        "expected": "C-29",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-29",
+        "top3": [
+          "C-29",
+          "C-03",
+          "C-09"
+        ],
+        "ms": 121.9
+      },
+      {
+        "set": "questions",
+        "id": "R-26",
+        "query": "Je déclare l'accident seulement maintenant, trois semaines après.",
+        "expected": "C-28",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-28",
+        "top3": [
+          "C-28",
+          "C-01",
+          "C-27"
+        ],
+        "ms": 115.7
+      },
+      {
+        "set": "questions",
+        "id": "R-27",
+        "query": "La réparation coûte plus cher que ce que vaut la voiture.",
+        "expected": "C-30",
+        "acceptable": [],
+        "rank": 12,
+        "first": "C-05",
+        "top3": [
+          "C-05",
+          "C-04",
+          "C-07"
+        ],
+        "ms": 127.7
+      },
+      {
+        "set": "questions",
+        "id": "R-28",
+        "query": "La date du devis et l'histoire racontée ne collent pas du tout.",
+        "expected": "C-04",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-04",
+        "top3": [
+          "C-04",
+          "C-03",
+          "C-01"
+        ],
+        "ms": 126.4
+      },
+      {
+        "set": "questions",
+        "id": "R-29",
+        "query": "J'ai été blessé au cou lors du choc.",
+        "expected": "C-16",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-16",
+          "C-01"
+        ],
+        "ms": 114.3
+      },
+      {
+        "set": "questions",
+        "id": "R-30",
+        "query": "J'ai abîmé la clôture du voisin en reculant.",
+        "expected": "C-15",
+        "acceptable": [
+          "C-01"
+        ],
+        "rank": 10,
+        "first": "C-09",
+        "top3": [
+          "C-09",
+          "C-14",
+          "C-01"
+        ],
+        "ms": 135.6
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-01",
+        "query": "collision. Accrochage de la portiere avant droite contre un poteau en sortant d'un parking.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-14"
+        ],
+        "ms": 135.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-02",
+        "query": "collision. Vehicule percute a l'arriere par un tiers a un feu rouge.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 4,
+        "first": "C-15",
+        "top3": [
+          "C-15",
+          "C-10",
+          "C-09"
+        ],
+        "ms": 149.7
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-03",
+        "query": "collision. Choc frontal a faible vitesse contre un muret, capot enfonce.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-02"
+        ],
+        "ms": 140.4
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-04",
+        "query": "collision. Collision frontale dans un carrefour, avant du vehicule fortement endommage, constat amiable signe.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-02"
+        ],
+        "ms": 136.8
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-05",
+        "query": "collision. Choc lateral sur la portiere avant gauche lors d'une manoeuvre.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-02"
+        ],
+        "ms": 106.7
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-06",
+        "query": "collision. Portiere avant droite heurtee par un chariot sur un parking de supermarche.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-15"
+        ],
+        "ms": 127.1
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-07",
+        "query": "collision. Leger contact a l'arriere en marche arriere, rayure sur le pare-chocs.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-09",
+        "top3": [
+          "C-09",
+          "C-01",
+          "C-02"
+        ],
+        "ms": 152.4
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-08",
+        "query": "collision. Portiere avant gauche enfoncee par un vehicule qui reculait.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-15"
+        ],
+        "ms": 123.7
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-09",
+        "query": "panne mécanique. Panne de la boite de vitesses sur autoroute, sans aucun choc.",
+        "expected": "C-02",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-17",
+          "C-25"
+        ],
+        "ms": 138.5
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-10",
+        "query": "panne mécanique. Moteur hors service apres une surchauffe, aucun accident.",
+        "expected": "C-02",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-17",
+          "C-25"
+        ],
+        "ms": 127.4
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-11",
+        "query": "collision. Impact sur la portiere avant gauche contre une borne.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-02"
+        ],
+        "ms": 128.5
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-12",
+        "query": "collision. Choc a l'arriere dans un embouteillage.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-15"
+        ],
+        "ms": 108.5
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-13",
+        "query": "collision. Portiere avant droite abimee contre un pilier de parking.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-14",
+          "C-13"
+        ],
+        "ms": 128.3
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-14",
+        "query": "collision. Choc a l'arriere en marche arriere contre un poteau.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-01",
+          "C-02"
+        ],
+        "ms": 133.4
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-15",
+        "query": "collision. Rayure profonde sur la portiere avant droite.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-09",
+        "top3": [
+          "C-09",
+          "C-01",
+          "C-13"
+        ],
+        "ms": 142.5
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-16",
+        "query": "collision. Choc frontal leger, capot deforme.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-15"
+        ],
+        "ms": 138.5
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-17",
+        "query": "collision",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-02"
+        ],
+        "ms": 101.3
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-18",
+        "query": "collision. Impact sur la portiere avant gauche lors d'un stationnement.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-14",
+        "top3": [
+          "C-14",
+          "C-01",
+          "C-13"
+        ],
+        "ms": 132.1
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-19",
+        "query": "collision. Pare-chocs arriere endommage par un vehicule qui manoeuvrait.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-16",
+          "C-13"
+        ],
+        "ms": 128.9
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-20",
+        "query": "collision. Portiere avant droite enfoncee pendant la nuit, sans temoin.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-02",
+        "top3": [
+          "C-02",
+          "C-13",
+          "C-01"
+        ],
+        "ms": 148.1
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-21",
+        "query": "collision. Choc sur la portiere avant gauche, degats tres importants selon l'assure.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-03",
+        "top3": [
+          "C-03",
+          "C-01",
+          "C-26"
+        ],
+        "ms": 126.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-22",
+        "query": "collision. Choc a l'arriere du vehicule, percute en stationnement.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-14",
+        "top3": [
+          "C-14",
+          "C-01",
+          "C-13"
+        ],
+        "ms": 136.2
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-23",
+        "query": "collision. Pare-chocs arriere arrache, choc important de nuit.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-13",
+        "top3": [
+          "C-13",
+          "C-01",
+          "C-09"
+        ],
+        "ms": 144.3
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-24",
+        "query": "collision. Portiere avant droite endommagee, vehicule stationne dans la rue.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-12",
+          "C-18"
+        ],
+        "ms": 127.3
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-HO-25",
+        "query": "collision. Pare-chocs arriere enfonce par un vehicule en stationnement.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 3,
+        "first": "C-14",
+        "top3": [
+          "C-14",
+          "C-12",
+          "C-01"
+        ],
+        "ms": 134.7
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-01",
+        "query": "accident. Embouti a l'avant dans un bouchon, le vehicule devant a freine.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 11,
+        "first": "C-16",
+        "top3": [
+          "C-16",
+          "C-17",
+          "C-29"
+        ],
+        "ms": 141.2
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-02",
+        "query": "collision. Rear-ended at a red light, rear bumper dented.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-02"
+        ],
+        "ms": 218.7
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-03",
+        "query": "collision. Choc cote passager contre une barriere de parking.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-14",
+          "C-13"
+        ],
+        "ms": 124.2
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-04",
+        "query": "collision. Aile arriere droite rayee en manoeuvrant dans un garage.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-17"
+        ],
+        "ms": 168.0
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-05",
+        "query": "collision",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-02"
+        ],
+        "ms": 115.1
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-06",
+        "query": "collision. Percute par derriere a un stop.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-02"
+        ],
+        "ms": 114.2
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-07",
+        "query": "collision. Rayure cote conducteur sur le parking du travail.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 2,
+        "first": "C-16",
+        "top3": [
+          "C-16",
+          "C-01",
+          "C-09"
+        ],
+        "ms": 125.1
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-08",
+        "query": "collision. Choc sur la portiere avant gauche contre un plot.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-02"
+        ],
+        "ms": 145.8
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-09",
+        "query": "collision. Pare-chocs arriere enfonce par un vehicule qui se garait.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-08"
+        ],
+        "ms": 139.3
+      },
+      {
+        "set": "holdout",
+        "id": "CLM-V2-10",
+        "query": "collision. Impact sur la portiere avant gauche contre un poteau.",
+        "expected": "C-01",
+        "acceptable": [],
+        "rank": 1,
+        "first": "C-01",
+        "top3": [
+          "C-01",
+          "C-13",
+          "C-02"
+        ],
+        "ms": 145.4
+      }
+    ]
+  }
+}
