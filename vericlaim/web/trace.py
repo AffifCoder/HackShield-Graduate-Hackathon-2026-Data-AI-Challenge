@@ -15,7 +15,11 @@ from .. import fraud as fraud_mod
 from ..agents import audio_agent, contract_agent
 from ..ingest import load_claim_bundle, resolve_attachment_path
 from ..letter import render_letter
-from ..orchestrator import DEFAULT_CONTRACT, process
+from ..orchestrator import DEFAULT_CONTRACT, SECOND_OPINION_TOP, process
+
+# The demo uses the 30-clause contract, so the clause search has a real
+# contract to search. Its C-01..C-05 keep the kit's meaning.
+EXTENDED_CONTRACT = Path(__file__).resolve().parents[2] / "data" / "contract-v2" / "auto-policy-extended.md"
 from ..schemas import Evidence, PipelineResult
 
 IMAGE_EXTS = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
@@ -110,9 +114,11 @@ def _preview(path: Path, kind: str, url: str) -> Dict[str, Any]:
 
 
 def run_claim(source: str, claim_id: Optional[str], policies_path: Optional[str],
-              run_id: str) -> Dict[str, Any]:
+              run_id: str, contract_path: Optional[str] = None) -> Dict[str, Any]:
     """Process a claim and return (trace, list of attachment paths served)."""
-    result: PipelineResult = process(source, claim_id=claim_id, policies_path=policies_path)
+    contract = contract_path or (str(EXTENDED_CONTRACT) if EXTENDED_CONTRACT.exists() else None)
+    result: PipelineResult = process(source, claim_id=claim_id, policies_path=policies_path,
+                                     contract_path=contract)
     try:
         loaded = load_claim_bundle(source, claim_id)
         status = {i.path: (i.status, i.detail) for i in loaded.issues}
@@ -205,9 +211,17 @@ def build_trace(result: PipelineResult, status: Dict[str, Any], run_id: str) -> 
     # 6. arbiter + clauses ----------------------------------------------------------
     try:
         clauses = {c.clause_id: {"title": c.title, "text": c.text}
-                   for c in contract_agent.parse_clauses(DEFAULT_CONTRACT)}
+                   for c in contract_agent.parse_clauses(result.contract_path or DEFAULT_CONTRACT)}
     except Exception:
         clauses = {}
+    retrieval = None
+    if result.retrieval:
+        rt = result.retrieval
+        retrieval = {"query": rt["query"], "method": rt["method"], "ms": rt["ms"], "note": rt["note"],
+                     "total": len(rt["hits"]), "top": SECOND_OPINION_TOP,
+                     "hybrid": rt["method"].startswith("hybrid"),
+                     "contract": Path(result.contract_path or "").name,
+                     "hits": rt["hits"][:6]}
     decision = None
     if d:
         decision = {
@@ -231,6 +245,7 @@ def build_trace(result: PipelineResult, status: Dict[str, Any], run_id: str) -> 
                   "thresholds": [fraud_mod.BAND_LOW_MAX, fraud_mod.BAND_REVIEW_MAX],
                   "signals": signals},
         "clauses": clauses,
+        "retrieval": retrieval,
         "decision": decision,
         "error_state": result.error_state.value if result.error_state else None,
         "errors": result.errors,

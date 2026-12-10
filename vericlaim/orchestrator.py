@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from . import arbiter, consistency as consistency_mod, fraud as fraud_mod
+from . import arbiter, consistency as consistency_mod, fraud as fraud_mod, retrieval as retrieval_mod
 from .agents import (audio_agent, contract_agent, document_agent, form_agent, image_agent,
                      policy_agent)
 from .evidence_store import (
@@ -30,6 +30,11 @@ DEFAULT_POLICIES = (
 )
 DEFAULT_CONTRACT = contract_agent.default_contract_path()
 MAX_ARBITER_ATTEMPTS = 3
+# Second opinion on the coverage clause: the clause the arbiter's rules cite
+# to cover (C-01) or exclude (C-02) must be among the first SECOND_OPINION_TOP
+# clauses the contract search finds for the claim, otherwise a handler checks.
+COVERAGE_CLAUSES = ("C-01", "C-02")
+SECOND_OPINION_TOP = 3
 
 
 def process(
@@ -188,9 +193,73 @@ def process(
             + [f"invalid_citations:{','.join(invalid)}"],
         )
 
+    # 8. contract search and second opinion on the coverage clause -------------
+    found = _search_contract(claim, clauses, errors)
+    decision = second_opinion(decision, found)
+
     return PipelineResult(
         claim=claim, evidence_store=store, decision=decision,
         error_state=decision.error_state, errors=errors, agent_timings_ms=timings,
+        retrieval=_retrieval_dict(found, claim), contract_path=str(cpath),
+    )
+
+
+def _search_contract(claim, clauses: List[Clause], errors: List[str]):
+    """Rank the contract clauses for the claim (type + the customer's words)."""
+    if not clauses:
+        return None
+    query = retrieval_mod.claim_query(claim.incident.type, claim.incident.description)
+    try:
+        return retrieval_mod.rank(query, clauses)
+    except Exception as e:  # never let the search break a decision
+        errors.append(f"contract search failed: {e}")
+        return None
+
+
+def _retrieval_dict(found, claim) -> Optional[dict]:
+    if found is None:
+        return None
+    return {
+        "query": retrieval_mod.claim_query(claim.incident.type, claim.incident.description),
+        "method": found.method, "ms": found.ms, "note": found.note,
+        "hits": [vars(h) for h in found.hits],
+    }
+
+
+def second_opinion(decision: DecisionOutput, found) -> DecisionOutput:
+    """An automatic decision whose coverage clause the contract search does not
+    confirm goes to a handler. Only with the hybrid search: BM25 alone ranks by
+    shared words and would raise false alarms on paraphrases."""
+    if (found is None or not found.method.startswith("hybrid")
+            or decision.route != Route.AUTOMATIC):
+        return decision
+    cited = [c for c in decision.citations if c in COVERAGE_CLAUSES]
+    misses = [(c, found.rank_of(c)) for c in cited
+              if (found.rank_of(c) or 99) > SECOND_OPINION_TOP]
+    if not misses:
+        return decision
+    top = ", ".join(found.top(SECOND_OPINION_TOP))
+    why = "; ".join(f"{c} au rang {r}" for c, r in misses)
+    return DecisionOutput(
+        claim_id=decision.claim_id,
+        decision=Decision.UNDETERMINED,
+        route=Route.HUMAN_REVIEW,
+        fraud_score=decision.fraud_score,
+        fraud_signals=decision.fraud_signals,
+        fraud_details=decision.fraud_details,
+        eligible_amount_eur=None,
+        citations=list(dict.fromkeys(decision.citations + ["C-03"])),
+        confidence=min(decision.confidence, 0.5),
+        needs_human_review=True,
+        explanation=(
+            f"Decision proposee : {decision.decision.value}. La recherche dans le contrat ne confirme pas "
+            f"la clause de garantie citee ({why} ; clauses les plus proches : {top}). "
+            "Un gestionnaire verifie la clause applicable (C-03)."
+        ),
+        error_state=ErrorState.NEEDS_HUMAN_REVIEW,
+        review_reasons=list(decision.review_reasons)
+        + [f"clause_retrieval_mismatch:{c}:rank_{r}" for c, r in misses],
+        attempts=decision.attempts,
     )
 
 

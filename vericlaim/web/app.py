@@ -93,8 +93,13 @@ def _warm_damage_model() -> None:
     if os.environ.get("VERICLAIM_DAMAGE_MODEL", "").lower() == "off":
         return
     import threading
+    from .. import retrieval
     from ..vision import damage_model
-    threading.Thread(target=damage_model.warm_up, daemon=True).start()
+
+    def warm() -> None:
+        damage_model.warm_up()
+        retrieval.warm_up()   # bge-m3 + reranker: ~30 s, once
+    threading.Thread(target=warm, daemon=True).start()
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 # run id -> files the page may display for that run (nothing else is served)

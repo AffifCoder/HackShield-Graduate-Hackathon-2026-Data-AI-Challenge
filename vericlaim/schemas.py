@@ -164,3 +164,6 @@ class PipelineResult(BaseModel):
     errors: List[str] = Field(default_factory=list)
     # wall time of each specialist agent (they run in parallel)
     agent_timings_ms: Dict[str, float] = Field(default_factory=dict)
+    # clause search over the contract (retrieval.py) and the contract used
+    retrieval: Optional[Dict[str, Any]] = None
+    contract_path: Optional[str] = None

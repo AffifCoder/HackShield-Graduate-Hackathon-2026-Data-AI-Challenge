@@ -406,6 +406,7 @@ function renderArbiter(t) {
       "et les clauses du contrat. Il applique des règles fixes et doit citer ce qui fonde sa décision.")),
     d.review_reasons.length ? h("div", { class: "card" }, h("h4", {}, "Pourquoi le dossier n'est pas décidé automatiquement"),
       h("ul", { class: "reasons" }, d.review_reasons.map((r) => h("li", { class: "mono" }, r)))) : null,
+    retrievalCard(t, clauses),
     h("div", { class: "grid2", style: "margin-top:14px" },
       h("div", {}, h("div", { class: "col-label" }, "Clauses citées"),
         clauses.map((c) => h("div", { class: "clause-card", "data-clause": c },
@@ -413,6 +414,37 @@ function renderArbiter(t) {
       h("div", {}, h("div", { class: "col-label" }, "Preuves citées"), h("div", { class: "chips" }, evs.map(evChip)),
         h("div", { class: "col-label", style: "margin-top:18px" }, "Vérification des citations"), h("p", {}, attempts))),
   ];
+}
+
+// the clause search over the whole contract, and its second opinion
+function retrievalCard(t, cited) {
+  const r = t.retrieval;
+  if (!r || !r.hits.length) return null;
+  const mismatch = (t.decision.review_reasons || []).some((x) => x.startsWith("clause_retrieval_mismatch"));
+  const max = Math.max(...r.hits.map((x) => x.score), 1e-9);
+  const coverage = cited.filter((c) => c === "C-01" || c === "C-02");
+  const verdict = !r.hybrid
+    ? "Recherche par mots seulement (modèles indisponibles) : pas de second avis."
+    : mismatch
+      ? `La recherche ne confirme pas la clause de garantie citée : le dossier part chez un gestionnaire.`
+      : coverage.length
+        ? `Second avis : la clause de garantie citée (${coverage.join(", ")}) figure parmi les ${r.top} clauses les plus proches. Confirmé.`
+        : "La décision ne repose pas sur une clause de garantie : pas de second avis nécessaire.";
+  return h("div", { class: `card retrieval${mismatch ? " bad" : ""}`, style: "margin-top:14px" },
+    h("div", { class: "agent-head" },
+      h("h4", {}, `Recherche dans le contrat · ${r.total} clauses`),
+      h("span", { class: "role" }, r.hybrid ? "BM25 + bge-m3 + reranker" : "BM25", h("span", { class: "ms" }, `${Math.round(r.ms)} ms`))),
+    h("p", { class: "muted", style: "font-size:13.5px;margin-bottom:10px" },
+      "Texte recherché : ", h("i", {}, `« ${r.query} »`)),
+    h("ol", { class: "hits" }, r.hits.map((x, i) =>
+      h("li", { class: cited.includes(x.clause_id) ? "cited" : "" },
+        h("span", { class: "rank" }, String(i + 1)),
+        h("span", { class: "cid" }, x.clause_id),
+        h("span", { class: "ttl" }, x.title),
+        h("span", { class: "hbar", "aria-hidden": "true" }, h("span", { style: `width:${Math.max(3, 100 * x.score / max)}%` })),
+        cited.includes(x.clause_id) ? h("span", { class: "badge ok" }, "citée") : null))),
+    h("p", { class: `second ${mismatch ? "bad" : ""}` }, verdict),
+    r.note ? h("p", { class: "muted", style: "font-size:12.5px" }, r.note) : null);
 }
 
 // ---------------------------------------------------------------- 7. decision --

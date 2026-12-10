@@ -315,6 +315,18 @@ pre.doc {
 .dmg-sev { font-size: 13.5px; margin-top: 4px; }
 .dmg-none { font-size: 13px; }
 
+/* clause search */
+.retrieval.bad { border-color: var(--alert-line); }
+.hits { list-style: none; margin: 0; padding: 0; }
+.hits li { display: grid; grid-template-columns: 22px 46px minmax(0, 1fr) 120px auto; gap: 10px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--soft); font-size: 14px; }
+.hits li.cited { background: var(--navy-soft); }
+.hits .rank { font-weight: 700; color: var(--muted); text-align: right; }
+.hits .cid { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--navy); }
+.hits .hbar { height: 6px; background: var(--soft); overflow: hidden; }
+.hits .hbar span { display: block; height: 100%; background: var(--navy); }
+.second { margin-top: 10px; font-size: 14px; padding: 8px 12px; border-left: 4px solid var(--ok); background: var(--ok-soft); }
+.second.bad { border-left-color: var(--alert); background: var(--alert-soft); }
+
 /* agents */
 .agent { display: grid; grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1.2fr); gap: 12px; align-items: start; }
 @media (max-width: 1000px) { .agent { grid-template-columns: 1fr; } .agent .arrow { display: none; } }
