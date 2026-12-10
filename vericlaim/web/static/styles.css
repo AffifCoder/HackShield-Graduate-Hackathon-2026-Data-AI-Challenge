@@ -336,3 +336,5 @@ pre.letter {
 [hidden] { display: none !important; }
 a.btn { text-decoration: none; display: inline-block; }
 .review-head .btn { white-space: nowrap; }
+.partner-logo { display: block; width: 48px; height: 48px; border-radius: 4px; }
+.brand-sep { width: 1px; height: 36px; background: var(--line); }
