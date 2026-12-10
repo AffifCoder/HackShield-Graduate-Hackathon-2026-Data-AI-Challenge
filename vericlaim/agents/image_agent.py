@@ -1,9 +1,12 @@
 """Image agent: analyzes damage photos attached to the claim.
 
 SVG files are parsed structurally (vector shapes, colors, embedded text).
-Raster images go through Gemini vision when GOOGLE_API_KEY is configured;
-otherwise they produce a low-confidence "not analyzed" evidence so the
-pipeline stays honest about what it could not inspect.
+Raster photos go, in order, through:
+  1. the local damage model (YOLO11s-seg trained on VehiDE, vision/damage_model.py),
+     after a quality check (unreadable, too small, blank);
+  2. Gemini vision when GOOGLE_API_KEY is configured;
+  3. otherwise a low-confidence "not analyzed" evidence, so the pipeline stays
+     honest about what it could not inspect.
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ from typing import List, Optional, Tuple
 from ..ingest import ClaimInput, resolve_attachment_path
 from ..schemas import Evidence
 from . import llm
+from ..vision import damage_model
 
 _RASTER_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
 
@@ -189,7 +193,62 @@ _VISION_PROMPT = (
 )
 
 
+def _analyze_local(path: Path, stem: str) -> Optional[Evidence]:
+    """Local damage model. None when it cannot run (then Gemini is tried)."""
+    try:
+        a = damage_model.analyze(path)
+    except Exception:
+        return None
+    if a.status == "unreadable":
+        return _unreadable_image(path, stem, a.detail)
+    if a.status == "low_quality":
+        return Evidence(
+            evidence_id=f"ev-image-{_slug(stem)}-low-quality",
+            source_type="image",
+            source_ref=f"{path.name}#low-quality",
+            claim=(f"Piece non analysee : l'image {path.name} est inexploitable ({a.detail}). "
+                   "Aucune conclusion sur les dommages."),
+            confidence=0.1,
+            attributes={"attachment_status": "low_quality", "analysis": "unavailable",
+                        "path": path.name, "detail": a.detail},
+        )
+    dets = a.detections
+    sev = damage_model.severity(dets)
+    detections = [{"type": d.type, "label": d.label_fr, "confidence": round(d.confidence, 3),
+                   "area_pct": d.area_pct, "box": [round(v, 4) for v in d.box]} for d in dets]
+    if dets:
+        found = ", ".join(f"{d.label_fr} ({d.confidence:.0%})" for d in dets[:6])
+        claim = (f"Le modele de dommages local detecte sur {path.name} : {found}. "
+                 f"Gravite estimee : {sev}.")
+        confidence = round(min(0.9, max(d.confidence for d in dets)), 2)
+        eid = f"ev-image-{_slug(stem)}-damage"
+    else:
+        claim = (f"Le modele de dommages local ne detecte aucun dommage sur {path.name} "
+                 "(au seuil de confiance 25 %), ce qui ne prouve pas l'absence de dommage.")
+        confidence = 0.4
+        eid = f"ev-image-{_slug(stem)}-no-detection"
+    return Evidence(
+        evidence_id=eid,
+        source_type="image",
+        source_ref=f"{path.name}#yolo",
+        claim=claim,
+        confidence=confidence,
+        attributes={
+            # the photo alone does not say which side of the car it shows
+            "zone": "zone non precisee", "severity": sev,
+            "damage_types": sorted({d.type for d in dets}),
+            "detections": detections,
+            "analysis": "yolo-vehide", "model": "YOLO11s-seg VehiDE",
+            "inference_ms": a.ms, "width": a.width, "height": a.height,
+        },
+    )
+
+
 def _analyze_raster(path: Path, stem: str) -> Evidence:
+    if damage_model.available():
+        local = _analyze_local(path, stem)
+        if local is not None:
+            return local
     suffix = path.suffix.lower()
     reason, detail = "no_api_key", None
     if llm.gemini_available():

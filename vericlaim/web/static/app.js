@@ -226,9 +226,34 @@ function focusClause(id) {
 }
 function flash(el) { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1800); }
 
+// ---------------------------------------------------------------- damage photos --
+const SEVERITY_FR = { minor: "légère", moderate: "moyenne", severe: "importante", unknown: "non estimée" };
+// a photo seen by the local damage model: outlines drawn, with a switch to the original
+function damagePhoto(f, p) {
+  const img = h("img", { class: "thumb damage", src: p.annotated, alt: `Photo ${f.name} avec les dommages détectés` });
+  let showing = "annotated";
+  const toggle = h("button", { type: "button", class: "linkbtn", onclick: () => {
+    showing = showing === "annotated" ? "original" : "annotated";
+    img.src = showing === "annotated" ? p.annotated : p.url;
+    toggle.textContent = showing === "annotated" ? "Voir la photo d'origine" : "Voir les dommages détectés";
+  } }, "Voir la photo d'origine");
+  const dets = p.detections || [];
+  return h("div", { class: "dmg" },
+    img,
+    h("div", { class: "dmg-bar" },
+      h("span", { class: "dmg-model" }, "Modèle local YOLO · VehiDE"), toggle),
+    dets.length
+      ? h("ul", { class: "dmg-list" }, dets.map((d) =>
+        h("li", {}, h("span", { class: `swatch t-${d.type}`, "aria-hidden": "true" }), h("b", {}, d.label),
+          h("span", { class: "muted" }, ` ${Math.round(d.confidence * 100)} % · ${String(d.area_pct).replace(".", ",")} % de la photo`))))
+      : h("p", { class: "muted dmg-none" }, "Aucun dommage détecté au seuil de confiance de 25 % : cela ne prouve pas l'absence de dommage."),
+    dets.length ? h("p", { class: "dmg-sev" }, "Gravité estimée : ", h("b", {}, SEVERITY_FR[p.severity] || p.severity)) : null);
+}
+
 // ---------------------------------------------------------------- 1. claim received --
 function filePreview(f) {
   const p = f.preview || {};
+  if (p.kind === "image" && p.annotated) return damagePhoto(f, p);
   if (p.kind === "image") return h("img", { class: "thumb", src: p.url, alt: `Photo ${f.name}` });
   if (p.kind === "text") return h("pre", { class: "doc" }, p.text);
   if (p.kind === "transcript") {

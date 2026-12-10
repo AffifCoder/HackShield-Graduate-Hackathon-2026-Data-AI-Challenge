@@ -138,9 +138,15 @@ def build_trace(result: PipelineResult, status: Dict[str, Any], run_id: str) -> 
         st, detail = status.get(att.path, ("ok" if path.exists() else "missing", ""))
         if st == "ok" and att.path in agent_status:
             st = agent_status[att.path]
+        preview = _preview(path, att.type, f"/api/runs/{run_id}/files/{i}")
+        yolo = next((e for e in evidences if e.source_ref == f"{path.name}#yolo"), None)
+        if yolo is not None and preview.get("kind") == "image":
+            # the local damage model looked at this photo: offer the drawn outlines
+            preview["annotated"] = f"/api/runs/{run_id}/files/{i}/annotated"
+            preview["detections"] = yolo.attributes.get("detections", [])
+            preview["severity"] = yolo.attributes.get("severity")
         files.append({"index": i, "name": Path(att.path).name, "type": att.type,
-                      "status": st, "detail": detail,
-                      "preview": _preview(path, att.type, f"/api/runs/{run_id}/files/{i}")})
+                      "status": st, "detail": detail, "preview": preview})
         paths.append(str(path))
     inc = claim.incident
     ingest = {

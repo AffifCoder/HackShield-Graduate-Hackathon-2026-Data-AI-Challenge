@@ -7,6 +7,7 @@ insurance decision.
 
 from __future__ import annotations
 
+import io
 import json
 import mimetypes
 import os
@@ -19,7 +20,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -84,6 +85,16 @@ DEMOS: "OrderedDict[str, tuple]" = OrderedDict([
 ])
 
 app = FastAPI(title="VeriClaim demo", docs_url=None, redoc_url=None)
+
+
+@app.on_event("startup")
+def _warm_damage_model() -> None:
+    """Load the damage model in the background so the first photo is fast."""
+    if os.environ.get("VERICLAIM_DAMAGE_MODEL", "").lower() == "off":
+        return
+    import threading
+    from ..vision import damage_model
+    threading.Thread(target=damage_model.warm_up, daemon=True).start()
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 # run id -> files the page may display for that run (nothing else is served)
@@ -277,6 +288,32 @@ def review_decide(review_id: int, body: ReviewAction) -> Dict:
 def review_clear() -> Dict:
     queue().clear()
     return {"ok": True}
+
+
+_ANNOTATED: "OrderedDict[tuple, bytes]" = OrderedDict()
+
+
+@app.get("/api/runs/{run_id}/files/{index}/annotated")
+def run_file_annotated(run_id: str, index: int) -> Response:
+    """The photo with the damage outlines drawn by the local model."""
+    from ..vision import damage_model
+    paths = _RUNS.get(run_id)
+    if paths is None or not 0 <= index < len(paths):
+        raise HTTPException(404, "fichier inconnu")
+    path = Path(paths[index])
+    if not path.is_file() or path.suffix.lower() == ".svg":
+        raise HTTPException(404, "fichier absent")
+    key = (run_id, index)
+    if key not in _ANNOTATED:
+        if not damage_model.available():
+            raise HTTPException(404, "modèle de dommages indisponible")
+        buf = io.BytesIO()
+        damage_model.annotate(path).save(buf, format="JPEG", quality=88)
+        _ANNOTATED[key] = buf.getvalue()
+        while len(_ANNOTATED) > 40:
+            _ANNOTATED.popitem(last=False)
+    return Response(_ANNOTATED[key], media_type="image/jpeg",
+                    headers={"Content-Security-Policy": "default-src 'none'", "X-Content-Type-Options": "nosniff"})
 
 
 @app.get("/api/runs/{run_id}/files/{index}")

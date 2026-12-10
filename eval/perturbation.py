@@ -123,13 +123,22 @@ class _Unavailable:
 
 @contextmanager
 def _vision_model_down():
+    """Every vision model is down: the local damage model is switched off and
+    every Gemini call fails like a 503."""
+    import os
     from vericlaim.agents import llm
     saved = llm._get_client
+    saved_env = os.environ.get("VERICLAIM_DAMAGE_MODEL")
     llm._get_client = lambda: _Unavailable()
+    os.environ["VERICLAIM_DAMAGE_MODEL"] = "off"
     try:
         yield
     finally:
         llm._get_client = saved
+        if saved_env is None:
+            os.environ.pop("VERICLAIM_DAMAGE_MODEL", None)
+        else:
+            os.environ["VERICLAIM_DAMAGE_MODEL"] = saved_env
 
 
 CASES: Dict[str, Callable[[dict, Path], None]] = {
