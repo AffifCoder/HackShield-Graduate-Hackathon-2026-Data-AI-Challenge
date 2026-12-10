@@ -106,8 +106,8 @@
       "store_validation": 0
     },
     "latency_s": {
-      "mean": 0.0039,
-      "p95": 0.0108
+      "mean": 0.0075,
+      "p95": 0.0163
     },
     "cost_per_claim_usd": 0.0
   },
@@ -170,7 +170,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0108
+      "latency_s": 0.0163
     },
     {
       "claim_id": "CLM-V2-02",
@@ -230,7 +230,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0047
+      "latency_s": 0.009
     },
     {
       "claim_id": "CLM-V2-03",
@@ -290,7 +290,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0028
+      "latency_s": 0.0057
     },
     {
       "claim_id": "CLM-V2-04",
@@ -350,7 +350,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0031
+      "latency_s": 0.0083
     },
     {
       "claim_id": "CLM-V2-05",
@@ -409,7 +409,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.003
+      "latency_s": 0.0072
     },
     {
       "claim_id": "CLM-V2-06",
@@ -476,7 +476,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0028
+      "latency_s": 0.0062
     },
     {
       "claim_id": "CLM-V2-07",
@@ -543,7 +543,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0028
+      "latency_s": 0.0065
     },
     {
       "claim_id": "CLM-V2-08",
@@ -608,7 +608,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0026
+      "latency_s": 0.0059
     },
     {
       "claim_id": "CLM-V2-09",
@@ -674,7 +674,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0033
+      "latency_s": 0.0052
     },
     {
       "claim_id": "CLM-V2-10",
@@ -730,7 +730,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0029
+      "latency_s": 0.0047
     }
   ]
 }

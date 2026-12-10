@@ -82,5 +82,6 @@
     "document_predates_incident",
     "vague_description",
     "high_claimed_amount"
-  ]
+  ],
+  "attempts": 1
 }

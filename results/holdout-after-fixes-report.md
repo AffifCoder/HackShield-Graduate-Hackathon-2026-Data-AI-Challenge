@@ -15,7 +15,7 @@
 | Valid citations | 1.0 (0 unresolved / 146) |
 | Required clauses cited | 96.0% |
 | Eligible amount correct | 8/8 |
-| Latency mean / p95 | 3.3 ms / 5.2 ms |
+| Latency mean / p95 | 5.0 ms / 6.2 ms |
 
 ## Routing (rows: expected, columns: actual)
 

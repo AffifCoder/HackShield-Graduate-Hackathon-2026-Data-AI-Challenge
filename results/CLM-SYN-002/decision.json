@@ -28,5 +28,6 @@
   "error_state": "needs_human_review",
   "review_reasons": [
     "aucun document/devis exploitable"
-  ]
+  ],
+  "attempts": 1
 }

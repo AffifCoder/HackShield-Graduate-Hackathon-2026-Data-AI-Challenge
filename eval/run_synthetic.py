@@ -42,12 +42,14 @@ def main() -> int:
     expected = {e["claim_id"]: e for e in json.loads(EXPECTED.read_text())}
     rows = []
     latencies = []
+    by_id = {}
 
     for cid in ["CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004"]:
         t0 = time.perf_counter()
         result = process(str(CLAIMS), claim_id=cid)
         latency = time.perf_counter() - t0
         latencies.append(latency)
+        by_id[cid] = result
         d = result.decision
         exp = expected[cid]
         row = {
@@ -109,10 +111,12 @@ def main() -> int:
     (RESULTS / "synthetic-metrics.json").write_text(
         json.dumps(metrics, indent=2, ensure_ascii=False))
 
-    # example decision file required by RESULTS_EXPECTATIONS.md
-    if demo.decision is not None:
+    # example decision file required by RESULTS_EXPECTATIONS.md: like the
+    # kit's example, the covered CLM-SYN-001 (1850 EUR - 300 EUR deductible)
+    example = by_id["CLM-SYN-001"].decision
+    if example is not None:
         (RESULTS / "example-decision.json").write_text(
-            json.dumps(demo.decision.model_dump(mode="json"), indent=2,
+            json.dumps(example.model_dump(mode="json"), indent=2,
                        ensure_ascii=False))
 
     print(json.dumps(metrics["aggregate"], indent=2))

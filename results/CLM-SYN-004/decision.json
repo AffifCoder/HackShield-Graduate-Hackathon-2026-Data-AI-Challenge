@@ -27,5 +27,6 @@
   "needs_human_review": false,
   "explanation": "Le type de sinistre declare est exclu de la garantie (exclusion C-02). Decision automatique de non-prise en charge.",
   "error_state": null,
-  "review_reasons": []
+  "review_reasons": [],
+  "attempts": 1
 }

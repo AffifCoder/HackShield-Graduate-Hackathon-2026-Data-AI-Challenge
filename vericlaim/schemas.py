@@ -145,6 +145,9 @@ class DecisionOutput(BaseModel):
     explanation: str = ""
     error_state: Optional[ErrorState] = None
     review_reasons: List[str] = Field(default_factory=list)
+    # Arbiter outputs produced for this decision: > 1 means earlier outputs
+    # had invalid citations and were rejected, then regenerated.
+    attempts: int = Field(default=1, ge=1)
 
 
 class Clause(BaseModel):
@@ -159,3 +162,5 @@ class PipelineResult(BaseModel):
     decision: Optional[DecisionOutput] = None
     error_state: Optional[ErrorState] = None
     errors: List[str] = Field(default_factory=list)
+    # wall time of each specialist agent (they run in parallel)
+    agent_timings_ms: Dict[str, float] = Field(default_factory=dict)

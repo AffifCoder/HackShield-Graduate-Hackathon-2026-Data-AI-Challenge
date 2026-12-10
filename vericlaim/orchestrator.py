@@ -7,8 +7,10 @@ blind arbiter -> citation validation -> decision + letter.
 
 from __future__ import annotations
 
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from . import arbiter, consistency as consistency_mod, fraud as fraud_mod
 from .agents import contract_agent, document_agent, form_agent, image_agent, policy_agent
@@ -26,6 +28,7 @@ DEFAULT_POLICIES = (
     / "data" / "synthetic-dataset" / "policies.json"
 )
 DEFAULT_CONTRACT = contract_agent.default_contract_path()
+MAX_ARBITER_ATTEMPTS = 3
 
 
 def process(
@@ -53,15 +56,29 @@ def process(
             errors=[f"all attachments unusable: {i.path} ({i.detail})" for i in blocking],
         )
 
-    # 2. specialist agents ----------------------------------------------------
+    # 2. specialist agents, in parallel ----------------------------------------
+    # The form, document and image agents read different pieces and do not
+    # depend on each other, so they run concurrently (the image agent may wait
+    # on a vision model). Their outputs are merged in a FIXED order, so the
+    # EvidenceStore and the decision are identical to a sequential run. An
+    # agent that crashes is recorded in `errors` and the others still count.
+    agent_jobs = {
+        "form": lambda: (form_agent.run(claim, issues), []),
+        "document": lambda: document_agent.run(claim),
+        "image": lambda: image_agent.run(claim),
+    }
+    timings: Dict[str, float] = {}
+    with ThreadPoolExecutor(max_workers=len(agent_jobs), thread_name_prefix="agent") as pool:
+        futures = {name: pool.submit(_timed, job) for name, job in agent_jobs.items()}
     evidences = []
-    evidences += form_agent.run(claim, issues)
-    doc_evs, doc_errors = document_agent.run(claim)
-    evidences += doc_evs
-    errors += doc_errors
-    img_evs, img_errors = image_agent.run(claim)
-    evidences += img_evs
-    errors += img_errors
+    for name in agent_jobs:  # fixed merge order: form, document, image
+        try:
+            (agent_evs, agent_errors), timings[name] = futures[name].result()
+        except Exception as e:  # noqa: BLE001 - one agent must not sink the claim
+            errors.append(f"agent {name} failed: {type(e).__name__}: {e}")
+            continue
+        evidences += agent_evs
+        errors += agent_errors
 
     # policy record -> contract evidence
     policy = None
@@ -81,7 +98,7 @@ def process(
     except Exception as e:
         return PipelineResult(
             claim=claim, error_state=ErrorState.EXTRACTION_FAILED,
-            errors=errors + [f"evidence_store: {e}"],
+            errors=errors + [f"evidence_store: {e}"], agent_timings_ms=timings,
         )
     store = builder.build()
 
@@ -113,7 +130,7 @@ def process(
         )
         return PipelineResult(
             claim=claim, evidence_store=store, decision=decision,
-            error_state=decision.error_state, errors=errors,
+            error_state=decision.error_state, errors=errors, agent_timings_ms=timings,
         )
 
     # 5. contract clauses ---------------------------------------------------------
@@ -124,12 +141,23 @@ def process(
         clauses = []
         errors.append(f"contract parse failed: {e}")
 
-    # 6. blind arbiter (store + clauses only, never raw pieces)
-    decision = arbiter.decide(store, claim.claim_id, clauses, use_llm=use_llm)
-
-    # 7. citation validation ---------------------------------------------------------
-    invalid = validate_citations(decision, store, clauses)
+    # 6-7. blind arbiter (store + clauses only, never raw pieces), then citation
+    # validation. An output citing anything that does not resolve is rejected
+    # and regenerated, up to MAX_ARBITER_ATTEMPTS (ARCHITECTURE.md: the
+    # coordinator owns the retries). Only the first attempt may use the LLM:
+    # regenerations are fully deterministic, the probabilistic part being the
+    # usual source of a bad output. Every rejected attempt stays in `errors`.
+    for attempt in range(1, MAX_ARBITER_ATTEMPTS + 1):
+        decision = arbiter.decide(store, claim.claim_id, clauses,
+                                  use_llm=use_llm and attempt == 1)
+        invalid = validate_citations(decision, store, clauses)
+        if not invalid:
+            break
+        errors.append(
+            f"citation_invalid (attempt {attempt}/{MAX_ARBITER_ATTEMPTS}): {invalid}")
+    decision = decision.model_copy(update={"attempts": attempt})
     if invalid:
+        # Every attempt was invalid: reject explicitly, keep it observable.
         # Reject the invalid output explicitly; keep it observable.
         decision = DecisionOutput(
             claim_id=claim.claim_id,
@@ -143,9 +171,10 @@ def process(
             confidence=0.0,
             needs_human_review=True,
             explanation=(
-                "Sortie rejetee: citations invalides detectees "
-                f"({', '.join(invalid)}). Revue humaine requise."
+                f"Sortie rejetee apres {attempt} tentative(s) : citations invalides "
+                f"detectees ({', '.join(invalid)}). Revue humaine requise."
             ),
+            attempts=attempt,
             # keep a more specific upstream state (e.g. extraction_failed
             # on an empty store); otherwise flag the citation failure
             error_state=(
@@ -156,12 +185,18 @@ def process(
             review_reasons=list(decision.review_reasons)
             + [f"invalid_citations:{','.join(invalid)}"],
         )
-        errors.append(f"citation_invalid: {invalid}")
 
     return PipelineResult(
         claim=claim, evidence_store=store, decision=decision,
-        error_state=decision.error_state, errors=errors,
+        error_state=decision.error_state, errors=errors, agent_timings_ms=timings,
     )
+
+
+def _timed(job):
+    """Run an agent job, return (its result, elapsed milliseconds)."""
+    t0 = time.perf_counter()
+    out = job()
+    return out, round((time.perf_counter() - t0) * 1000, 2)
 
 
 def _failed_result(source: str, claim_id: Optional[str], e: IngestError) -> PipelineResult:

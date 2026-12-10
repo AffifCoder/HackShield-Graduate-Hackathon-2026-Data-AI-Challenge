@@ -24,7 +24,7 @@ Dossier entrant (claim.json + pièces jointes)
 Ingestion & validation ──► invalid_input (dossier illisible, pièce déclarée absente, format non supporté)
    │
    ▼
-Agents spécialistes (code déterministe, parallélisables) :
+Agents spécialistes (code déterministe, exécutés EN PARALLÈLE, fusion dans un ordre fixe) :
    ├─ FormAgent      : champs du formulaire → ev-form-*
    ├─ DocumentAgent  : devis .txt/.pdf → montants, dates, zones (ev-doc-* ; ev-pdf-* si la pièce est déclarée `pdf`)
    ├─ ImageAgent     : SVG → heuristique vectorielle ; raster → vision Gemini
@@ -49,7 +49,10 @@ Arbitre aveugle : ne voit QUE l'EvidenceStore + les clauses
    → route : automatic / human_review / fraud_review
    │
    ▼
-Validation des citations → décision.json + letter.txt
+Validation des citations ── invalide → rejet + régénération (≤ 3 tentatives,
+   │                            la 2e et la 3e sans LLM) → sinon citation_invalid
+   ▼
+décision.json + letter.txt
 ```
 
 **États d'erreur** (liste minimale d'`ARCHITECTURE.md`, attribués selon la cause) : `invalid_input` — dossier illisible, pièce déclarée absente ou format de fichier non supporté ; `extraction_failed` — fichier présent mais non analysable (binaire, SVG corrompu, PDF corrompu) ou EvidenceStore invalide ; `low_quality` — fichier lisible mais sans contenu exploitable (devis vide ou sans montant/date/zone/référence, SVG sans forme ni texte) ; `citation_invalid` — citation absente de l'EvidenceStore ou du contrat, liste vide ou sans preuve ; `needs_human_review` — toute revue (humaine ou fraude) sans cause plus spécifique.
@@ -92,7 +95,7 @@ Aucun fichier de contrat ou de données fourni (`contracts/`, `data/`) n'a été
 
 ## Cas de test et protocole expérimental
 
-Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 9 perturbations de `CLM-SYN-001` (pièce manquante, devis corrompu, devis vide, image SVG corrompue, image SVG vide, dates contradictoires, pièce non supportée, **injection de prompt dans le devis**, **modèle de vision indisponible (503 simulé)**), testées par `tests/test_perturbations.py` et `tests/test_robustness.py`. 99 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
+Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 9 perturbations de `CLM-SYN-001` (pièce manquante, devis corrompu, devis vide, image SVG corrompue, image SVG vide, dates contradictoires, pièce non supportée, **injection de prompt dans le devis**, **modèle de vision indisponible (503 simulé)**), testées par `tests/test_perturbations.py` et `tests/test_robustness.py`. 106 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
 
 **Jeux de test séparés (holdout)**, comme le demande `data/synthetic-dataset/README.md` : `data/holdout-dataset/` (25 dossiers, 8 polices) puis `data/holdout-v2/` (10 dossiers). Réponses attendues écrites **à partir du contrat** (clauses C-01 à C-05), **committées avant toute exécution** (la date du commit le prouve), puis évaluées **une seule fois** avec `eval/run_holdout.py` (routage, matrice de confusion fraude, précision/rappel, exact match d'extraction, citations, échecs par agent, latence). Chaque jeu contient des sondes de faux positifs (montant élevé mais cohérent, petit écart déclaration/devis, devis tardif, police récente, « côté passager », « aile arrière »).
 
@@ -163,6 +166,8 @@ La clé Gemini était disponible (`gemini_available: true` dans le JSON), mais l
 - **Revue fraude** — `CLM-SYN-003` : score 0.95 avec 5 signaux explicables (écart de 430 % entre montant déclaré et devis, document antérieur à l'incident, description vague, montant élevé, date de déclaration absente) → `fraud_review`, citations `C-01, C-04`. Aucun accusé automatique.
 - **Exclusion** — `CLM-SYN-004` : `mechanical_failure` non couverte → `not_covered`, citation `C-02`, fraude basse 0.10.
 - **Rejet observé** — `tests/test_arbiter_guard.py` injecte une citation fabriquée (`ev-fabricated-xyz`) puis une liste de citations vide dans la sortie de l'arbitre : les deux sont rejetées (`citation_invalid`, route `human_review`).
+- **Rejet puis régénération** — l'orchestrateur (du code, pas un LLM) rejette toute sortie dont une citation ne se résout pas et la **régénère** jusqu'à 3 fois ; seule la 1re tentative peut utiliser le LLM, les suivantes sont entièrement déterministes. Chaque rejet reste visible (`errors` : `citation_invalid (attempt k/3)`) et la décision porte `attempts`. `tests/test_orchestration.py` : une sortie invalide puis régénérée → décision correcte en 2 tentatives ; sorties toujours invalides → `citation_invalid` après 3 tentatives.
+- **Agents en parallèle** — formulaire, document et image s'exécutent en même temps (`ThreadPoolExecutor`) ; les preuves sont fusionnées dans un ordre fixe, donc l'EvidenceStore et la décision sont identiques à une exécution séquentielle (testé sur 5 exécutions). Le temps de chaque agent est publié (`agent_timings_ms`) et un agent qui plante est consigné (`agent image failed: …`) sans bloquer les autres : le dossier part en revue.
 - **Dossier démo** — `CLM-DEMO-001` référence la police `POL-SYN-001`, absente de `policies.json`, et ne déclare aucun type de sinistre : la garde de sécurité refuse la décision automatique → `undetermined` / `human_review`, `review_reasons` = `policy_not_found`, `incident_type_missing`, citations `C-03` + `ev-form-policy-id` uniquement (`results/example-decision.json`).
 
 ### Performance fraude

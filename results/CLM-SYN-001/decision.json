@@ -30,5 +30,6 @@
   "needs_human_review": false,
   "explanation": "Sinistre couvert (C-01). Montant eligible : 1550 EUR (devis 1850 EUR - franchise 300 EUR, C-05).",
   "error_state": null,
-  "review_reasons": []
+  "review_reasons": [],
+  "attempts": 1
 }
