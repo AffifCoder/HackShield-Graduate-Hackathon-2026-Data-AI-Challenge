@@ -13,7 +13,8 @@
       "explanation": "Date de declaration absente: le delai de declaration ne peut pas etre verifie.",
       "evidence_ids": [
         "ev-form-incident-date"
-      ]
+      ],
+      "material": false
     }
   ],
   "eligible_amount_eur": 1550.0,

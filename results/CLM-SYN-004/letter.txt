@@ -6,7 +6,7 @@ Destinataire : Assure
 
 Objet : NON-PRISE EN CHARGE DU SINISTRE
 
-Le type de sinistre declare n'est pas couvert par la police (exclusion C-02). Decision automatique de non-prise en charge.
+Le type de sinistre declare est exclu de la garantie (exclusion C-02). Decision automatique de non-prise en charge.
 
 Routage : automatic
 Revision humaine requise : non

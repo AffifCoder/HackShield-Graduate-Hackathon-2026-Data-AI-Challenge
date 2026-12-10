@@ -178,7 +178,8 @@
         "explanation": "Date de declaration absente: le delai de declaration ne peut pas etre verifie.",
         "evidence_ids": [
           "ev-form-incident-date"
-        ]
+        ],
+        "material": false
       },
       {
         "name": "amount_mismatch",
@@ -187,7 +188,8 @@
         "evidence_ids": [
           "ev-form-estimated-amount",
           "ev-doc-repair-estimate-amount"
-        ]
+        ],
+        "material": true
       },
       {
         "name": "document_predates_incident",
@@ -195,7 +197,8 @@
         "explanation": "Un document est date d'avant l'incident declare.",
         "evidence_ids": [
           "ev-doc-repair-estimate-date"
-        ]
+        ],
+        "material": true
       },
       {
         "name": "vague_description",
@@ -203,7 +206,8 @@
         "explanation": "La description de l'incident est vague ou attribuee a un tiers non identifie.",
         "evidence_ids": [
           "ev-form-incident-description"
-        ]
+        ],
+        "material": false
       },
       {
         "name": "high_claimed_amount",
@@ -212,7 +216,8 @@
         "evidence_ids": [
           "ev-form-estimated-amount",
           "ev-doc-repair-estimate-amount"
-        ]
+        ],
+        "material": false
       }
     ]
   },

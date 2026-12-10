@@ -138,7 +138,7 @@
       "fraud_signals": [
         "incident_after_declaration"
       ],
-      "explanation": "Riskes ou contradictions intermediaires: revue humaine requise avant decision (C-03/C-04).",
+      "explanation": "Risques ou contradictions intermediaires: revue humaine requise avant decision (C-03/C-04).",
       "pipeline_errors": []
     },
     {

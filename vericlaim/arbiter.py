@@ -56,6 +56,13 @@ def _has_doc_evidence(store: EvidenceStore) -> bool:
                for e in store.evidences)
 
 
+def _has_description(store: EvidenceStore) -> bool:
+    """The form agent writes ev-form-incident-description only for a non-empty
+    description."""
+    text = _ev_attr(store, "ev-form-incident-description", "description")
+    return bool(str(text or "").strip())
+
+
 def _has_analyzed_image(store: EvidenceStore) -> bool:
     return any(
         e.source_type.value == "image" and e.attributes.get("analysis") != "unavailable"
@@ -101,6 +108,11 @@ def _coverages(store: EvidenceStore) -> List[str]:
         return [str(c) for c in ev.attributes["coverages"]]
     cov = _ev_attr(store, "ev-form-policy-coverage", "coverage")
     return [str(cov)] if cov else []
+
+
+def _is_excluded_peril(store: EvidenceStore) -> bool:
+    itype = _incident_type(store)
+    return itype in _EXCLUDED_TYPES or "mechanical" in itype or "failure" in itype
 
 
 def _incident_covered(store: EvidenceStore) -> Optional[bool]:
@@ -316,29 +328,51 @@ def _decide_core(
             review_reasons=["empty_evidence_store"],
         )
 
-    # Fraud band dominates routing: high fraud -> fraud review, never auto-approve
-    if band == "high":
+    # Fraud dominates routing, never auto-approve. Two triggers:
+    #  - a high fraud score;
+    #  - a material contradiction (declared date / damage description / repair
+    #    estimate), which C-04 says "require[s] a fraud review" on its own.
+    details = fraud.details if fraud else []
+    material = [s for s in details if s.get("material")]
+    if band == "high" or material:
         cite("C-04")
         if covered is not False:
             cite("C-01")
+        for s in material:
+            cite(*s.get("evidence_ids", []))
         cite(*[e.evidence_id for e in store.evidences[:8]])
+        if band == "high":
+            why = "Signaux de fraude eleves detectes."
+        else:
+            why = ("Contradiction materielle detectee ("
+                   + "; ".join(s["explanation"] for s in material) + ").")
         return DecisionOutput(
             claim_id=claim_id, decision=Decision.UNDETERMINED,
             route=Route.FRAUD_REVIEW, fraud_score=score,
             fraud_signals=fraud.signals if fraud else [],
-            fraud_details=fraud.details if fraud else [],
+            fraud_details=details,
             citations=citations, confidence=0.4, needs_human_review=True,
             explanation=(
-                "Signaux de fraude eleves detectes. Le dossier est transmis "
-                "en revue fraude conformement a la clause C-04; aucun accuse "
-                "automatique n'est formule."
+                why + " Le dossier est transmis en revue fraude conformement "
+                "a la clause C-04; un signal n'est pas une preuve de fraude et "
+                "aucune accusation automatique n'est formulee."
             ),
-            review_reasons=[s["name"] for s in (fraud.details if fraud else [])],
+            review_reasons=[s["name"] for s in details],
         )
 
     # --- coverage decision ---------------------------------------------------
     if covered is False:
-        cite("C-02")
+        # Cite the clause that matches the actual reason: C-02 excludes
+        # mechanical failure; a collision on a policy without collision
+        # coverage fails the C-01 condition instead.
+        if _is_excluded_peril(store):
+            cite("C-02")
+            reason = ("Le type de sinistre declare est exclu de la garantie "
+                      "(exclusion C-02).")
+        else:
+            cite("C-01")
+            reason = ("La police ne comporte pas la garantie correspondant au "
+                      "sinistre declare (condition de la clause C-01 non remplie).")
         cite("ev-form-incident-type")
         cite("ev-contract-coverages")
         return guarded(DecisionOutput(
@@ -348,14 +382,16 @@ def _decide_core(
             fraud_details=fraud.details if fraud else [],
             citations=[c for c in citations if c], confidence=0.85,
             needs_human_review=False,
-            explanation=(
-                "Le type de sinistre declare n'est pas couvert par la police "
-                "(exclusion C-02). Decision automatique de non-prise en charge."
-            ),
+            explanation=reason + " Decision automatique de non-prise en charge.",
         ))
 
     # --- evidence completeness (clause C-03) ---------------------------------
+    # C-03: "The claimant must provide a description of the incident and
+    # reasonable evidence of the damage."
     missing_reasons: List[str] = []
+    if not _has_description(store):
+        missing_reasons.append("description de l'incident absente")
+        cite("ev-form-incident-type", "ev-form-incident-date")
     if not _has_doc_evidence(store):
         missing_reasons.append("aucun document/devis exploitable")
     declared_types = _declared_attachment_types(store)
@@ -412,7 +448,7 @@ def _decide_core(
             citations=[c for c in citations if c], confidence=0.45,
             needs_human_review=True,
             explanation=(
-                "Riskes ou contradictions intermediaires: revue humaine requise "
+                "Risques ou contradictions intermediaires: revue humaine requise "
                 "avant decision (C-03/C-04)."
             ),
             review_reasons=list(consistency.issues) + [s["name"] for s in (fraud.details if fraud else [])],

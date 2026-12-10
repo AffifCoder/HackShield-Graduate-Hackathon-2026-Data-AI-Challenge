@@ -6,7 +6,7 @@ Destinataire : Assure
 
 Objet : DOSSIER EN ATTENTE DE REVUE
 
-Signaux de fraude eleves detectes. Le dossier est transmis en revue fraude conformement a la clause C-04; aucun accuse automatique n'est formule.
+Signaux de fraude eleves detectes. Le dossier est transmis en revue fraude conformement a la clause C-04; un signal n'est pas une preuve de fraude et aucune accusation automatique n'est formulee.
 
 Routage : fraud_review
 Revision humaine requise : oui
@@ -21,14 +21,14 @@ Signaux de fraude :
 Citations :
   - C-04
   - C-01
+  - ev-form-estimated-amount
+  - ev-doc-repair-estimate-amount
+  - ev-doc-repair-estimate-date
   - ev-form-incident-date
   - ev-form-incident-type
   - ev-form-incident-description
-  - ev-form-estimated-amount
   - ev-form-policy-id
   - ev-form-attachments
-  - ev-doc-repair-estimate-amount
-  - ev-doc-repair-estimate-date
 
 Ce document est un projet generes automatiquement a des fins de
 demonstration. Il ne constitue pas une decision d'assurance reelle.

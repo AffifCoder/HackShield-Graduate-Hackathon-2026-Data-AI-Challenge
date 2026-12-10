@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Tuple
 
+from .consistency import zone_contradictions
 from .schemas import ClaimInput, ConsistencyReport, Evidence, FraudReport
 
 # score bands used by the orchestrator/arbiter
@@ -43,13 +44,21 @@ def _parse_date(value: Optional[str]) -> Optional[date]:
 
 
 def _signal(name: str, weight: float, explanation: str,
-            evidence_ids: List[str]) -> Dict[str, Any]:
+            evidence_ids: List[str], material: bool = False) -> Dict[str, Any]:
+    """``material``: a material contradiction between the declared date, the
+    damage description and the repair estimate. Clause C-04 says such a
+    contradiction requires a fraud review on its own, whatever the score."""
     return {
         "name": name,
         "weight": weight,
         "explanation": explanation,
         "evidence_ids": evidence_ids,
+        "material": material,
     }
+
+
+def has_material_contradiction(details: List[Dict[str, Any]]) -> bool:
+    return any(s.get("material") for s in details or [])
 
 
 def score(
@@ -109,6 +118,8 @@ def score(
                     f"et le devis ({doc_amt:g} EUR).",
                     [e.evidence_id for e in evidences
                      if "amount_eur" in e.attributes],
+                    # > 50 %: a material contradiction, not an estimation gap
+                    material=rel > 0.5,
                 ))
 
     # 3. Missing or unusable evidence: derived from the attachment-problem
@@ -157,6 +168,15 @@ def score(
                 "document_predates_incident", 0.25,
                 "Un document est date d'avant l'incident declare.",
                 ev_id(lambda e: "document_date" in e.attributes),
+                material=True,
+            ))
+        elif issue == "zone_contradiction" and collision_like:
+            signals.append(_signal(
+                "zone_contradiction", 0.35,
+                "La zone du dommage declaree contredit celle du devis ou des photos.",
+                ev_id(lambda e: e.evidence_id == "ev-form-incident-description")
+                + zone_contradictions(inc.description, evidences),
+                material=True,
             ))
         elif issue.startswith("incident_before_policy") or issue.startswith("incident_after_policy"):
             signals.append(_signal(

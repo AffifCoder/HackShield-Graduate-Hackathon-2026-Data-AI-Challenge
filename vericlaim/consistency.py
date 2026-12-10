@@ -7,8 +7,10 @@ a structured report consumed by the fraud scorer and the arbiter.
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from datetime import date, datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from .schemas import ClaimInput, ConsistencyReport, ConsistencyStatus, Evidence
 
@@ -27,6 +29,71 @@ def _parse_date(value: Optional[str]) -> Optional[date]:
 
 def _attr(evidences: List[Evidence], key: str) -> List[Any]:
     return [e.attributes[key] for e in evidences if key in e.attributes]
+
+
+# --- damage location (zone) ---------------------------------------------------
+# A zone is reduced to an "end" of the car (front / rear) and a "side"
+# (left / right). Doors and wings are side parts: "portiere AVANT gauche" is
+# on the left side, not at the front. "marche arriere" means reversing.
+_SIDE_PART_RE = re.compile(
+    r"\b(?:portiere|porte|aile|retroviseur|bas de caisse|door|wing|mirror)"
+    r"(?:\s+(?:avant|arriere|front|rear))?(?:\s+(?:gauche|droite|left|right))?")
+_NOT_A_ZONE_RE = re.compile(r"\bmarche\s+arriere\b|\ben\s+reculant\b|\breversing\b")
+_FRONT_RE = re.compile(
+    r"\bpare[- ]?chocs?\s+avant\b|\bcapot\b|\bcalandre\b|\bpare[- ]?brise\b|\bphares?\b"
+    r"|\bfrontale?s?\b|\bl'avant\b|\ba l'avant\b|\bavant du vehicule\b"
+    r"|\bfront\b|\bhood\b|\bbonnet\b|\bwindshield\b|\bheadlights?\b")
+_REAR_RE = re.compile(
+    r"\bpare[- ]?chocs?\s+arriere\b|\bcoffre\b|\bhayon\b|\bfeux?\s+arriere\b|\blunette\s+arriere\b"
+    r"|\bl'arriere\b|\ba l'arriere\b|\barriere du vehicule\b"
+    r"|\brear\b|\btrunk\b|\bboot\b|\btailgate\b")
+_LEFT_RE = re.compile(r"\bgauche\b|\bleft\b")
+_RIGHT_RE = re.compile(r"\bdroite\b|\bright\b")
+
+
+def _norm(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode()
+    return re.sub(r"\s+", " ", text.lower().replace("’", "'"))
+
+
+def zone_of(text: Optional[str]) -> Tuple[Set[str], Set[str]]:
+    """(ends, sides) named in a free-text zone or description."""
+    t = _NOT_A_ZONE_RE.sub(" ", _norm(text or ""))
+    sides: Set[str] = set()
+    if _LEFT_RE.search(t):
+        sides.add("left")
+    if _RIGHT_RE.search(t):
+        sides.add("right")
+    t_ends = _SIDE_PART_RE.sub(" ", t)  # door / wing words say nothing about the end
+    ends: Set[str] = set()
+    if _FRONT_RE.search(t_ends):
+        ends.add("front")
+    if _REAR_RE.search(t_ends):
+        ends.add("rear")
+    return ends, sides
+
+
+def zone_contradictions(description: Optional[str], evidences: List[Evidence]) -> List[str]:
+    """Evidence ids whose damage zone contradicts the declared description:
+    the description names only one end (or side) and the repair estimate or a
+    photo showing damage names only the other one. Silent when either side is
+    vague, so a missing zone never counts as a contradiction."""
+    d_ends, d_sides = zone_of(description)
+    if not d_ends and not d_sides:
+        return []
+    out = []
+    for e in evidences:
+        src = e.source_type.value
+        zone = e.attributes.get("zone")
+        if not zone or src not in ("pdf", "document", "image"):
+            continue
+        if src == "image" and e.attributes.get("severity") in (None, "none", "unknown"):
+            continue  # a photo without visible damage locates nothing
+        z_ends, z_sides = zone_of(str(zone))
+        if (len(d_ends) == 1 and len(z_ends) == 1 and d_ends != z_ends) or \
+           (len(d_sides) == 1 and len(z_sides) == 1 and d_sides != z_sides):
+            out.append(e.evidence_id)
+    return out
 
 
 def check(
@@ -96,6 +163,11 @@ def check(
     if itype in ("mechanical_failure", "breakdown", "panne") and damage_seen:
         bump()
         issues.append("damage_observed_but_mechanical_failure_declared")
+
+    # --- declared damage location vs estimate / photos (clause C-04) ---------
+    if zone_contradictions(inc.description, evidences):
+        hard()
+        issues.append("zone_contradiction")
 
     # --- missing / unusable pieces -----------------------------------------
     if attachment_issues:

@@ -13,7 +13,8 @@
       "explanation": "Date de declaration absente: le delai de declaration ne peut pas etre verifie.",
       "evidence_ids": [
         "ev-form-incident-date"
-      ]
+      ],
+      "material": false
     }
   ],
   "eligible_amount_eur": null,
@@ -24,7 +25,7 @@
   ],
   "confidence": 0.85,
   "needs_human_review": false,
-  "explanation": "Le type de sinistre declare n'est pas couvert par la police (exclusion C-02). Decision automatique de non-prise en charge.",
+  "explanation": "Le type de sinistre declare est exclu de la garantie (exclusion C-02). Decision automatique de non-prise en charge.",
   "error_state": null,
   "review_reasons": []
 }
