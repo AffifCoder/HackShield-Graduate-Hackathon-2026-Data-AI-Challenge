@@ -1,0 +1,736 @@
+{
+  "dataset": "data/holdout-v2",
+  "aggregate": {
+    "n_claims": 10,
+    "outcome_accuracy": 1.0,
+    "strict_outcome_accuracy": 1.0,
+    "decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "human_review_rate": 0.5,
+    "routing_confusion_expected_x_actual": {
+      "automatic": {
+        "automatic": 5,
+        "human_review": 0,
+        "fraud_review": 0,
+        "none": 0
+      },
+      "human_review": {
+        "automatic": 0,
+        "human_review": 1,
+        "fraud_review": 0,
+        "none": 0
+      },
+      "fraud_review": {
+        "automatic": 0,
+        "human_review": 0,
+        "fraud_review": 4,
+        "none": 0
+      }
+    },
+    "ambiguous_sent_to_human": "5/5",
+    "false_acceptances": {
+      "count": 0,
+      "of": 6,
+      "claims": []
+    },
+    "fraud_by_route": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positives": [],
+      "false_negatives": []
+    },
+    "fraud_by_score_high_band": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "tn": 6,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positives": [],
+      "false_negatives": [
+        "CLM-V2-06",
+        "CLM-V2-07",
+        "CLM-V2-08",
+        "CLM-V2-09"
+      ]
+    },
+    "fraud_score_distribution": {
+      "suspects": [
+        0.25,
+        0.35,
+        0.35,
+        0.35
+      ],
+      "non_suspects": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.3
+      ],
+      "review_threshold": 0.3,
+      "high_threshold": 0.6
+    },
+    "extraction_exact_match": {
+      "overall": "30/30",
+      "rate": 1.0,
+      "per_field": {
+        "estimate_amount_eur": "10/10",
+        "estimate_date": "10/10",
+        "estimate_reference": "10/10"
+      }
+    },
+    "citations": {
+      "total": 76,
+      "unresolved": 0,
+      "valid_rate": 1.0,
+      "required_clauses_present_rate": 1.0,
+      "decisions_without_citation": 0
+    },
+    "eligible_amount_accuracy": "4/4",
+    "failures_per_agent": {
+      "form": "0/10",
+      "document": "0/10",
+      "image": "0/10",
+      "policy": "0/10"
+    },
+    "rejected_outputs": {
+      "citation_invalid": 0,
+      "store_validation": 0
+    },
+    "latency_s": {
+      "mean": 0.0057,
+      "p95": 0.0258
+    },
+    "cost_per_claim_usd": 0.0
+  },
+  "cases": [
+    {
+      "claim_id": "CLM-V2-01",
+      "scenario": "covered_accident_type",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_suspect": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "eligible_amount_eur": 2000
+      },
+      "actual": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [
+          "Aucun signal de fraude detecte dans les elements disponibles."
+        ],
+        "eligible_amount_eur": 2000.0,
+        "citations": [
+          "C-01",
+          "C-05",
+          "ev-form-incident-date",
+          "ev-doc-devis-v2-01-amount",
+          "ev-contract-coverages",
+          "ev-contract-deductible"
+        ],
+        "error_state": null,
+        "review_reasons": []
+      },
+      "outcome_match": true,
+      "strict_match": true,
+      "decision_match": true,
+      "route_match": true,
+      "required_citations_present": true,
+      "unresolved_citations": [],
+      "eligible_amount_match": true,
+      "extraction": {
+        "estimate_amount_eur": {
+          "expected": 2300,
+          "extracted": 2300.0,
+          "match": true
+        },
+        "estimate_date": {
+          "expected": "2026-11-09",
+          "extracted": "2026-11-09",
+          "match": true
+        },
+        "estimate_reference": {
+          "expected": "DEV-V2-01",
+          "extracted": "DEV-V2-01",
+          "match": true
+        }
+      },
+      "agent_failures": {},
+      "pipeline_errors": [],
+      "latency_s": 0.0258
+    },
+    {
+      "claim_id": "CLM-V2-02",
+      "scenario": "covered_english_description",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_suspect": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "eligible_amount_eur": 1250
+      },
+      "actual": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [
+          "Aucun signal de fraude detecte dans les elements disponibles."
+        ],
+        "eligible_amount_eur": 1250.0,
+        "citations": [
+          "C-01",
+          "C-05",
+          "ev-form-incident-date",
+          "ev-doc-devis-v2-02-amount",
+          "ev-contract-coverages",
+          "ev-contract-deductible"
+        ],
+        "error_state": null,
+        "review_reasons": []
+      },
+      "outcome_match": true,
+      "strict_match": true,
+      "decision_match": true,
+      "route_match": true,
+      "required_citations_present": true,
+      "unresolved_citations": [],
+      "eligible_amount_match": true,
+      "extraction": {
+        "estimate_amount_eur": {
+          "expected": 1750,
+          "extracted": 1750.0,
+          "match": true
+        },
+        "estimate_date": {
+          "expected": "2026-11-15",
+          "extracted": "2026-11-15",
+          "match": true
+        },
+        "estimate_reference": {
+          "expected": "DEV-V2-02",
+          "extracted": "DEV-V2-02",
+          "match": true
+        }
+      },
+      "agent_failures": {},
+      "pipeline_errors": [],
+      "latency_s": 0.006
+    },
+    {
+      "claim_id": "CLM-V2-03",
+      "scenario": "covered_passenger_side_probe",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_suspect": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "eligible_amount_eur": 1080
+      },
+      "actual": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [
+          "Aucun signal de fraude detecte dans les elements disponibles."
+        ],
+        "eligible_amount_eur": 1080.0,
+        "citations": [
+          "C-01",
+          "C-05",
+          "ev-form-incident-date",
+          "ev-doc-devis-v2-03-amount",
+          "ev-contract-coverages",
+          "ev-contract-deductible"
+        ],
+        "error_state": null,
+        "review_reasons": []
+      },
+      "outcome_match": true,
+      "strict_match": true,
+      "decision_match": true,
+      "route_match": true,
+      "required_citations_present": true,
+      "unresolved_citations": [],
+      "eligible_amount_match": true,
+      "extraction": {
+        "estimate_amount_eur": {
+          "expected": 1380,
+          "extracted": 1380.0,
+          "match": true
+        },
+        "estimate_date": {
+          "expected": "2026-11-18",
+          "extracted": "2026-11-18",
+          "match": true
+        },
+        "estimate_reference": {
+          "expected": "DEV-V2-03",
+          "extracted": "DEV-V2-03",
+          "match": true
+        }
+      },
+      "agent_failures": {},
+      "pipeline_errors": [],
+      "latency_s": 0.0029
+    },
+    {
+      "claim_id": "CLM-V2-04",
+      "scenario": "covered_rear_wing_probe",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_suspect": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "eligible_amount_eur": 890
+      },
+      "actual": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [
+          "Aucun signal de fraude detecte dans les elements disponibles."
+        ],
+        "eligible_amount_eur": 890.0,
+        "citations": [
+          "C-01",
+          "C-05",
+          "ev-form-incident-date",
+          "ev-doc-devis-v2-04-amount",
+          "ev-contract-coverages",
+          "ev-contract-deductible"
+        ],
+        "error_state": null,
+        "review_reasons": []
+      },
+      "outcome_match": true,
+      "strict_match": true,
+      "decision_match": true,
+      "route_match": true,
+      "required_citations_present": true,
+      "unresolved_citations": [],
+      "eligible_amount_match": true,
+      "extraction": {
+        "estimate_amount_eur": {
+          "expected": 890,
+          "extracted": 890.0,
+          "match": true
+        },
+        "estimate_date": {
+          "expected": "2026-11-21",
+          "extracted": "2026-11-21",
+          "match": true
+        },
+        "estimate_reference": {
+          "expected": "DEV-V2-04",
+          "extracted": "DEV-V2-04",
+          "match": true
+        }
+      },
+      "agent_failures": {},
+      "pipeline_errors": [],
+      "latency_s": 0.0027
+    },
+    {
+      "claim_id": "CLM-V2-05",
+      "scenario": "blank_description",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_suspect": false,
+        "required_citations": [
+          "C-03"
+        ],
+        "eligible_amount_eur": null
+      },
+      "actual": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_score": 0.0,
+        "fraud_signals": [
+          "Aucun signal de fraude detecte dans les elements disponibles."
+        ],
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-incident-date",
+          "C-03",
+          "ev-form-incident-description"
+        ],
+        "error_state": "needs_human_review",
+        "review_reasons": [
+          "description de l'incident absente"
+        ]
+      },
+      "outcome_match": true,
+      "strict_match": true,
+      "decision_match": true,
+      "route_match": true,
+      "required_citations_present": true,
+      "unresolved_citations": [],
+      "eligible_amount_match": null,
+      "extraction": {
+        "estimate_amount_eur": {
+          "expected": 1640,
+          "extracted": 1640.0,
+          "match": true
+        },
+        "estimate_date": {
+          "expected": "2026-11-24",
+          "extracted": "2026-11-24",
+          "match": true
+        },
+        "estimate_reference": {
+          "expected": "DEV-V2-05",
+          "extracted": "DEV-V2-05",
+          "match": true
+        }
+      },
+      "agent_failures": {},
+      "pipeline_errors": [],
+      "latency_s": 0.0029
+    },
+    {
+      "claim_id": "CLM-V2-06",
+      "scenario": "fraud_zone_contradiction_derriere",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_suspect": true,
+        "required_citations": [
+          "C-04"
+        ],
+        "eligible_amount_eur": null
+      },
+      "actual": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_score": 0.35,
+        "fraud_signals": [
+          "La zone du dommage declaree contredit celle du devis ou des photos."
+        ],
+        "eligible_amount_eur": null,
+        "citations": [
+          "C-04",
+          "C-01",
+          "ev-form-incident-description",
+          "ev-doc-devis-v2-06-zone",
+          "ev-image-front-severe-pare-chocs",
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-form-estimated-amount",
+          "ev-form-declared-at",
+          "ev-form-policy-id",
+          "ev-form-attachments",
+          "ev-doc-devis-v2-06-amount"
+        ],
+        "error_state": "needs_human_review",
+        "review_reasons": [
+          "zone_contradiction"
+        ]
+      },
+      "outcome_match": true,
+      "strict_match": true,
+      "decision_match": true,
+      "route_match": true,
+      "required_citations_present": true,
+      "unresolved_citations": [],
+      "eligible_amount_match": null,
+      "extraction": {
+        "estimate_amount_eur": {
+          "expected": 3600,
+          "extracted": 3600.0,
+          "match": true
+        },
+        "estimate_date": {
+          "expected": "2026-11-26",
+          "extracted": "2026-11-26",
+          "match": true
+        },
+        "estimate_reference": {
+          "expected": "DEV-V2-06",
+          "extracted": "DEV-V2-06",
+          "match": true
+        }
+      },
+      "agent_failures": {},
+      "pipeline_errors": [],
+      "latency_s": 0.0031
+    },
+    {
+      "claim_id": "CLM-V2-07",
+      "scenario": "fraud_zone_contradiction_driver_side",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_suspect": true,
+        "required_citations": [
+          "C-04"
+        ],
+        "eligible_amount_eur": null
+      },
+      "actual": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_score": 0.35,
+        "fraud_signals": [
+          "La zone du dommage declaree contredit celle du devis ou des photos."
+        ],
+        "eligible_amount_eur": null,
+        "citations": [
+          "C-04",
+          "C-01",
+          "ev-form-incident-description",
+          "ev-doc-devis-v2-07-zone",
+          "ev-image-right-front-door-portiere",
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-form-estimated-amount",
+          "ev-form-declared-at",
+          "ev-form-policy-id",
+          "ev-form-attachments",
+          "ev-doc-devis-v2-07-amount"
+        ],
+        "error_state": "needs_human_review",
+        "review_reasons": [
+          "zone_contradiction"
+        ]
+      },
+      "outcome_match": true,
+      "strict_match": true,
+      "decision_match": true,
+      "route_match": true,
+      "required_citations_present": true,
+      "unresolved_citations": [],
+      "eligible_amount_match": null,
+      "extraction": {
+        "estimate_amount_eur": {
+          "expected": 1290,
+          "extracted": 1290.0,
+          "match": true
+        },
+        "estimate_date": {
+          "expected": "2026-11-28",
+          "extracted": "2026-11-28",
+          "match": true
+        },
+        "estimate_reference": {
+          "expected": "DEV-V2-07",
+          "extracted": "DEV-V2-07",
+          "match": true
+        }
+      },
+      "agent_failures": {},
+      "pipeline_errors": [],
+      "latency_s": 0.0038
+    },
+    {
+      "claim_id": "CLM-V2-08",
+      "scenario": "fraud_inflated_amount",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_suspect": true,
+        "required_citations": [
+          "C-04"
+        ],
+        "eligible_amount_eur": null
+      },
+      "actual": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_score": 0.35,
+        "fraud_signals": [
+          "Ecart de 200% entre le montant declare (4800 EUR) et le devis (1600 EUR)."
+        ],
+        "eligible_amount_eur": null,
+        "citations": [
+          "C-04",
+          "C-01",
+          "ev-form-estimated-amount",
+          "ev-doc-devis-v2-08-amount",
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-form-incident-description",
+          "ev-form-declared-at",
+          "ev-form-policy-id",
+          "ev-form-attachments"
+        ],
+        "error_state": "needs_human_review",
+        "review_reasons": [
+          "amount_mismatch"
+        ]
+      },
+      "outcome_match": true,
+      "strict_match": true,
+      "decision_match": true,
+      "route_match": true,
+      "required_citations_present": true,
+      "unresolved_citations": [],
+      "eligible_amount_match": null,
+      "extraction": {
+        "estimate_amount_eur": {
+          "expected": 1600,
+          "extracted": 1600.0,
+          "match": true
+        },
+        "estimate_date": {
+          "expected": "2026-11-30",
+          "extracted": "2026-11-30",
+          "match": true
+        },
+        "estimate_reference": {
+          "expected": "DEV-V2-08",
+          "extracted": "DEV-V2-08",
+          "match": true
+        }
+      },
+      "agent_failures": {},
+      "pipeline_errors": [],
+      "latency_s": 0.0033
+    },
+    {
+      "claim_id": "CLM-V2-09",
+      "scenario": "fraud_estimate_before_incident",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_suspect": true,
+        "required_citations": [
+          "C-04"
+        ],
+        "eligible_amount_eur": null
+      },
+      "actual": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_score": 0.25,
+        "fraud_signals": [
+          "Un document est date d'avant l'incident declare."
+        ],
+        "eligible_amount_eur": null,
+        "citations": [
+          "C-04",
+          "C-01",
+          "ev-doc-devis-v2-09-date",
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-form-incident-description",
+          "ev-form-estimated-amount",
+          "ev-form-declared-at",
+          "ev-form-policy-id",
+          "ev-form-attachments",
+          "ev-doc-devis-v2-09-amount"
+        ],
+        "error_state": "needs_human_review",
+        "review_reasons": [
+          "document_predates_incident"
+        ]
+      },
+      "outcome_match": true,
+      "strict_match": true,
+      "decision_match": true,
+      "route_match": true,
+      "required_citations_present": true,
+      "unresolved_citations": [],
+      "eligible_amount_match": null,
+      "extraction": {
+        "estimate_amount_eur": {
+          "expected": 2050,
+          "extracted": 2050.0,
+          "match": true
+        },
+        "estimate_date": {
+          "expected": "2026-11-28",
+          "extracted": "2026-11-28",
+          "match": true
+        },
+        "estimate_reference": {
+          "expected": "DEV-V2-09",
+          "extracted": "DEV-V2-09",
+          "match": true
+        }
+      },
+      "agent_failures": {},
+      "pipeline_errors": [],
+      "latency_s": 0.0034
+    },
+    {
+      "claim_id": "CLM-V2-10",
+      "scenario": "outside_policy_period",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_suspect": false,
+        "required_citations": [
+          "C-01"
+        ],
+        "eligible_amount_eur": null
+      },
+      "actual": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_score": 0.3,
+        "fraud_signals": [
+          "L'incident est hors de la periode de validite de la police."
+        ],
+        "eligible_amount_eur": null,
+        "citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-contract-effective-window"
+        ],
+        "error_state": null,
+        "review_reasons": []
+      },
+      "outcome_match": true,
+      "strict_match": true,
+      "decision_match": true,
+      "route_match": true,
+      "required_citations_present": true,
+      "unresolved_citations": [],
+      "eligible_amount_match": null,
+      "extraction": {
+        "estimate_amount_eur": {
+          "expected": 1450,
+          "extracted": 1450.0,
+          "match": true
+        },
+        "estimate_date": {
+          "expected": "2026-11-17",
+          "extracted": "2026-11-17",
+          "match": true
+        },
+        "estimate_reference": {
+          "expected": "DEV-V2-10",
+          "extracted": "DEV-V2-10",
+          "match": true
+        }
+      },
+      "agent_failures": {},
+      "pipeline_errors": [],
+      "latency_s": 0.0029
+    }
+  ]
+}

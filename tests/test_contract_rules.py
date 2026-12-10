@@ -61,6 +61,11 @@ def test_baseline_is_covered_automatic(tmp_path):
     ("Pare-chocs arriere arrache", {"rear"}, set()),
     ("Va tout droit puis choc", set(), set()),  # "tout droit" = straight ahead
     ("Lateral impact while parking", set(), set()),
+    ("Percute par derriere a un stop", {"rear"}, set()),
+    ("Rayure cote conducteur", set(), {"left"}),  # driver sits on the left in France
+    ("Choc cote passager", set(), {"right"}),
+    ("Aile arriere droite rayee", set(), {"right"}),  # a rear WING is a side part
+    ("Rear-ended at a red light", {"rear"}, set()),
 ])
 def test_zone_reading(text, ends, sides):
     assert zone_of(text) == (ends, sides)

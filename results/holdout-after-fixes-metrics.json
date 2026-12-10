@@ -122,8 +122,8 @@
       "store_validation": 0
     },
     "latency_s": {
-      "mean": 0.0036,
-      "p95": 0.0065
+      "mean": 0.0034,
+      "p95": 0.0045
     },
     "cost_per_claim_usd": 0.0
   },
@@ -186,7 +186,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0096
+      "latency_s": 0.0126
     },
     {
       "claim_id": "CLM-HO-02",
@@ -246,7 +246,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0031
+      "latency_s": 0.0045
     },
     {
       "claim_id": "CLM-HO-03",
@@ -306,7 +306,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0034
+      "latency_s": 0.004
     },
     {
       "claim_id": "CLM-HO-04",
@@ -366,7 +366,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0028
+      "latency_s": 0.0034
     },
     {
       "claim_id": "CLM-HO-05",
@@ -486,7 +486,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0031
+      "latency_s": 0.0027
     },
     {
       "claim_id": "CLM-HO-07",
@@ -546,7 +546,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.003
+      "latency_s": 0.0036
     },
     {
       "claim_id": "CLM-HO-08",
@@ -606,7 +606,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0033
+      "latency_s": 0.0026
     },
     {
       "claim_id": "CLM-HO-09",
@@ -662,7 +662,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0022
+      "latency_s": 0.0018
     },
     {
       "claim_id": "CLM-HO-10",
@@ -718,7 +718,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0025
+      "latency_s": 0.0022
     },
     {
       "claim_id": "CLM-HO-11",
@@ -774,7 +774,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0035
+      "latency_s": 0.0027
     },
     {
       "claim_id": "CLM-HO-12",
@@ -886,7 +886,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0032
+      "latency_s": 0.003
     },
     {
       "claim_id": "CLM-HO-14",
@@ -927,7 +927,7 @@
       "extraction": {},
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0031
+      "latency_s": 0.0021
     },
     {
       "claim_id": "CLM-HO-15",
@@ -976,7 +976,7 @@
       "pipeline_errors": [
         "estimates/devis-ho-15.txt: missing"
       ],
-      "latency_s": 0.0032
+      "latency_s": 0.0028
     },
     {
       "claim_id": "CLM-HO-16",
@@ -1023,7 +1023,7 @@
         ]
       },
       "pipeline_errors": [],
-      "latency_s": 0.0043
+      "latency_s": 0.0039
     },
     {
       "claim_id": "CLM-HO-17",
@@ -1081,7 +1081,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0065
+      "latency_s": 0.0035
     },
     {
       "claim_id": "CLM-HO-18",
@@ -1138,7 +1138,7 @@
       "pipeline_errors": [
         "citation_invalid: ['<no-evidence-citation>']"
       ],
-      "latency_s": 0.0036
+      "latency_s": 0.0027
     },
     {
       "claim_id": "CLM-HO-19",
@@ -1197,7 +1197,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.003
+      "latency_s": 0.0021
     },
     {
       "claim_id": "CLM-HO-20",
@@ -1263,7 +1263,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0035
+      "latency_s": 0.0032
     },
     {
       "claim_id": "CLM-HO-21",
@@ -1330,7 +1330,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0049
+      "latency_s": 0.0027
     },
     {
       "claim_id": "CLM-HO-22",
@@ -1397,7 +1397,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0031
+      "latency_s": 0.0039
     },
     {
       "claim_id": "CLM-HO-23",
@@ -1467,7 +1467,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0028
+      "latency_s": 0.0031
     },
     {
       "claim_id": "CLM-HO-24",
@@ -1534,7 +1534,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0027
+      "latency_s": 0.0029
     },
     {
       "claim_id": "CLM-HO-25",
@@ -1600,7 +1600,7 @@
       },
       "agent_failures": {},
       "pipeline_errors": [],
-      "latency_s": 0.0029
+      "latency_s": 0.0026
     }
   ]
 }

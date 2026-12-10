@@ -41,14 +41,15 @@ _SIDE_PART_RE = re.compile(
 _NOT_A_ZONE_RE = re.compile(r"\bmarche\s+arriere\b|\ben\s+reculant\b|\breversing\b")
 _FRONT_RE = re.compile(
     r"\bpare[- ]?chocs?\s+avant\b|\bcapot\b|\bcalandre\b|\bpare[- ]?brise\b|\bphares?\b"
-    r"|\bfrontale?s?\b|\bl'avant\b|\ba l'avant\b|\bavant du vehicule\b"
-    r"|\bfront\b|\bhood\b|\bbonnet\b|\bwindshield\b|\bheadlights?\b")
+    r"|\bfrontale?s?\b|\bl'avant\b|\ba l'avant\b|\bavant du vehicule\b|\bde face\b|\bface avant\b"
+    r"|\bfront\b|\bhood\b|\bbonnet\b|\bwindshield\b|\bheadlights?\b|\bhead-on\b")
 _REAR_RE = re.compile(
     r"\bpare[- ]?chocs?\s+arriere\b|\bcoffre\b|\bhayon\b|\bfeux?\s+arriere\b|\blunette\s+arriere\b"
-    r"|\bl'arriere\b|\ba l'arriere\b|\barriere du vehicule\b"
-    r"|\brear\b|\btrunk\b|\bboot\b|\btailgate\b")
-_LEFT_RE = re.compile(r"\bgauche\b|\bleft\b")
-_RIGHT_RE = re.compile(r"\bdroite\b|\bright\b")
+    r"|\bl'arriere\b|\ba l'arriere\b|\barriere du vehicule\b|\bderriere\b"
+    r"|\brear\b|\btrunk\b|\bboot\b|\btailgate\b|\bbehind\b")
+# Cars in France drive on the right: the driver sits on the LEFT.
+_LEFT_RE = re.compile(r"\bgauche\b|\bleft\b|\bcote\s+conducteur\b|\bdriver'?s?\s+side\b")
+_RIGHT_RE = re.compile(r"\bdroite\b|\bright\b|\bcote\s+passager\b|\bpassenger'?s?\s+side\b")
 
 
 def _norm(text: str) -> str:

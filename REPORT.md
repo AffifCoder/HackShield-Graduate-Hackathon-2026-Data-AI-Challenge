@@ -92,7 +92,9 @@ Aucun fichier de contrat ou de données fourni (`contracts/`, `data/`) n'a été
 
 ## Cas de test et protocole expérimental
 
-Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 7 perturbations de `CLM-SYN-001` (pièce manquante, devis corrompu, devis vide, image SVG corrompue, image SVG vide, dates contradictoires, pièce non supportée), testées par `tests/test_perturbations.py`. 63 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
+Protocole : exécution du pipeline complet (`python -m vericlaim run`) sur les 4 cas de `data/synthetic-dataset/`, comparaison automatique avec `expected-results.json` (décision, routage, bande de fraude, citations requises), plus 7 perturbations de `CLM-SYN-001` (pièce manquante, devis corrompu, devis vide, image SVG corrompue, image SVG vide, dates contradictoires, pièce non supportée), testées par `tests/test_perturbations.py`. 85 tests unitaires/intégration en plus. Mode heuristique (sans LLM) pour la reproductibilité.
+
+**Jeux de test séparés (holdout)**, comme le demande `data/synthetic-dataset/README.md` : `data/holdout-dataset/` (25 dossiers, 8 polices) puis `data/holdout-v2/` (10 dossiers). Réponses attendues écrites **à partir du contrat** (clauses C-01 à C-05), **committées avant toute exécution** (la date du commit le prouve), puis évaluées **une seule fois** avec `eval/run_holdout.py` (routage, matrice de confusion fraude, précision/rappel, exact match d'extraction, citations, échecs par agent, latence). Chaque jeu contient des sondes de faux positifs (montant élevé mais cohérent, petit écart déclaration/devis, devis tardif, police récente, « côté passager », « aile arrière »).
 
 ## Résultats et métriques
 
@@ -107,6 +109,27 @@ Sur les 4 cas de développement (`results/synthetic-metrics.json`) :
 | Taux de revue humaine + fraude | 50 % (2/4) |
 | Latence moyenne / p95 | ~1 ms / ~4 ms par dossier (mode heuristique, dernier run ; varie d'un run à l'autre) |
 | Citations invalides | **0** (validées automatiquement sur chaque décision) |
+
+### Jeux de test séparés (holdout)
+
+Seuls les chiffres « première exécution » sont indépendants. Les chiffres « après corrections » sont mesurés sur des dossiers qui ont servi à concevoir les corrections : ils montrent l'effet des corrections, pas une performance indépendante.
+
+| Jeu | Exécution | Résultat correct | Fraude : précision / rappel | Acceptations à tort | Honnêtes accusés à tort | Rapport |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Holdout 1 (25) | **première exécution** | **76 %** (19/25) | 1,00 / 0,17 | 2 / 17 | **0 / 19** | `results/holdout-report.md` |
+| Holdout 2 (10) | **première exécution, après corrections du holdout 1** | **80 %** (8/10) | 1,00 / 0,50 | 2 / 6 | **0 / 6** | `results/holdout-v2-report.md` |
+| Holdout 1 | après corrections (non indépendant) | 100 % | 1,00 / 1,00 | 0 | 0 | `results/holdout-after-fixes-report.md` |
+| Holdout 2 | après corrections (non indépendant) | 100 % | 1,00 / 1,00 | 0 | 0 | `results/holdout-v2-after-fixes-report.md` |
+
+Sur les deux jeux, à chaque exécution : extraction exacte des champs du devis **96/96** (montant, date, référence, y compris `2 680,00 EUR` et `15/11/2026`), citations valides **100 %**, montant éligible correct sur tous les dossiers couverts, latence ~3–20 ms par dossier, coût 0.
+
+**Ce que le holdout 1 a révélé, et les corrections** (commit `fix(rules)`, chacune couverte par `tests/test_contract_rules.py` sur ses propres dossiers) :
+1. description vide acceptée automatiquement → revue humaine (C-03 exige une description) ;
+2. zone déclarée jamais comparée au devis ni aux photos (« choc à l'arrière », devis « pare-chocs avant ») → signal `zone_contradiction` ;
+3. devis antérieur à l'incident ou montant déclaré > 1,5 × le devis : signal détecté mais score < 0,60, donc revue humaine au lieu de revue fraude → ces **contradictions matérielles** envoient en revue fraude à elles seules, comme l'exige C-04 (« require a fraud review »), sans jamais être présentées comme une preuve ;
+4. un refus pour absence de garantie collision citait C-02 (panne mécanique) → cite désormais C-01.
+
+**Ce que le holdout 2 a montré** : les règles générales (description vide, dates, montants) se généralisent (4/4, aucune fausse alerte sur les 4 sondes). La règle de zone, fondée sur des **listes de mots**, ne se généralise pas : « percuté par derrière » et « rayure côté conducteur » (= gauche en France) n'étaient pas dans les listes et ces deux fraudes ont été acceptées. Les mots manquants ont été ajoutés, mais d'autres formulations manqueront toujours : c'est une limite de l'approche par mots-clés (voir Limites).
 
 ### Évaluation vision sur VehiDE
 
@@ -139,23 +162,25 @@ La clé Gemini était disponible (`gemini_available: true` dans le JSON), mais l
 
 ### Performance fraude
 
-Sur le jeu de développement : précision/rappel non significatifs (4 cas, 1 positif fraude) — honnêtement rapporté comme **non mesuré** à cette échelle. Les signaux sont néanmoins tous traçables et le seuil de revue est explicite. Faux positifs discutés : le signal `document_predates_incident` peut se déclencher sur un devis générique réutilisé entre dossiers (observé sur les cas synthétiques) ; il est donc désactivé pour les périls non couverts et n'agit qu'en corroboration.
+Mesurée sur les jeux holdout (positif = dossier suspect, prédit = routé en revue fraude) : première exécution du holdout 1 précision **1,00** / rappel **0,17** (6 suspects, 19 non suspects) ; holdout 2 (après corrections) précision **1,00** / rappel **0,50** (4 / 6). **Aucun faux positif** sur les 25 dossiers honnêtes, y compris les sondes. Les faux négatifs sont listés et expliqués dans les rapports (seuil de score trop haut pour un signal unique, puis zones exprimées avec des mots inconnus). Le score reste un indicateur de routage, jamais une accusation : les contradictions matérielles envoient en revue fraude (C-04) et l'explication précise qu'un signal n'est pas une preuve. Faux positif discuté : `document_predates_incident` peut se déclencher sur un devis générique réutilisé entre dossiers ; il est désactivé pour les périls exclus (panne mécanique).
 
 ### Précision décision et taux de revue
 
-100 % sur le jeu de dev (4 cas) — à nuancer : jeu minuscule, labels visibles, résultats = borne supérieure optimiste. Le taux de revue humaine de 50 % est volontairement conservateur (C-03 impose la revue dès qu'une pièce manque).
+100 % sur le jeu de dev (4 cas, labels visibles : borne supérieure optimiste). Sur les jeux séparés, première exécution : **76 %** (holdout 1) et **80 %** (holdout 2). Taux de revue humaine + fraude : 36 % (holdout 1, première exécution), volontairement conservateur (C-03 impose la revue dès qu'une pièce manque).
 
 ### Temps de traitement, coût, limites
 
 - Latence : ~1–5 ms/dossier en mode heuristique ; avec Gemini (vision + reformulation) compter ~1–3 s/appel modèle.
 - Coût mesuré VehiDE : ~0,0001 USD/image (≈ 0,1 USD/1000 images, Gemini Flash) ; en mode déterministe le coût est quasi nul.
 - Limites : parsing SVG limité aux illustrations vectorielles ; PDF complexes (tableaux, scans image) non gérés (pypdf texte seul) ; extraction de champs par regex sur formats connus ; pas de base de données/persistance ; évaluation VehiDE limitée à 30 images et à une sévérité dérivée (proxy du nombre de régions), sans classification fine des 7 classes ; contrat limité aux 5 clauses synthétiques ; quota free-tier Gemini (~20 req/jour/modèle) imposant une rotation de modèles et une variance des métriques vision entre runs. Pas de retry sur les appels Gemini en production ; l'eval utilise une rotation de modèles pour rester sous le quota free-tier. Les pièces audio passent l'ingestion mais aucun agent ne les analyse. Deux modalités effectives : formulaire (JSON) + documents (text/PDF). L'analyse d'image est structurelle (SVG) ; la vision raster nécessite Gemini. Sans clé, l'agent image produit une preuve 'non analysée' (confiance 0.2).
-- Chevauchement démo / jeu de test : les quatre cas synthétiques réutilisent des pièces jointes du dossier démo CLM-DEMO-001 (CLM-SYN-001 et CLM-SYN-003 : SVG de dommages et devis ; CLM-SYN-002 : SVG pare-chocs avant ; CLM-SYN-004 : devis). Les perturbations sont toutes dérivées de CLM-SYN-001. Il n'existe pas de split holdout distinct : le jeu de test est le jeu de développement, ce qui plafonne la portée des métriques (borne supérieure optimiste, déjà mentionnée).
+- Chevauchement démo / jeu de test : les quatre cas synthétiques réutilisent des pièces jointes du dossier démo CLM-DEMO-001 (CLM-SYN-001 et CLM-SYN-003 : SVG de dommages et devis ; CLM-SYN-002 : SVG pare-chocs avant ; CLM-SYN-004 : devis). Les perturbations sont toutes dérivées de CLM-SYN-001. Les jeux holdout (`data/holdout-dataset/`, `data/holdout-v2/`) utilisent de nouvelles polices, de nouveaux devis et de nouveaux dessins SVG ; leur limite est d'avoir été écrits par l'équipe elle-même (même auteur que les règles) et d'être petits (35 dossiers).
+- Lecture de la zone du dommage par listes de mots (`consistency.zone_of`) : toute formulation absente des listes (argot, fautes, autre langue) n'est pas comprise et la contradiction n'est pas détectée — mesuré sur le holdout 2 (2 fraudes acceptées). Piste : faire extraire la zone par un modèle de langage en sortie structurée (avant / arrière / gauche / droite), la décision restant déterministe.
 
 ## Défis rencontrés et améliorations futures
 
 - **Format dual des claims** (sample vs synthetic) → normalisation dans `ingest`.
-- **Faux positifs de dates** : le devis synthétique partagé entre cas déclenche `document_predates_incident` → gating par type de peril + poids corroborant.
+- **Faux positifs de dates** : le devis synthétique partagé entre cas déclenche `document_predates_incident` → désactivé pour les périls exclus.
+- **Évaluer honnêtement** : le jeu de dev de 4 cas donnait 100 % ; un jeu séparé écrit et figé avant exécution a donné 76 % et révélé 4 règles manquantes ; un second jeu a montré lesquelles se généralisent.
 - **Citations hallucinées ou trompeuses** : triple garde — l'arbitre ne cite que des IDs existants ; la garde de sécurité ne cite que `C-03` et les preuves de la condition échouée (jamais les clauses d'une approbation bloquée) ; `validate_citations` rejette toute citation inexistante, une liste vide ou sans preuve `ev-`.
 - Futures améliorations : embeddings pour le retrieval contractuel, détection de fraude par modèle (gradient boosting sur features extraites), OCR pour PDF scannés, classification des classes de dommages VehiDE (7 classes annotées) avec un modèle dédié (YOLO/segmentation) plutôt que Gemini, persistance Supabase, observabilité Langfuse, interface de revue humaine, gestion du rate-limit Gemini (file d'attente + rotation de modèles déjà implémentée dans l'eval).
 
